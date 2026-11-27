@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Guaita</title>
+<meta name="theme-color" content="#0a0c0b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icona.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icona-192.png">
+<link rel="preload" href="fonts/big-shoulders-display-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/atkinson-hyperlegible-next-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<!--GUAITA:COS-->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l10.6-6.8a.8.8 0 0 0 0-1.4L9.2 4.5a.8.8 0 0 0-1.2.7z"/></symbol>
+    <symbol id="i-pausa" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></symbol>
+    <symbol id="i-seguent" viewBox="0 0 24 24"><path d="M5 6.3v11.4a.7.7 0 0 0 1.1.6l8.3-5.7a.7.7 0 0 0 0-1.2L6.1 5.7A.7.7 0 0 0 5 6.3z"/><rect x="16.5" y="5.5" width="2.6" height="13" rx="1"/></symbol>
+    <symbol id="i-anterior" viewBox="0 0 24 24"><path d="M19 6.3v11.4a.7.7 0 0 1-1.1.6l-8.3-5.7a.7.7 0 0 1 0-1.2l8.3-5.7a.7.7 0 0 1 1.1.6z"/><rect x="4.9" y="5.5" width="2.6" height="13" rx="1"/></symbol>
+    <symbol id="i-lluna" viewBox="0 0 24 24"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1z"/></symbol>
+    <symbol id="i-ajustos" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M7 9.5l3 2.5-3 2.5M12.5 15h4.5"/></symbol>
+    <symbol id="i-carpeta" viewBox="0 0 24 24"><path d="M3 7.5V17a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9.5a2 2 0 0 0-2-2h-7L10 5H5a2 2 0 0 0-2 2.5z"/></symbol>
+    <symbol id="i-carpeta-nuvol" viewBox="0 0 24 24"><path d="M7 18.5h10a4 4 0 0 0 .7-7.94A6 6 0 0 0 6.2 9.6 4.5 4.5 0 0 0 7 18.5z"/></symbol>
+    <symbol id="i-codi" viewBox="0 0 24 24"><path d="M8.5 7L3.5 12l5 5M15.5 7l5 5-5 5M13.5 4.5l-3 15"/></symbol>
+    <symbol id="i-musica" viewBox="0 0 24 24"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></symbol>
+    <symbol id="i-correu" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6.5L20.5 7"/></symbol>
+    <symbol id="i-aula" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20l2.5-4M16 20l-2.5-4M7 9h6M7 12h3.5"/></symbol>
+    <symbol id="i-cadenat" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3M12 14.5v2.5"/></symbol>
+    <symbol id="i-silenci" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></symbol>
+    <symbol id="i-volum-avall" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M16 12h5"/></symbol>
+    <symbol id="i-volum-amunt" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M16 12h5M18.5 9.5v5"/></symbol>
+    <symbol id="i-pantalla" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12.5" rx="2"/><path d="M9 20.5h6M12 16.5v4"/><path d="M14.8 8.2a3.2 3.2 0 1 0 1 3.7 2.6 2.6 0 0 1-1-3.7z"/></symbol>
+    <symbol id="i-web" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.6 5.4 3.6 8.5s-1.1 5.9-3.6 8.5c-2.5-2.6-3.6-5.4-3.6-8.5S9.5 6.1 12 3.5z"/></symbol>
+    <symbol id="i-comprova" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-creu" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+    <symbol id="i-mes" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-reinicia" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4.5v4h4"/></symbol>
+    <symbol id="i-salta" viewBox="0 0 24 24"><path d="M5 6l7 6-7 6M13 6l7 6-7 6"/></symbol>
+    <symbol id="i-avis" viewBox="0 0 24 24"><path d="M12 4v9M12 17.5v.5"/></symbol>
+    <symbol id="i-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5"/></symbol>
+    <symbol id="i-temps-lluna" viewBox="0 0 24 24"><path d="M18.5 14.2A7 7 0 0 1 9.8 5.5a7 7 0 1 0 8.7 8.7z"/></symbol>
+    <symbol id="i-clarianes" viewBox="0 0 24 24"><path d="M8.5 3v1.5M3.2 8.5h1.5M4.8 4.8l1 1M12.2 4.8l-1 1"/><path d="M5.6 11.2A3.6 3.6 0 1 1 11.8 8"/><path d="M8.5 20h9a3.5 3.5 0 0 0 .4-7 5 5 0 0 0-9.5 1A3 3 0 0 0 8.5 20z"/></symbol>
+    <symbol id="i-nuvol" viewBox="0 0 24 24"><path d="M7 18.5h10a4 4 0 0 0 .7-7.94A6 6 0 0 0 6.2 9.6 4.5 4.5 0 0 0 7 18.5z"/></symbol>
+    <symbol id="i-boira" viewBox="0 0 24 24"><path d="M4 9h16M6 13h12M4 17h16"/></symbol>
+    <symbol id="i-pluja" viewBox="0 0 24 24"><path d="M7 14.5h10a3.6 3.6 0 0 0 .6-7.15A5.4 5.4 0 0 0 7.2 6.5 4 4 0 0 0 7 14.5z"/><path d="M8.5 17.5l-1 2.5M12.5 17.5l-1 2.5M16.5 17.5l-1 2.5"/></symbol>
+    <symbol id="i-neu" viewBox="0 0 24 24"><path d="M7 14.5h10a3.6 3.6 0 0 0 .6-7.15A5.4 5.4 0 0 0 7.2 6.5 4 4 0 0 0 7 14.5z"/><path d="M8 18.5h.01M12 20h.01M16 18.5h.01"/></symbol>
+    <symbol id="i-tempesta" viewBox="0 0 24 24"><path d="M7 14.5h10a3.6 3.6 0 0 0 .6-7.15A5.4 5.4 0 0 0 7.2 6.5 4 4 0 0 0 7 14.5z"/><path d="M12.5 14.5l-2 3.5h3l-2 3.5"/></symbol>
+    <symbol id="i-paperera" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V5h5v2M6.5 7l.8 12a1.5 1.5 0 0 0 1.5 1.4h6.4a1.5 1.5 0 0 0 1.5-1.4l.8-12"/></symbol>
+    <symbol id="i-torre" viewBox="0 0 24 24"><path d="M8 9h8l-1-4H9zM7 9h10M8.6 9L6 21M15.4 9L18 21M7.3 15h9.4M7.9 12.2l8.5 5.6M16.1 12.2l-8.5 5.6"/></symbol>
+  </defs>
+</svg>
+
+<div class="escenari" id="escenari">
+  <div class="marc" id="marc"></div>
+  <div class="escenari-peu" id="escenari-peu">
+    <span><strong>Prova-ho:</strong></span>
+    <button class="boto-text" data-demo="acabat">Claude acaba una tasca</button>
+    <button class="boto-text" data-demo="permis">Claude demana permís</button>
+    <button class="boto-text" data-demo="focus">S’acaba el temps de focus</button>
+    <button class="boto-text" data-demo="nit">Mode nit</button>
+  </div>
+  <p class="escenari-nota">Demostració amb dades d’exemple. A casa, el panell llegeix l’ordinador de debò i el mòbil vibra.</p>
+</div>
+
+<div class="app" id="app">
+  <main class="pagines" id="pagines">
+
+    <!-- 1 · GUAITA -->
+    <section class="pagina" id="p-guaita" aria-label="Guaita">
+      <div class="inici">
+        <div class="rellotge-bloc">
+          <div class="rellotge" aria-label="Hora"><span id="hh">--</span><span class="dos-punts">:</span><span id="mm">--</span><span class="segons" id="ss"></span></div>
+          <div class="data" id="data">&nbsp;</div>
+          <div class="temps-linia" id="temps" hidden><svg class="ic"><use href="#i-sol"/></svg><span id="t-text"></span></div>
+          <div class="claude-mini" id="claude-mini" hidden><span class="estat" id="cm-estat"></span><span id="cm-text"></span></div>
+        </div>
+        <div class="musica buida" id="musica">
+          <span class="etiqueta" id="m-etiqueta">Música</span>
+          <div class="m-titol" id="m-titol">No sona res</div>
+          <div class="m-artista" id="m-artista">Posa música a l’ordinador i sortirà aquí.</div>
+          <div class="m-progres" id="m-progres" hidden><span id="m-pos">0:00</span><div class="pista"><i id="m-barra"></i></div><span id="m-dur">0:00</span></div>
+          <div class="m-controls">
+            <button data-musica="anterior" aria-label="Cançó anterior"><svg class="ic ple"><use href="#i-anterior"/></svg></button>
+            <button class="play" data-musica="play" aria-label="Reprodueix o posa en pausa"><svg class="ic ple" id="m-icona-play"><use href="#i-play"/></svg></button>
+            <button data-musica="seguent" aria-label="Cançó següent"><svg class="ic ple"><use href="#i-seguent"/></svg></button>
+          </div>
+        </div>
+      </div>
+      <div class="lectures">
+        <button class="lectura" data-ves="1" id="l-cpu"><span class="etiqueta">Processador</span><span class="xip" hidden>Alt</span><span class="valor xifra"><span id="v-cpu">—</span><small>%</small></span><svg class="spark" id="s-cpu" aria-hidden="true"></svg></button>
+        <button class="lectura" data-ves="1" id="l-ram"><span class="etiqueta">Memòria</span><span class="xip" hidden>Alt</span><span class="valor xifra"><span id="v-ram">—</span><small id="v-ram-u">GB</small></span><svg class="spark" id="s-ram" aria-hidden="true"></svg></button>
+        <button class="lectura" data-ves="1" id="l-gpu"><span class="etiqueta">Gràfica</span><span class="xip" hidden>Alt</span><span class="valor xifra"><span id="v-gpu">—</span><small>%</small></span><svg class="spark" id="s-gpu" aria-hidden="true"></svg></button>
+        <button class="lectura" data-ves="1" id="l-xarxa"><span class="etiqueta">Xarxa · baixada</span><span class="valor xifra"><span id="v-baixada">—</span><small id="v-baixada-u">kB/s</small><span class="secundari" id="v-pujada"></span></span><svg class="spark" id="s-baixada" aria-hidden="true"></svg></button>
+      </div>
+    </section>
+
+    <!-- 2 · SISTEMA -->
+    <section class="pagina" id="p-sistema" aria-label="Sistema">
+      <div class="sis">
+        <div class="sis-esquerra">
+          <div class="cap"><span class="etiqueta">Processador · darrer minut</span><span class="fitxa" id="f-cpu"></span></div>
+          <div class="sis-cpu" id="sis-cpu">
+            <div class="gran xifra"><span id="sv-cpu">—</span><small>%</small></div>
+            <div class="grafic-caixa" id="g-cpu-caixa"><svg class="grafic" id="g-cpu" aria-label="Ús del processador durant el darrer minut"></svg></div>
+            <div class="nuclis" id="nuclis"></div>
+            <div class="nuclis-peu"><span id="nuclis-text">Nuclis</span><span>0–100 %</span></div>
+          </div>
+          <div class="sis-fileres">
+            <div class="filera" id="sf-ram"><span class="etiqueta">Memòria</span><span class="xifra"><span id="sv-ram">—</span><small id="sv-ram-de"></small></span><div class="mesura"><i id="sm-ram"></i></div></div>
+            <div class="filera" id="sf-disc"><span class="etiqueta">Disc</span><span class="xifra"><span id="sv-disc">—</span><small id="sv-disc-de"></small></span><div class="mesura"><i id="sm-disc"></i></div></div>
+          </div>
+          <div class="sis-peu" id="sis-peu"></div>
+        </div>
+        <div class="sis-processos">
+          <div class="cap"><span class="etiqueta">Què gasta més ara</span><span class="fitxa">CPU · memòria</span></div>
+          <ol class="processos" id="processos"><li class="processos-buit">Llegint els programes oberts…</li></ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 · DRECERES -->
+    <section class="pagina" id="p-dreceres" aria-label="Dreceres">
+      <div class="dreceres" id="dreceres"></div>
+    </section>
+
+    <!-- 4 · FOCUS -->
+    <section class="pagina" id="p-focus" aria-label="Focus">
+      <div class="focus">
+        <div class="rellotge-focus">
+          <div class="anella" id="anella">
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+              <circle class="fons-anella" cx="50" cy="50" r="46"/>
+              <circle class="progres" id="f-progres" cx="50" cy="50" r="46" pathLength="1000" stroke-dasharray="1000" stroke-dashoffset="0"/>
+            </svg>
+            <div class="anella-centre">
+              <span class="etiqueta" id="f-mode">Concentració</span>
+              <span class="xifra" id="f-temps">25:00</span>
+              <span class="etiqueta" id="f-tanda">Tanda 1 de 4</span>
+            </div>
+          </div>
+          <div class="focus-controls">
+            <button id="f-reinicia" aria-label="Torna a començar"><svg class="ic"><use href="#i-reinicia"/></svg></button>
+            <button class="principal" id="f-play" aria-label="Comença"><svg class="ic ple" id="f-play-icona"><use href="#i-play"/></svg></button>
+            <button id="f-salta" aria-label="Passa a la següent"><svg class="ic"><use href="#i-salta"/></svg></button>
+          </div>
+        </div>
+        <div class="avui">
+          <div class="cap"><span class="etiqueta">Avui</span><span class="palets" id="palets"></span></div>
+          <form class="nova-tasca" id="nova-tasca" autocomplete="off">
+            <input id="nova-tasca-text" type="text" maxlength="140" placeholder="Afegeix una tasca" aria-label="Tasca nova" enterkeyhint="done">
+            <button type="submit" aria-label="Afegeix"><svg class="ic"><use href="#i-mes"/></svg></button>
+          </form>
+          <ul class="tasques" id="tasques"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 · CLAUDE -->
+    <section class="pagina" id="p-claude" aria-label="Claude Code">
+      <div class="claude">
+        <div class="sis-esquerra">
+          <div class="cap"><span class="etiqueta">Sessions de Claude Code</span><span class="fitxa" id="c-compte"></span></div>
+          <ul class="sessions" id="sessions"></ul>
+        </div>
+        <div class="claude-dreta">
+          <button class="interruptor" id="c-remot" role="switch" aria-checked="true">
+            <span class="titol">Respon els permisos des d’aquí</span>
+            <span class="commutador" aria-hidden="true"></span>
+            <span class="desc">Quan Claude et demani permís per fer alguna cosa, el mòbil vibrarà i podràs dir-li que sí o que no.</span>
+          </button>
+          <div class="cal-enllacar" id="c-enllacar" hidden>Claude Code encara no està enllaçat. A l’ordinador, dins la carpeta de Guaita, escriu <code id="c-ordre">npm.cmd run hooks</code> i torna a obrir Claude Code.</div>
+          <div class="cap" style="margin-top: calc(var(--u) * 4)"><span class="etiqueta">Darrers avisos</span></div>
+          <ul class="registre" id="registre"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="peu" aria-label="Pàgines">
+    <div class="peu-estat"><i class="punt" id="punt"></i><span class="etiqueta" id="peu-nom">Guaita</span></div>
+    <div class="peu-pestanyes" role="tablist" id="pestanyes">
+      <button class="pestanya" role="tab" data-p="0" aria-selected="true">Guaita</button>
+      <button class="pestanya" role="tab" data-p="1" aria-selected="false">Sistema</button>
+      <button class="pestanya" role="tab" data-p="2" aria-selected="false">Dreceres</button>
+      <button class="pestanya" role="tab" data-p="3" aria-selected="false">Focus</button>
+      <button class="pestanya" role="tab" data-p="4" aria-selected="false">Claude<i class="avisador" id="avisador-claude" hidden></i></button>
+    </div>
+    <div class="peu-accions">
+      <button class="boto-icona" id="b-nit" aria-label="Mode nit"><svg class="ic"><use href="#i-lluna"/></svg></button>
+      <button class="boto-icona" id="b-ajustos" aria-label="Ajustos"><svg class="ic"><use href="#i-ajustos"/></svg></button>
+    </div>
+  </nav>
+
+  <!-- Avís que baixa de dalt -->
+  <button class="avis" id="avis" hidden>
+    <span class="senyal"><svg class="ic" id="avis-icona"><use href="#i-comprova"/></svg></span>
+    <span class="titol" id="avis-titol"></span>
+    <span class="text" id="avis-text"></span>
+    <span class="tanca-avis" aria-hidden="true"><svg class="ic"><use href="#i-creu"/></svg></span>
+  </button>
+
+  <div class="desconnectat" id="desconnectat" hidden><i class="punt caigut"></i><span id="desconnectat-text">Sense connexió amb l’ordinador. Reintentant…</span></div>
+
+  <!-- Permís de Claude -->
+  <div class="capa permis" id="permis" role="alertdialog" aria-modal="true" aria-labelledby="pm-titol" hidden>
+    <div class="pm-cap"><span class="etiqueta">Claude et demana permís</span><span class="projecte" id="pm-projecte"></span><span class="compte" id="pm-compte"></span></div>
+    <h2 id="pm-titol"></h2>
+    <pre class="pm-detall" id="pm-detall"></pre>
+    <div>
+      <div class="pm-botons">
+        <button class="denega" id="pm-denega"><svg class="ic"><use href="#i-creu"/></svg>Denega</button>
+        <button class="permet" id="pm-permet"><svg class="ic"><use href="#i-comprova"/></svg>Permet</button>
+      </div>
+      <p class="pm-mes" id="pm-mes" hidden></p>
+    </div>
+  </div>
+
+  <!-- Mode nit -->
+  <div class="capa nit-capa" id="nit" hidden>
+    <div class="xifra" id="nit-hora">--:--</div>
+    <div class="sota" id="nit-sota"></div>
+  </div>
+
+  <!-- Ajustos -->
+  <div class="capa full" id="ajustos" hidden>
+    <div class="full-dins">
+      <div class="full-cap"><h2>Ajustos</h2><button class="boto-icona" id="ajustos-tanca" aria-label="Tanca els ajustos"><svg class="ic"><use href="#i-creu"/></svg></button></div>
+      <div class="ajustos-graella">
+        <div>
+          <div class="grup">
+            <span class="etiqueta">Connexió</span>
+            <p id="a-connexio"></p>
+            <button class="boto-text" id="a-oblida">Canvia la clau</button>
+          </div>
+          <div class="grup">
+            <span class="etiqueta">Pantalla</span>
+            <p id="a-pantalla"></p>
+            <button class="boto-text" id="a-completa">Pantalla completa</button>
+          </div>
+          <div class="grup">
+            <span class="etiqueta">Avisos</span>
+            <button class="opcio" role="switch" id="a-vibra" aria-checked="true"><span>Vibra quan Claude acaba o t’espera</span><span class="commutador" aria-hidden="true"></span></button>
+            <button class="opcio" role="switch" id="a-so" aria-checked="false"><span>Fes un so suau</span><span class="commutador" aria-hidden="true"></span></button>
+            <button class="boto-text" id="a-prova">Prova un avís</button>
+          </div>
+        </div>
+        <div>
+          <div class="grup">
+            <span class="etiqueta">Mode nit</span>
+            <button class="opcio" role="switch" id="a-nit-auto" aria-checked="true"><span>S’activa sol a la nit si no toques res</span><span class="commutador" aria-hidden="true"></span></button>
+            <div class="camps">
+              <label class="camp"><span class="etiqueta">De</span><input type="time" id="a-nit-inici" value="23:00"></label>
+              <label class="camp"><span class="etiqueta">Fins a</span><input type="time" id="a-nit-fi" value="07:00"></label>
+            </div>
+          </div>
+          <div class="grup">
+            <span class="etiqueta">Focus</span>
+            <div class="camps">
+              <label class="camp"><span class="etiqueta">Concentració (min)</span><input type="number" min="1" max="120" id="a-f-treball" value="25" inputmode="numeric"></label>
+              <label class="camp"><span class="etiqueta">Descans (min)</span><input type="number" min="1" max="60" id="a-f-descans" value="5" inputmode="numeric"></label>
+              <label class="camp"><span class="etiqueta">Descans llarg</span><input type="number" min="1" max="60" id="a-f-llarg" value="15" inputmode="numeric"></label>
+            </div>
+          </div>
+          <div class="grup">
+            <span class="etiqueta">Guaita</span>
+            <p id="a-quant"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Falta la clau -->
+  <div class="capa full clau-pantalla" id="clau" hidden>
+    <div class="full-dins">
+      <div>
+        <span class="etiqueta">Guaita</span>
+        <h1>Escriu la clau que surt a l’ordinador</h1>
+        <p>La trobaràs a la finestra de Guaita, just sota el codi QR. Només cal escriure-la un cop: el mòbil se la recorda.</p>
+      </div>
+      <form class="clau-form" id="clau-form" autocomplete="off">
+        <label class="etiqueta" for="clau-input">Clau</label>
+        <input id="clau-input" type="text" inputmode="text" autocapitalize="characters" spellcheck="false" placeholder="ABCD-EFGH" maxlength="12">
+        <p class="error" id="clau-error" role="alert"></p>
+        <button type="submit" class="boto-text primari">Connecta</button>
+      </form>
+    </div>
+  </div>
+</div>
+<!--/GUAITA:COS-->
+<script src="app.js"></script>
+</body>
+</html>

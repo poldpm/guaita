@@ -1,0 +1,5 @@
+node_modules/
+# Hi ha la clau: no es puja mai.
+config.json
+dades.json
+dades.json.tmp

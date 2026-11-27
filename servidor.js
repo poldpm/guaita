@@ -1,0 +1,335 @@
+// Guaita · el servidor que corre a l'ordinador.
+// Serveix el panell al mòbil, li envia les dades en directe (Server-Sent
+// Events) i executa el que el mòbil demana. Tot queda dins la xarxa de casa
+// i protegit amb una clau.
+import http from 'node:http';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import qrcode from 'qrcode-terminal';
+import { ARREL, carregaConfig, carregaDades, desaDades, normalitzaClau } from './lib/config.js';
+import { Plataforma } from './lib/plataforma.js';
+import { Sistema } from './lib/sistema.js';
+import { Claude } from './lib/claude.js';
+import { Temps } from './lib/temps.js';
+
+const { cfg } = carregaConfig();
+const dades = carregaDades();
+const PUBLIC = path.join(ARREL, 'public');
+const VERSIO = JSON.parse(fs.readFileSync(path.join(ARREL, 'package.json'), 'utf8')).version;
+
+const plataforma = new Plataforma();
+const sistema = new Sistema(plataforma);
+const claude = new Claude(cfg);
+const temps = new Temps(cfg);
+
+// ───────────── Clients connectats (SSE) ─────────────
+const clients = new Set();
+claude.mobils = () => clients.size;
+
+function envia(esdeveniment, dada) {
+  const msg = `event: ${esdeveniment}\ndata: ${JSON.stringify(dada)}\n\n`;
+  for (const c of clients) c.write(msg);
+}
+
+function estatComplet() {
+  return {
+    versio: VERSIO,
+    nom: cfg.nom,
+    sistema: sistema.complet(),
+    musica: plataforma.musicaPublica(),
+    temps: temps.dades,
+    claude: claude.estat(),
+    dreceres: cfg.dreceres.map(({ id, nom, icona }) => ({ id, nom, icona })),
+    tasques: dades.tasques,
+    focus: dades.focus,
+  };
+}
+
+sistema.on('batec', (d) => envia('sistema', d));
+plataforma.on('musica', (m) => envia('musica', m));
+temps.on('temps', (t) => envia('temps', t));
+claude.on('canvi', (c) => envia('claude', c));
+claude.on('avis', (a) => envia('avis', a));
+
+// ───────────── Seguretat ─────────────
+const CLAU = normalitzaClau(cfg.clau);
+const fallades = new Map();
+
+function ipDe(req) {
+  return String(req.socket.remoteAddress || '').replace(/^::ffff:/, '');
+}
+const esLocal = (req) => ['127.0.0.1', '::1'].includes(ipDe(req));
+
+function clauValida(req, url) {
+  const donada = normalitzaClau(req.headers['x-guaita-clau'] || url.searchParams.get('clau'));
+  const a = Buffer.from(donada.padEnd(CLAU.length, '\0'));
+  const b = Buffer.from(CLAU);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
+function bloquejat(req) {
+  const f = fallades.get(ipDe(req));
+  return f && f.n >= 10 && Date.now() - f.des < 10 * 60e3;
+}
+function apuntaFallada(req) {
+  const ip = ipDe(req);
+  const f = fallades.get(ip);
+  if (!f || Date.now() - f.des > 10 * 60e3) fallades.set(ip, { n: 1, des: Date.now() });
+  else f.n++;
+}
+
+// ───────────── Utilitats HTTP ─────────────
+const TIPUS = {
+  '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
+  '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml',
+  '.png': 'image/png', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.ico': 'image/x-icon',
+};
+
+function json(res, codi, dada) {
+  res.writeHead(codi, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+  res.end(JSON.stringify(dada));
+}
+
+function llegeixCos(req, limit = 64 * 1024) {
+  return new Promise((resol, rebutja) => {
+    let mida = 0;
+    const trossos = [];
+    req.on('data', (t) => {
+      mida += t.length;
+      if (mida > limit) { rebutja(new Error('massa gran')); req.destroy(); return; }
+      trossos.push(t);
+    });
+    req.on('end', () => {
+      try { resol(trossos.length ? JSON.parse(Buffer.concat(trossos).toString('utf8')) : {}); } catch (e) { rebutja(e); }
+    });
+    req.on('error', rebutja);
+  });
+}
+
+function serveixFitxer(res, ruta) {
+  const net = path.normalize(decodeURIComponent(ruta)).replace(/^([/\\])+/, '');
+  const fitxer = path.join(PUBLIC, net || 'index.html');
+  if (!fitxer.startsWith(PUBLIC)) return json(res, 403, { error: 'No.' });
+  fs.stat(fitxer, (err, st) => {
+    if (err || !st.isFile()) {
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+      return res.end('No existeix.');
+    }
+    const ext = path.extname(fitxer).toLowerCase();
+    res.writeHead(200, {
+      'Content-Type': TIPUS[ext] || 'application/octet-stream',
+      'Cache-Control': ext === '.woff2' ? 'public, max-age=31536000, immutable' : 'no-cache',
+      'X-Content-Type-Options': 'nosniff',
+    });
+    fs.createReadStream(fitxer).pipe(res);
+  });
+}
+
+// ───────────── Rutes ─────────────
+async function gestiona(req, res) {
+  const url = new URL(req.url, 'http://guaita');
+  const ruta = url.pathname;
+
+  if (!ruta.startsWith('/api/')) {
+    if (req.method !== 'GET' && req.method !== 'HEAD') return json(res, 405, { error: 'Mètode no permès.' });
+    return serveixFitxer(res, ruta === '/' ? '/index.html' : ruta);
+  }
+
+  // L'única ruta sense clau: només diu «sóc Guaita», perquè el mòbil sàpiga que ha de demanar la clau.
+  if (ruta === '/api/hola') return json(res, 200, { guaita: true, versio: VERSIO });
+
+  if (bloquejat(req)) return json(res, 429, { error: 'Massa intents amb una clau equivocada. Torna-ho a provar d’aquí a 10 minuts.' });
+  if (!clauValida(req, url)) {
+    apuntaFallada(req);
+    return json(res, 401, { error: 'La clau no és correcta.' });
+  }
+  fallades.delete(ipDe(req));
+
+  // ── Flux en directe ──
+  if (ruta === '/api/flux' && req.method === 'GET') {
+    res.writeHead(200, {
+      'Content-Type': 'text/event-stream; charset=utf-8',
+      'Cache-Control': 'no-store',
+      Connection: 'keep-alive',
+      'X-Accel-Buffering': 'no',
+    });
+    res.write('retry: 2000\n\n');
+    res.write(`event: hola\ndata: ${JSON.stringify(estatComplet())}\n\n`);
+    clients.add(res);
+    const batec = setInterval(() => res.write(': batec\n\n'), 15000);
+    req.on('close', () => { clearInterval(batec); clients.delete(res); });
+    return;
+  }
+
+  if (ruta === '/api/estat' && req.method === 'GET') return json(res, 200, estatComplet());
+
+  if (req.method !== 'POST' && ruta !== '/api/processos') return json(res, 405, { error: 'Mètode no permès.' });
+
+  let cos = {};
+  if (req.method === 'POST') {
+    try { cos = await llegeixCos(req); } catch { return json(res, 400, { error: 'Petició mal formada.' }); }
+  }
+
+  switch (ruta) {
+    case '/api/musica':
+      return json(res, 200, { ok: await plataforma.musicaOrdre(cos.ordre) });
+
+    case '/api/drecera': {
+      const d = cfg.dreceres.find((x) => x.id === cos.id);
+      if (!d) return json(res, 404, { error: 'Aquesta drecera ja no existeix.' });
+      let ok = false;
+      if (d.accio) ok = await plataforma.accio(d.accio);
+      else if (d.url) ok = plataforma.obre(d.url);
+      else if (d.obre) ok = plataforma.obre(d.obre);
+      else if (d.ordre) ok = plataforma.ordre(d.ordre);
+      return json(res, 200, { ok });
+    }
+
+    case '/api/accio':
+      if (!['silenci', 'volum-avall', 'volum-amunt', 'apagar-pantalla', 'bloquejar'].includes(cos.accio)) return json(res, 400, { error: 'Acció desconeguda.' });
+      return json(res, 200, { ok: await plataforma.accio(cos.accio) });
+
+    case '/api/processos':
+      try { return json(res, 200, { processos: await sistema.processos() }); } catch { return json(res, 200, { processos: [] }); }
+
+    case '/api/processos/tanca': {
+      if (sistema.esProtegit(cos.nom)) return json(res, 403, { error: 'Aquest procés és del sistema: millor no tancar-lo.' });
+      const pids = Array.isArray(cos.pids) ? cos.pids.map(Number) : [];
+      return json(res, 200, { tancats: sistema.tanca(pids) });
+    }
+
+    case '/api/tasques': {
+      const t = dades.tasques;
+      if (cos.accio === 'afegeix' && String(cos.text || '').trim()) {
+        t.push({ id: crypto.randomUUID().slice(0, 8), text: String(cos.text).trim().slice(0, 140), feta: false, creada: Date.now() });
+      } else if (cos.accio === 'marca') {
+        const x = t.find((y) => y.id === cos.id); if (x) x.feta = !x.feta;
+      } else if (cos.accio === 'esborra') {
+        dades.tasques = t.filter((y) => y.id !== cos.id);
+      } else if (cos.accio === 'neteja') {
+        dades.tasques = t.filter((y) => !y.feta);
+      }
+      desaDades(dades);
+      envia('tasques', dades.tasques);
+      return json(res, 200, { tasques: dades.tasques });
+    }
+
+    case '/api/focus': {
+      const dia = String(cos.dia || '').slice(0, 10);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(dia)) {
+        dades.focus[dia] = (dades.focus[dia] || 0) + 1;
+        // Només es guarden els darrers 60 dies.
+        const dies = Object.keys(dades.focus).sort();
+        while (dies.length > 60) delete dades.focus[dies.shift()];
+        desaDades(dades);
+        envia('focus', dades.focus);
+      }
+      return json(res, 200, { focus: dades.focus });
+    }
+
+    // ── Claude Code ──
+    case '/api/claude/esdeveniment':
+      if (!esLocal(req)) return json(res, 403, { error: 'Només des de l’ordinador.' });
+      claude.esdeveniment(cos);
+      return json(res, 200, { ok: true });
+
+    case '/api/claude/permis': {
+      if (!esLocal(req)) return json(res, 403, { error: 'Només des de l’ordinador.' });
+      const r = await claude.demanaPermis(cos, res);
+      if (!res.writableEnded && !res.destroyed) json(res, 200, r);
+      return;
+    }
+
+    case '/api/claude/decisio':
+      return json(res, 200, { ok: claude.decideix(cos.id, cos.decisio) });
+
+    case '/api/claude/remot':
+      claude.posaRemot(cos.remot);
+      return json(res, 200, { remot: claude.remot });
+
+    default:
+      return json(res, 404, { error: 'Aquesta adreça no existeix.' });
+  }
+}
+
+// ───────────── Arrencada ─────────────
+function adrecesLocals() {
+  const virtuals = /vethernet|virtualbox|vmware|docker|wsl|hyper-v|loopback|utun|bridge|br-|veth|tailscale|zerotier/i;
+  const totes = [];
+  for (const [nom, ifs] of Object.entries(os.networkInterfaces())) {
+    for (const i of ifs || []) {
+      if (i.family !== 'IPv4' || i.internal) continue;
+      totes.push({ nom, ip: i.address, virtual: virtuals.test(nom) });
+    }
+  }
+  const privada = (ip) => /^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(ip);
+  return totes.sort((a, b) => (a.virtual - b.virtual) || (privada(b.ip) - privada(a.ip)) || (b.ip.startsWith('192.168.') - a.ip.startsWith('192.168.')));
+}
+
+const servidor = http.createServer((req, res) => {
+  gestiona(req, res).catch((e) => {
+    console.error('  Error:', e.message);
+    if (!res.headersSent) json(res, 500, { error: 'Alguna cosa ha fallat a l’ordinador.' });
+  });
+});
+servidor.requestTimeout = 0; // els permisos de Claude poden esperar uns minuts
+servidor.headersTimeout = 30000;
+
+servidor.on('error', (e) => {
+  if (e.code === 'EADDRINUSE') {
+    console.error(`\n  El port ${cfg.port} ja està ocupat. Potser Guaita ja està obert en una altra finestra?`);
+    console.error('  Si vols fer servir un altre port, canvia «port» a config.json.\n');
+  } else {
+    console.error('\n  No s’ha pogut engegar Guaita:', e.message, '\n');
+  }
+  process.exit(1);
+});
+
+servidor.listen(cfg.port, '0.0.0.0', async () => {
+  plataforma.iniciar();
+  await sistema.iniciar();
+  temps.iniciar();
+
+  const adreces = adrecesLocals();
+  const principal = adreces[0]?.ip;
+  const enllac = principal ? `http://${principal}:${cfg.port}/?clau=${cfg.clau}` : null;
+  const g = (s) => `\x1b[1m${s}\x1b[0m`;
+  const v = (s) => `\x1b[32m${s}\x1b[0m`;
+
+  console.log('');
+  console.log(`  ${g('GUAITA')} · vigilant ${g(cfg.nom)}`);
+  console.log('');
+  if (enllac) {
+    console.log('  1. Connecta el mòbil a la mateixa wifi que aquest ordinador.');
+    console.log('  2. Escaneja aquest codi amb la càmera del mòbil:');
+    console.log('');
+    qrcode.generate(enllac, { small: true }, (q) => console.log(q.replace(/^/gm, '     ')));
+    console.log(`  O escriu al navegador del mòbil: ${v(`http://${principal}:${cfg.port}`)}`);
+    console.log(`  i la clau: ${g(cfg.clau)}`);
+    if (adreces.length > 1) {
+      console.log('');
+      console.log(`  Si no connecta, prova aquestes altres adreces: ${adreces.slice(1).map((a) => `${a.ip}:${cfg.port}`).join('  ')}`);
+    }
+  } else {
+    console.log('  No trobo cap xarxa. Connecta l’ordinador a la wifi i torna a obrir Guaita.');
+  }
+  console.log('');
+  console.log(`  Per cable USB (amb adb): adb reverse tcp:${cfg.port} tcp:${cfg.port}  →  http://localhost:${cfg.port}/?clau=${cfg.clau}`);
+  console.log(claude.enllacat
+    ? `  ${v('●')} Claude Code està enllaçat.`
+    : `  ○ Claude Code encara no està enllaçat. Per fer-ho: ${g(process.platform === 'win32' ? 'npm.cmd run hooks' : 'npm run hooks')}`);
+  console.log('');
+  console.log('  Deixa aquesta finestra oberta. Per aturar Guaita: Ctrl+C');
+  console.log('');
+});
+
+const plega = () => {
+  plataforma.atura();
+  for (const c of clients) c.end();
+  servidor.close();
+  process.exit(0);
+};
+process.on('SIGINT', plega);
+process.on('SIGTERM', plega);

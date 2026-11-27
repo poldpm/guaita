@@ -1,0 +1,163 @@
+# Guaita
+
+El mòbil vell, posat dret al costat del monitor, convertit en el panell de
+l'ordinador: rellotge, temps, música, CPU i memòria en directe, botons per obrir
+programes, temporitzador de concentració i, sobretot, **Claude Code**. El mòbil
+vibra quan Claude acaba, i quan et demana permís hi pots dir que sí o que no
+des del mateix mòbil.
+
+![Pàgina d'inici](captures/inici.png)
+
+| Claude et demana permís | Sessions de Claude Code |
+|---|---|
+| ![Permís](captures/permis.png) | ![Claude](captures/claude.png) |
+| **Sistema** | **Focus** |
+| ![Sistema](captures/sistema.png) | ![Focus](captures/focus.png) |
+
+Tot passa dins la wifi de casa. No hi ha cap compte ni cap servei de fora,
+excepte la consulta del temps a Open-Meteo, que és gratuïta i anònima.
+
+---
+
+## Què cal
+
+- L'ordinador amb **Node.js 18 o més nou**. Si no el tens: <https://nodejs.org>,
+  versió LTS, i instal·lar-lo amb les opcions per defecte.
+- Un **mòbil Android** amb Chrome. Serveix qualsevol mòbil vell que encara obri webs.
+- Tots dos a la **mateixa wifi**.
+
+## Posada en marxa (Windows)
+
+1. Obre la carpeta `guaita` i fes **doble clic a `iniciar.bat`**.
+   El primer cop triga uns segons, perquè es prepara sol.
+2. Si Windows pregunta si deixes que Node.js faci servir la xarxa, marca
+   **Xarxes privades** i prem **Permet**. Sense això, el mòbil no hi arriba.
+3. A la finestra surt un **codi QR**. Escaneja'l amb la càmera del mòbil.
+   S'obre el panell i ja està connectat. El mòbil es recorda la clau.
+4. Posa el mòbil en **horitzontal** i toca la pantalla un cop: es posa a
+   pantalla completa.
+
+Deixa la finestra negra oberta mentre facis servir Guaita (la pots minimitzar).
+Per aturar-lo: `Ctrl+C` o tancar la finestra.
+
+> A Mac: doble clic a `iniciar.command`. El primer cop que toquis la música,
+> macOS demanarà permís perquè el Terminal controli Spotify o Música: digues que sí.
+> A Linux: `./iniciar.sh`. Per a la música i el volum fan falta `playerctl` i `pactl`.
+
+## Enllaçar Claude Code
+
+A la carpeta `guaita`, obre un terminal i escriu:
+
+```
+npm.cmd run hooks
+```
+
+(a Mac i Linux, `npm run hooks`). Després **tanca i torna a obrir** les sessions
+de Claude Code que tinguis obertes. A partir d'aquí:
+
+- El mòbil **vibra quan Claude acaba** una tasca i et mostra el que ha fet.
+- Quan Claude **et demana permís**, el mòbil vibra i hi surten **Permet** i
+  **Denega**. Si no hi respons en 5 minuts, la pregunta torna al terminal
+  com sempre.
+- A la pàgina **Claude** veus totes les sessions obertes: quina treballa,
+  quina t'espera i què està fent («Editant finances.html»).
+
+Si ets davant l'ordinador i prefereixes respondre al terminal, apaga
+**Respon els permisos des d'aquí** a la pàgina Claude del mòbil.
+
+Per desenllaçar-ho: `npm.cmd run treu-hooks`. L'instal·lador només toca les
+seves línies de `~/.claude/settings.json` i el primer cop en desa una còpia
+(`settings.json.abans-de-guaita`).
+
+Si Guaita no està engegat, Claude Code funciona exactament igual: els avisos
+simplement no arriben.
+
+## Deixar el mòbil a punt
+
+- **Que no s'apagui la pantalla.** A Android: *Ajustos → Informació del telèfon*,
+  toca set cops *Número de compilació*. Després, a *Opcions de desenvolupador*,
+  activa l'opció que manté la pantalla encesa mentre carrega (en anglès,
+  *Stay awake*). Deixa'l sempre endollat.
+- **Icona a la pantalla d'inici.** Al Chrome del mòbil, menú ⋮ → *Afegeix a la
+  pantalla d'inici*.
+- **Mode nit.** De 23:00 a 7:00, si no toques res, el panell passa a un rellotge
+  vermell molt tènue que no molesta. Les hores es canvien a *Ajustos*.
+- El panell es desplaça un parell de píxels de tant en tant perquè no quedi res
+  marcat a la pantalla.
+
+### Per cable USB (opcional)
+
+Amb cable, el mòbil es carrega, no depèn de la wifi i Chrome deixa mantenir
+la pantalla encesa sense trucs. Cal tenir `adb` (Android Platform Tools) i la
+depuració USB activada:
+
+```
+adb reverse tcp:7777 tcp:7777
+```
+
+i al mòbil obre `http://localhost:7777`. Cal tornar-ho a fer cada cop que es
+connecta el cable.
+
+## Que s'engegui sol amb l'ordinador (Windows)
+
+`Win + R`, escriu `shell:startup` i prem Retorn. A la carpeta que s'obre, crea
+una drecera a `iniciar.bat` (botó dret → *Mostra més opcions → Envia a →
+Escriptori* i arrossega-la allà). Si a les propietats de la drecera tries
+*Executa: Minimitzada*, no et molestarà.
+
+## Personalitzar-ho
+
+Tot és a `config.json`, que es crea sol el primer cop. Després de canviar-lo,
+reinicia Guaita.
+
+```jsonc
+{
+  "port": 7777,
+  "clau": "K7QM-4XHP",          // la clau del mòbil; esborra-la i se'n crearà una de nova
+  "nom": "TORRE",               // com surt l'ordinador al panell
+  "temps": { "lloc": "Vic", "lat": 41.93, "lon": 2.25 },
+  "claude": { "esperaMaxima": 300 },   // segons que el mòbil espera un permís
+  "dreceres": [ ... ]           // els 12 botons de la pàgina Dreceres
+}
+```
+
+Cada drecera té `id`, `nom`, `icona` i una d'aquestes accions:
+
+| Clau | Què fa | Exemple |
+|---|---|---|
+| `obre` | Obre un programa | `"wt"`, `"explorer"`, `"code"`, `"spotify:"` |
+| `url` | Obre una web | `"https://classroom.google.com"` |
+| `accio` | Acció de Guaita | `silenci`, `volum-amunt`, `volum-avall`, `apagar-pantalla`, `bloquejar` |
+| `ordre` | Executa una ordre teva | `"\"C:/Programes/Bambu Studio/bambu-studio.exe\""` |
+
+Icones disponibles: `terminal`, `carpeta`, `carpeta-nuvol`, `codi`, `musica`,
+`correu`, `aula`, `cadenat`, `silenci`, `volum-avall`, `volum-amunt`,
+`pantalla`, `web`.
+
+## Seguretat
+
+- El panell només respon a qui té la **clau** (8 caràcters, surt a la finestra).
+  Després de 10 intents dolents, aquella adreça queda bloquejada 10 minuts.
+- Els avisos de Claude Code només s'accepten des del mateix ordinador.
+- Les dreceres només fan el que hi ha escrit a `config.json`. El mòbil no pot
+  executar res que no hi sigui.
+- `config.json` i `dades.json` no es pugen mai a GitHub (són a `.gitignore`).
+- A part de dues llibreries conegudes d'npm (`systeminformation` i `qrcode-terminal`),
+  tot el codi és en aquesta carpeta i es pot llegir.
+
+## Si alguna cosa no va
+
+| Què passa | Què cal fer |
+|---|---|
+| El mòbil no carrega la pàgina | Mateixa wifi? Permís del tallafoc de Windows (pas 2)? Si la finestra mostra diverses adreces, prova les altres. |
+| Al mòbil surt «Escriu la clau» | Copia la que surt a la finestra de Guaita (no cal el guionet). |
+| «El port 7777 ja està ocupat» | Guaita ja està obert en una altra finestra. O canvia `port` a `config.json`. |
+| La música surt buida | A Windows, la música ha de sonar en una app que ho comuniqui al sistema (Spotify, Chrome, Edge…). A Mac, accepta el permís de control. |
+| La gràfica surt «—» | Hi ha equips que no ho diuen sense permisos d'administrador. La resta funciona igual. |
+| Claude no avisa | Has fet `npm.cmd run hooks` i has tornat a obrir Claude Code? A la pàgina Claude ho indica. |
+| La pantalla del mòbil s'apaga | Mira «Deixar el mòbil a punt». |
+
+---
+
+Fonts: Big Shoulders Display i Atkinson Hyperlegible (llicència SIL OFL,
+a `public/fonts`). Temps: [Open-Meteo](https://open-meteo.com).

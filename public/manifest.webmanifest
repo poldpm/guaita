@@ -1,0 +1,17 @@
+{
+  "name": "Guaita",
+  "short_name": "Guaita",
+  "description": "El mòbil vell, convertit en el panell de l'ordinador.",
+  "lang": "ca",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0a0c0b",
+  "theme_color": "#0a0c0b",
+  "icons": [
+    { "src": "icona.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "icona-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
