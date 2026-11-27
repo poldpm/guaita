@@ -115,7 +115,7 @@ reinicia Guaita.
   "port": 7777,
   "clau": "K7QM-4XHP",          // la clau del mòbil; esborra-la i se'n crearà una de nova
   "nom": "TORRE",               // com surt l'ordinador al panell
-  "temps": { "lloc": "Vic", "lat": 41.93, "lon": 2.25 },
+  "temps": { "lloc": "Campdevànol", "lat": 42.22, "lon": 2.17 },  // per veure el de Vic: 41.93 i 2.25
   "claude": { "esperaMaxima": 300 },   // segons que el mòbil espera un permís
   "dreceres": [ ... ]           // els 12 botons de la pàgina Dreceres
 }

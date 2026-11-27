@@ -368,8 +368,10 @@
     if (!t || t.temperatura == null || isNaN(t.temperatura)) { el.hidden = true; return; }
     el.hidden = false;
     el.querySelector('use').setAttribute('href', '#i-' + (ICONES_TEMPS[t.icona] || 'nuvol'));
-    $('t-text').innerHTML = esc(t.lloc) + ' <b>' + t.temperatura + '°</b> ' + esc(t.text) +
-      (isNaN(t.minima) ? '' : ' · ' + t.minima + '° / ' + t.maxima + '°');
+    // Signe menys tipogràfic: a Campdevànol, a l'hivern, en farà falta.
+    function graus(n) { return (n < 0 ? '−' : '') + Math.abs(n) + '°'; }
+    $('t-text').innerHTML = esc(t.lloc) + ' <b>' + graus(t.temperatura) + '</b> ' + esc(t.text) +
+      (isNaN(t.minima) ? '' : ' · ' + graus(t.minima) + ' / ' + graus(t.maxima));
   }
 
   // ───────────────────────── Dreceres ─────────────────────────
@@ -964,7 +966,7 @@
         bateria: null, temperatura: 51, actiu: 3 * 3600 + 12 * 60,
       },
       musica: { app: 'Spotify', titol: 'Boira baixa a la plana', artista: 'Els Guaites del Montseny', estat: 'sona', posicio: 72, durada: 214, actualitzat: t },
-      temps: { lloc: 'Vic', temperatura: 7, text: 'Serè', icona: 'sol', maxima: 13, minima: 1 },
+      temps: { lloc: 'Campdevànol', temperatura: 3, text: 'Serè', icona: 'sol', maxima: 11, minima: -2 },
       claude: {
         remot: true, enllacat: true, pendents: [],
         sessions: [

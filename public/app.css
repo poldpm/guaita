@@ -180,7 +180,8 @@ svg.ic.ple { fill: currentColor; stroke: none; }
   letter-spacing: .01em;
 }
 .data { margin-top: calc(var(--u) * 3.6); font-size: calc(var(--u) * 5.2); line-height: 1.15; }
-.temps-linia { margin-top: calc(var(--u) * 1.6); display: flex; align-items: center; gap: calc(var(--u) * 1.8); color: var(--boira); font-size: calc(var(--u) * 4.2); }
+.temps-linia { margin-top: calc(var(--u) * 1.6); display: flex; align-items: center; gap: calc(var(--u) * 1.8); color: var(--boira); font-size: calc(var(--u) * 4.2); min-width: 0; }
+.temps-linia span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .temps-linia .ic { font-size: calc(var(--u) * 5.4); color: var(--paper); stroke-width: 1.6; }
 .temps-linia b { color: var(--paper); font-weight: 700; }
 .claude-mini {
