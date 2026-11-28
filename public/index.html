@@ -53,6 +53,10 @@
     <symbol id="i-neu" viewBox="0 0 24 24"><path d="M7 14.5h10a3.6 3.6 0 0 0 .6-7.15A5.4 5.4 0 0 0 7.2 6.5 4 4 0 0 0 7 14.5z"/><path d="M8 18.5h.01M12 20h.01M16 18.5h.01"/></symbol>
     <symbol id="i-tempesta" viewBox="0 0 24 24"><path d="M7 14.5h10a3.6 3.6 0 0 0 .6-7.15A5.4 5.4 0 0 0 7.2 6.5 4 4 0 0 0 7 14.5z"/><path d="M12.5 14.5l-2 3.5h3l-2 3.5"/></symbol>
     <symbol id="i-paperera" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V5h5v2M6.5 7l.8 12a1.5 1.5 0 0 0 1.5 1.4h6.4a1.5 1.5 0 0 0 1.5-1.4l.8-12"/></symbol>
+    <symbol id="i-micro" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11.5" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></symbol>
+    <symbol id="i-fletxa" viewBox="0 0 24 24"><path d="M12 20V4M6 10l6-6 6 6"/></symbol>
+    <symbol id="i-calendari" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+    <symbol id="i-envia" viewBox="0 0 24 24"><path d="M4 12h14M13 6l6 6-6 6"/></symbol>
     <symbol id="i-torre" viewBox="0 0 24 24"><path d="M8 9h8l-1-4H9zM7 9h10M8.6 9L6 21M15.4 9L18 21M7.3 15h9.4M7.9 12.2l8.5 5.6M16.1 12.2l-8.5 5.6"/></symbol>
   </defs>
 </svg>
@@ -64,6 +68,8 @@
     <button class="boto-text" data-demo="acabat">Claude acaba una tasca</button>
     <button class="boto-text" data-demo="permis">Claude demana permís</button>
     <button class="boto-text" data-demo="focus">S’acaba el temps de focus</button>
+    <button class="boto-text" data-demo="cita">Arriba una cita</button>
+    <button class="boto-text" data-demo="dictat">Dicta</button>
     <button class="boto-text" data-demo="nit">Mode nit</button>
   </div>
   <p class="escenari-nota">Demostració amb dades d’exemple. A casa, el panell llegeix l’ordinador de debò i el mòbil vibra.</p>
@@ -78,8 +84,11 @@
         <div class="rellotge-bloc">
           <div class="rellotge" aria-label="Hora"><span id="hh">--</span><span class="dos-punts">:</span><span id="mm">--</span><span class="segons" id="ss"></span></div>
           <div class="data" id="data">&nbsp;</div>
-          <div class="temps-linia" id="temps" hidden><svg class="ic"><use href="#i-sol"/></svg><span id="t-text"></span></div>
-          <div class="claude-mini" id="claude-mini" hidden><span class="estat" id="cm-estat"></span><span id="cm-text"></span></div>
+          <div class="files-estat">
+            <button class="fila-estat" id="fe-temps" data-ves="1" hidden><span class="etiqueta">Temps</span><span class="contingut"><svg class="ic"><use href="#i-sol"/></svg><span id="t-text"></span></span></button>
+            <button class="fila-estat" id="fe-agenda" data-ves="1" hidden><span class="etiqueta" id="fe-agenda-et">Després</span><span class="contingut"><span id="fe-agenda-text"></span></span></button>
+            <button class="fila-estat" id="fe-claude" data-ves="5" hidden><span class="etiqueta">Claude</span><span class="contingut"><i class="punt-estat" id="cm-punt"></i><span id="cm-text"></span></span></button>
+          </div>
         </div>
         <div class="musica buida" id="musica">
           <span class="etiqueta" id="m-etiqueta">Música</span>
@@ -94,14 +103,29 @@
         </div>
       </div>
       <div class="lectures">
-        <button class="lectura" data-ves="1" id="l-cpu"><span class="etiqueta">Processador</span><span class="xip" hidden>Alt</span><span class="valor xifra"><span id="v-cpu">—</span><small>%</small></span><svg class="spark" id="s-cpu" aria-hidden="true"></svg></button>
-        <button class="lectura" data-ves="1" id="l-ram"><span class="etiqueta">Memòria</span><span class="xip" hidden>Alt</span><span class="valor xifra"><span id="v-ram">—</span><small id="v-ram-u">GB</small></span><svg class="spark" id="s-ram" aria-hidden="true"></svg></button>
-        <button class="lectura" data-ves="1" id="l-gpu"><span class="etiqueta">Gràfica</span><span class="xip" hidden>Alt</span><span class="valor xifra"><span id="v-gpu">—</span><small>%</small></span><svg class="spark" id="s-gpu" aria-hidden="true"></svg></button>
-        <button class="lectura" data-ves="1" id="l-xarxa"><span class="etiqueta">Xarxa · baixada</span><span class="valor xifra"><span id="v-baixada">—</span><small id="v-baixada-u">kB/s</small><span class="secundari" id="v-pujada"></span></span><svg class="spark" id="s-baixada" aria-hidden="true"></svg></button>
+        <button class="lectura" data-ves="2" id="l-cpu"><span class="etiqueta">Processador</span><span class="xip" hidden>Alt</span><span class="valor xifra"><span id="v-cpu">—</span><small>%</small></span><svg class="spark" id="s-cpu" aria-hidden="true"></svg></button>
+        <button class="lectura" data-ves="2" id="l-ram"><span class="etiqueta">Memòria</span><span class="xip" hidden>Alt</span><span class="valor xifra"><span id="v-ram">—</span><small id="v-ram-u">GB</small></span><svg class="spark" id="s-ram" aria-hidden="true"></svg></button>
+        <button class="lectura" data-ves="2" id="l-gpu"><span class="etiqueta">Gràfica</span><span class="xip" hidden>Alt</span><span class="valor xifra"><span id="v-gpu">—</span><small>%</small></span><svg class="spark" id="s-gpu" aria-hidden="true"></svg></button>
+        <button class="lectura" data-ves="2" id="l-xarxa"><span class="etiqueta">Xarxa · baixada</span><span class="valor xifra"><span id="v-baixada">—</span><small id="v-baixada-u">kB/s</small><span class="secundari" id="v-pujada"></span></span><svg class="spark" id="s-baixada" aria-hidden="true"></svg></button>
       </div>
     </section>
 
-    <!-- 2 · SISTEMA -->
+    <!-- 2 · DIA: agenda i temps -->
+    <section class="pagina" id="p-dia" aria-label="Dia">
+      <div class="dia">
+        <div class="agenda">
+          <div class="cap"><span class="etiqueta">Agenda</span><span class="fitxa" id="ag-fitxa"></span></div>
+          <ol class="agenda-llista" id="agenda"></ol>
+        </div>
+        <div class="previsio">
+          <div class="llocs" id="llocs"></div>
+          <div class="grafic-caixa hores-caixa"><svg class="grafic" id="g-hores" aria-label="Previsió per a les properes 24 hores"></svg></div>
+          <div class="dades-dia" id="dades-dia"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 · SISTEMA -->
     <section class="pagina" id="p-sistema" aria-label="Sistema">
       <div class="sis">
         <div class="sis-esquerra">
@@ -125,12 +149,12 @@
       </div>
     </section>
 
-    <!-- 3 · DRECERES -->
+    <!-- 4 · DRECERES -->
     <section class="pagina" id="p-dreceres" aria-label="Dreceres">
       <div class="dreceres" id="dreceres"></div>
     </section>
 
-    <!-- 4 · FOCUS -->
+    <!-- 5 · FOCUS -->
     <section class="pagina" id="p-focus" aria-label="Focus">
       <div class="focus">
         <div class="rellotge-focus">
@@ -162,7 +186,7 @@
       </div>
     </section>
 
-    <!-- 5 · CLAUDE -->
+    <!-- 6 · CLAUDE -->
     <section class="pagina" id="p-claude" aria-label="Claude Code">
       <div class="claude">
         <div class="sis-esquerra">
@@ -187,12 +211,14 @@
     <div class="peu-estat"><i class="punt" id="punt"></i><span class="etiqueta" id="peu-nom">Guaita</span></div>
     <div class="peu-pestanyes" role="tablist" id="pestanyes">
       <button class="pestanya" role="tab" data-p="0" aria-selected="true">Guaita</button>
-      <button class="pestanya" role="tab" data-p="1" aria-selected="false">Sistema</button>
-      <button class="pestanya" role="tab" data-p="2" aria-selected="false">Dreceres</button>
-      <button class="pestanya" role="tab" data-p="3" aria-selected="false">Focus</button>
-      <button class="pestanya" role="tab" data-p="4" aria-selected="false">Claude<i class="avisador" id="avisador-claude" hidden></i></button>
+      <button class="pestanya" role="tab" data-p="1" aria-selected="false">Dia</button>
+      <button class="pestanya" role="tab" data-p="2" aria-selected="false">Sistema</button>
+      <button class="pestanya" role="tab" data-p="3" aria-selected="false">Dreceres</button>
+      <button class="pestanya" role="tab" data-p="4" aria-selected="false">Focus</button>
+      <button class="pestanya" role="tab" data-p="5" aria-selected="false">Claude<i class="avisador" id="avisador-claude" hidden></i></button>
     </div>
     <div class="peu-accions">
+      <button class="boto-icona" id="b-dictat" aria-label="Dicta a l’ordinador" hidden><svg class="ic"><use href="#i-micro"/></svg></button>
       <button class="boto-icona" id="b-nit" aria-label="Mode nit"><svg class="ic"><use href="#i-lluna"/></svg></button>
       <button class="boto-icona" id="b-ajustos" aria-label="Ajustos"><svg class="ic"><use href="#i-ajustos"/></svg></button>
     </div>
@@ -205,6 +231,12 @@
     <span class="text" id="avis-text"></span>
     <span class="tanca-avis" aria-hidden="true"><svg class="ic"><use href="#i-creu"/></svg></span>
   </button>
+
+  <div class="canvi" id="canvi" role="status" hidden>
+    <span id="canvi-text"></span>
+    <button class="boto-text" id="canvi-queda">Queda’t aquí</button>
+    <button class="boto-text primari" id="canvi-ves">Ves-hi</button>
+  </div>
 
   <div class="desconnectat" id="desconnectat" hidden><i class="punt caigut"></i><span id="desconnectat-text">Sense connexió amb l’ordinador. Reintentant…</span></div>
 
@@ -219,6 +251,26 @@
         <button class="permet" id="pm-permet"><svg class="ic"><use href="#i-comprova"/></svg>Permet</button>
       </div>
       <p class="pm-mes" id="pm-mes" hidden></p>
+    </div>
+  </div>
+
+  <!-- Dictat -->
+  <div class="capa full dictat" id="dictat" hidden>
+    <div class="dictat-dins">
+      <div class="dictat-cap">
+        <span class="etiqueta">Dictat · s’escriu on tinguis el cursor a l’ordinador</span>
+        <button class="boto-icona" id="dictat-tanca" aria-label="Tanca el dictat"><svg class="ic"><use href="#i-creu"/></svg></button>
+      </div>
+      <div class="dictat-cos">
+        <textarea id="dictat-text" lang="ca" spellcheck="true" placeholder="Parla o escriu aquí…" aria-label="Text que s’enviarà a l’ordinador"></textarea>
+        <div class="dictat-costat">
+          <button class="micro" id="dictat-micro" aria-label="Parla"><svg class="ic"><use href="#i-micro"/></svg></button>
+          <span class="dictat-estat" id="dictat-estat">Toca per parlar</span>
+          <button class="opcio" role="switch" id="dictat-retorn" aria-checked="false"><span>Prem Retorn després</span><span class="commutador" aria-hidden="true"></span></button>
+          <button class="boto-text primari" id="dictat-envia"><svg class="ic"><use href="#i-envia"/></svg>Envia a l’ordinador</button>
+        </div>
+      </div>
+      <p class="dictat-nota" id="dictat-nota"></p>
     </div>
   </div>
 
@@ -259,6 +311,14 @@
               <label class="camp"><span class="etiqueta">De</span><input type="time" id="a-nit-inici" value="23:00"></label>
               <label class="camp"><span class="etiqueta">Fins a</span><input type="time" id="a-nit-fi" value="07:00"></label>
             </div>
+          </div>
+          <div class="grup">
+            <span class="etiqueta">Canvi automàtic de pàgina</span>
+            <button class="opcio" role="switch" id="r-claude" aria-checked="true"><span>Quan Claude t’espera, ves a Claude</span><span class="commutador" aria-hidden="true"></span></button>
+            <button class="opcio" role="switch" id="r-agenda" aria-checked="true"><span>5 minuts abans d’una cita, avisa i ves a Dia</span><span class="commutador" aria-hidden="true"></span></button>
+            <button class="opcio" role="switch" id="r-mati" aria-checked="true"><span>Els matins de feiner (7–9 h), comença per Dia</span><span class="commutador" aria-hidden="true"></span></button>
+            <button class="opcio" role="switch" id="r-cpu" aria-checked="true"><span>Si el processador va al màxim, ves a Sistema</span><span class="commutador" aria-hidden="true"></span></button>
+            <button class="opcio" role="switch" id="r-musica" aria-checked="false"><span>Quan comença una cançó, ves a Guaita</span><span class="commutador" aria-hidden="true"></span></button>
           </div>
           <div class="grup">
             <span class="etiqueta">Focus</span>

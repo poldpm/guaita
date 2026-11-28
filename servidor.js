@@ -13,6 +13,7 @@ import { Plataforma } from './lib/plataforma.js';
 import { Sistema } from './lib/sistema.js';
 import { Claude } from './lib/claude.js';
 import { Temps } from './lib/temps.js';
+import { Agenda } from './lib/agenda.js';
 
 const { cfg } = carregaConfig();
 const dades = carregaDades();
@@ -23,6 +24,7 @@ const plataforma = new Plataforma();
 const sistema = new Sistema(plataforma);
 const claude = new Claude(cfg);
 const temps = new Temps(cfg);
+const agenda = new Agenda(cfg);
 
 // ───────────── Clients connectats (SSE) ─────────────
 const clients = new Set();
@@ -40,6 +42,8 @@ function estatComplet() {
     sistema: sistema.complet(),
     musica: plataforma.musicaPublica(),
     temps: temps.dades,
+    agenda: agenda.dades,
+    dictat: !!cfg.dictat?.actiu,
     claude: claude.estat(),
     dreceres: cfg.dreceres.map(({ id, nom, icona }) => ({ id, nom, icona })),
     tasques: dades.tasques,
@@ -50,6 +54,7 @@ function estatComplet() {
 sistema.on('batec', (d) => envia('sistema', d));
 plataforma.on('musica', (m) => envia('musica', m));
 temps.on('temps', (t) => envia('temps', t));
+agenda.on('agenda', (a) => envia('agenda', a));
 claude.on('canvi', (c) => envia('claude', c));
 claude.on('avis', (a) => envia('avis', a));
 
@@ -187,6 +192,12 @@ async function gestiona(req, res) {
       return json(res, 200, { ok });
     }
 
+    case '/api/dictat': {
+      if (!cfg.dictat?.actiu) return json(res, 403, { error: 'El dictat està desactivat a config.json.' });
+      const r = await plataforma.enganxa(cos.text, !!cos.retorn);
+      return json(res, 200, r);
+    }
+
     case '/api/accio':
       if (!['silenci', 'volum-avall', 'volum-amunt', 'apagar-pantalla', 'bloquejar'].includes(cos.accio)) return json(res, 400, { error: 'Acció desconeguda.' });
       return json(res, 200, { ok: await plataforma.accio(cos.accio) });
@@ -291,6 +302,7 @@ servidor.listen(cfg.port, '0.0.0.0', async () => {
   plataforma.iniciar();
   await sistema.iniciar();
   temps.iniciar();
+  agenda.iniciar();
 
   const adreces = adrecesLocals();
   const principal = adreces[0]?.ip;
@@ -317,6 +329,7 @@ servidor.listen(cfg.port, '0.0.0.0', async () => {
   }
   console.log('');
   console.log(`  Per cable USB (amb adb): adb reverse tcp:${cfg.port} tcp:${cfg.port}  →  http://localhost:${cfg.port}/?clau=${cfg.clau}`);
+  if (!agenda.calendaris.length) console.log(`  ○ L’agenda és buida. Per veure-hi el teu calendari, enganxa l’adreça iCal a config.json (README, «Agenda»).`);
   console.log(claude.enllacat
     ? `  ${v('●')} Claude Code està enllaçat.`
     : `  ○ Claude Code encara no està enllaçat. Per fer-ho: ${g(process.platform === 'win32' ? 'npm.cmd run hooks' : 'npm run hooks')}`);

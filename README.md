@@ -1,18 +1,20 @@
 # Guaita
 
 El mòbil vell, posat dret al costat del monitor, convertit en el panell de
-l'ordinador: rellotge, temps, música, CPU i memòria en directe, botons per obrir
-programes, temporitzador de concentració i, sobretot, **Claude Code**. El mòbil
-vibra quan Claude acaba, i quan et demana permís hi pots dir que sí o que no
-des del mateix mòbil.
+l'ordinador: rellotge, la teva agenda, el temps de muntanya, música, CPU i
+memòria en directe, botons per obrir programes, temporitzador de concentració,
+dictat en català i, sobretot, **Claude Code**. El mòbil vibra quan Claude acaba,
+i quan et demana permís hi pots dir que sí o que no des del mateix mòbil.
 
 ![Pàgina d'inici](captures/inici.png)
 
-| Claude et demana permís | Sessions de Claude Code |
+| Dia: agenda i temps de muntanya | Claude et demana permís |
 |---|---|
-| ![Permís](captures/permis.png) | ![Claude](captures/claude.png) |
-| **Sistema** | **Focus** |
-| ![Sistema](captures/sistema.png) | ![Focus](captures/focus.png) |
+| ![Dia](captures/dia.png) | ![Permís](captures/permis.png) |
+| **Sistema** | **Dictat** |
+| ![Sistema](captures/sistema.png) | ![Dictat](captures/dictat.png) |
+| **Focus** | **Sessions de Claude Code** |
+| ![Focus](captures/focus.png) | ![Claude](captures/claude.png) |
 
 Tot passa dins la wifi de casa. No hi ha cap compte ni cap servei de fora,
 excepte la consulta del temps a Open-Meteo, que és gratuïta i anònima.
@@ -73,6 +75,74 @@ seves línies de `~/.claude/settings.json` i el primer cop en desa una còpia
 Si Guaita no està engegat, Claude Code funciona exactament igual: els avisos
 simplement no arriben.
 
+## L'agenda (Google Calendar)
+
+La pàgina **Dia** mostra el que tens avui i els dos dies vinents, amb la classe
+o la reunió d'ara marcada, i a l'inici surt què toca ara o què ve després.
+Cinc minuts abans de cada cita, el mòbil vibra.
+
+Per connectar-hi el teu calendari:
+
+1. A l'ordinador, obre [Google Calendar](https://calendar.google.com) i prem la
+   roda dentada → **Configuració**.
+2. A l'esquerra, a *Configuració dels meus calendaris*, tria el calendari.
+3. Baixa fins a **Integra el calendari** i copia l'**Adreça secreta en format iCal**
+   (acaba en `basic.ics`).
+4. Enganxa-la a `config.json`, a la part `agenda`, i reinicia Guaita:
+
+```jsonc
+"agenda": {
+  "calendaris": [
+    { "nom": "Personal", "ics": "https://calendar.google.com/calendar/ical/…/basic.ics" },
+    { "nom": "Escola",   "ics": "https://calendar.google.com/calendar/ical/…/basic.ics" }
+  ]
+}
+```
+
+Pots posar-n'hi tants com vulguis. També serveixen les adreces iCal d'Outlook i
+d'iCloud. Es consulten cada 10 minuts. Aquesta adreça deixa veure el calendari a
+qui la tingui: per això viu a `config.json`, que no es puja mai a GitHub.
+
+> Si al calendari de l'escola no surt l'adreça secreta, és que el compte de
+> l'escola la té desactivada. En aquest cas, comparteix aquell calendari amb el
+> teu compte personal i fes servir l'adreça del personal.
+
+## El temps de muntanya
+
+A la pàgina **Dia** hi ha Campdevànol i Vic: la previsió de les properes 24 hores
+(temperatura, probabilitat de pluja i les hores de llum ombrejades), el vent i
+les ràfegues, a quina hora surt i es pon el sol, l'**isozero** i com serà demà.
+Toca la gràfica per veure una hora concreta. Els llocs es canvien a `config.json`
+(`temps.llocs`); el primer és el que surt a l'inici.
+
+## Dictat en català
+
+El botó del micròfon (a baix a la dreta) obre el dictat. El que hi diguis o
+escriguis s'enganxa **on tinguis el cursor a l'ordinador** (per exemple, a
+Claude Code), i si vols, també prem Retorn.
+
+- **Per wifi**, toca el quadre i parla amb el micròfon del teclat del mòbil
+  (Gboard ho fa molt bé en català).
+- **Per cable USB** (vegeu més avall), també surt un botó gran per parlar.
+  Chrome només deixa fer servir el micròfon en connexions segures, i el cable
+  ho és. La veu la transcriu Google, com fa el teclat.
+- **Mac:** el primer cop, macOS demanarà permís d'*Accessibilitat* per enganxar.
+- **Linux:** cal `xclip` i `xdotool` (o `wl-clipboard` i `wtype` a Wayland).
+
+Si no el vols, posa `"dictat": { "actiu": false }` a `config.json`.
+
+## Canvi automàtic de pàgina
+
+El panell canvia sol de pàgina quan passa alguna cosa, sempre amb 3 segons
+d'avís i un botó **Queda't aquí**. Si l'estàs tocant, espera que acabis. Es
+configura a *Ajustos*, un interruptor per cosa:
+
+- Quan Claude t'espera → pàgina **Claude**.
+- 5 minuts abans d'una cita → avís, vibració i pàgina **Dia**.
+- Els matins de feiner (7–9 h) → comença per **Dia** (l'agenda i el temps abans de sortir cap a Vic).
+- Si el processador va al màxim més de 15 segons → pàgina **Sistema**.
+- Quan comença a sonar música → **Guaita** (desactivat de sèrie).
+
 ## Deixar el mòbil a punt
 
 - **Que no s'apagui la pantalla.** A Android: *Ajustos → Informació del telèfon*,
@@ -88,8 +158,8 @@ simplement no arriben.
 
 ### Per cable USB (opcional)
 
-Amb cable, el mòbil es carrega, no depèn de la wifi i Chrome deixa mantenir
-la pantalla encesa sense trucs. Cal tenir `adb` (Android Platform Tools) i la
+Amb cable, el mòbil es carrega, no depèn de la wifi, i Chrome deixa mantenir
+la pantalla encesa i fer servir el micròfon del dictat sense trucs. Cal tenir `adb` (Android Platform Tools) i la
 depuració USB activada:
 
 ```
@@ -116,7 +186,9 @@ reinicia Guaita.
   "port": 7777,
   "clau": "K7QM-4XHP",          // la clau del mòbil; esborra-la i se'n crearà una de nova
   "nom": "TORRE",               // com surt l'ordinador al panell
-  "temps": { "lloc": "Campdevànol", "lat": 42.22, "lon": 2.17 },  // per veure el de Vic: 41.93 i 2.25
+  "temps": { "llocs": [ { "nom": "Campdevànol", "lat": 42.22, "lon": 2.17 }, { "nom": "Vic", "lat": 41.93, "lon": 2.25 } ] },
+  "agenda": { "calendaris": [ { "nom": "Personal", "ics": "" } ] },   // vegeu «L'agenda»
+  "dictat": { "actiu": true },
   "claude": { "esperaMaxima": 300 },   // segons que el mòbil espera un permís
   "dreceres": [ ... ]           // els 12 botons de la pàgina Dreceres
 }
@@ -142,6 +214,12 @@ Icones disponibles: `terminal`, `carpeta`, `carpeta-nuvol`, `codi`, `musica`,
 - Els avisos de Claude Code només s'accepten des del mateix ordinador.
 - Les dreceres només fan el que hi ha escrit a `config.json`. El mòbil no pot
   executar res que no hi sigui.
+- El **dictat** escriu a la finestra que tingui el cursor. Si és un terminal i
+  marques *Prem Retorn després*, el que escriguis s'executa: compte on deixes el
+  cursor. Es pot desactivar a `config.json`.
+- La connexió per wifi no va xifrada: la clau protegeix el panell dins la xarxa
+  de casa, però no és per fer-lo servir en una wifi pública. Per cable USB no
+  surt del cable.
 - `config.json` i `dades.json` no es pugen mai a GitHub (són a `.gitignore`).
 - A part de dues llibreries conegudes d'npm (`systeminformation` i `qrcode-terminal`),
   tot el codi és en aquesta carpeta i es pot llegir.
@@ -156,6 +234,9 @@ Icones disponibles: `terminal`, `carpeta`, `carpeta-nuvol`, `codi`, `musica`,
 | La música surt buida | A Windows, la música ha de sonar en una app que ho comuniqui al sistema (Spotify, Chrome, Edge…). A Mac, accepta el permís de control. |
 | La gràfica surt «—» | Hi ha equips que no ho diuen sense permisos d'administrador. La resta funciona igual. |
 | Claude no avisa | Has fet `npm.cmd run hooks` i has tornat a obrir Claude Code? A la pàgina Claude ho indica. |
+| L'agenda és buida | Comprova l'adreça iCal a `config.json` i reinicia Guaita. Si no es pot llegir, ho diu la pàgina Dia. |
+| No surt el botó gran de parlar | Només surt per cable USB. Per wifi, fes servir el micròfon del teclat. |
+| El dictat no escriu res | Hi ha d'haver el cursor en una finestra de l'ordinador. Al Mac, dona permís d'Accessibilitat al Terminal. |
 | La pantalla del mòbil s'apaga | Mira «Deixar el mòbil a punt». |
 
 ---

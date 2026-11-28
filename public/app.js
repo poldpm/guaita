@@ -24,13 +24,18 @@
     musica: null, temps: null,
     claude: { remot: true, enllacat: true, sessions: [], pendents: [], registre: [] },
     dreceres: [], tasques: [], focus: {}, pagina: 0, marc: false,
+    agenda: { configurada: false, esdeveniments: [], errors: [] }, dictat: false,
     decidits: {}, vistPermis: {}, avisosNoVistos: 0,
   };
 
+  // Les pàgines, en ordre. Si se n'afegeix una, només cal tocar aquí i a index.html.
+  var P = { guaita: 0, dia: 1, sistema: 2, dreceres: 3, focus: 4, claude: 5 };
+
   var ajustos = Object.assign({
     vibra: true, so: false, nitAuto: true, nitInici: '23:00', nitFi: '07:00',
-    fTreball: 25, fDescans: 5, fLlarg: 15,
+    fTreball: 25, fDescans: 5, fLlarg: 15, dictatRetorn: false,
   }, LS.get('ajustos', {}));
+  ajustos.regles = Object.assign({ claude: true, agenda: true, mati: true, cpu: true, musica: false }, ajustos.regles || {});
   function desaAjustos() { LS.set('ajustos', ajustos); }
 
   // ───────────────────────── Utilitats ─────────────────────────
@@ -83,7 +88,8 @@
     var p = $('pagines');
     p.scrollLeft = E.pagina * p.clientWidth;
     pintaLectures();
-    if (E.pagina === 1) pintaSistema();
+    if (E.pagina === P.sistema) pintaSistema();
+    if (E.pagina === P.dia) pintaDia();
   }
 
   // ───────────────────────── Pàgines ─────────────────────────
@@ -97,8 +103,9 @@
     if (i === E.pagina) return;
     E.pagina = i;
     pestanyes.forEach(function (b, j) { b.setAttribute('aria-selected', String(j === i)); });
-    if (i === 1) { pintaSistema(); demanaProcessos(); }
-    if (i === 4) { E.avisosNoVistos = 0; pintaAvisador(); }
+    if (i === P.dia) pintaDia();
+    if (i === P.sistema) { pintaSistema(); demanaProcessos(); }
+    if (i === P.claude) { E.avisosNoVistos = 0; pintaAvisador(); }
     LS.set('pagina', i);
   }
   $('pagines').addEventListener('scroll', function () {
@@ -123,6 +130,7 @@
     tickFocus();
     tickPermis();
     if (d.getSeconds() % 10 === 0) { pintaClaude(); comprovaNit(); }
+    if (d.getSeconds() === 0) { pintaAgenda(); reglaAgenda(); }
     if (E.mode === 'viu' && E.connectat && Date.now() - E.darrerBatec > 7000) posaConnectat(false);
     setTimeout(rellotge, 1000 - (Date.now() % 1000) + 8);
   }
@@ -278,7 +286,7 @@
   var procTimer = null;
   function demanaProcessos() {
     clearTimeout(procTimer);
-    if (E.pagina !== 1 || document.hidden) return;
+    if (E.pagina !== P.sistema || document.hidden) return;
     api('api/processos').then(function (r) { pintaProcessos((r && r.processos) || []); })
       .catch(function () {})
       .then(function () { procTimer = setTimeout(demanaProcessos, 3000); });
@@ -363,16 +371,217 @@
 
   // ───────────────────────── Temps ─────────────────────────
   var ICONES_TEMPS = { sol: 'sol', lluna: 'temps-lluna', clarianes: 'clarianes', nuvol: 'nuvol', boira: 'boira', pluja: 'pluja', neu: 'neu', tempesta: 'tempesta' };
+  // Signe menys tipogràfic: a Campdevànol, a l'hivern, en farà falta.
+  function graus(n) {
+    if (n == null || isNaN(n)) return '—';
+    var r = Math.round(n);
+    return (r < 0 ? '−' : '') + Math.abs(r) + '°'; // −0,3 s'arrodoneix a «0°», no a «−0°»
+  }
   function pintaTemps() {
-    var t = E.temps, el = $('temps');
+    var t = E.temps, el = $('fe-temps');
     if (!t || t.temperatura == null || isNaN(t.temperatura)) { el.hidden = true; return; }
     el.hidden = false;
     el.querySelector('use').setAttribute('href', '#i-' + (ICONES_TEMPS[t.icona] || 'nuvol'));
-    // Signe menys tipogràfic: a Campdevànol, a l'hivern, en farà falta.
-    function graus(n) { return (n < 0 ? '−' : '') + Math.abs(n) + '°'; }
     $('t-text').innerHTML = esc(t.lloc) + ' <b>' + graus(t.temperatura) + '</b> ' + esc(t.text) +
-      (isNaN(t.minima) ? '' : ' · ' + graus(t.minima) + ' / ' + graus(t.maxima));
+      (t.minima == null || isNaN(t.minima) ? '' : ' · ' + graus(t.minima) + ' / ' + graus(t.maxima));
+    if (E.pagina === P.dia) pintaDia();
   }
+
+
+  // ───────────────────────── Agenda ─────────────────────────
+  var DIA_MS = 86400e3;
+  function iniciDelDia(t) { var d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); }
+  function fmtH(t) { var d = new Date(t); return d.getHours() + ':' + pad(d.getMinutes()); }
+  function milers(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+  function nomDia(t) {
+    var avui = iniciDelDia(ara()), d = iniciDelDia(t);
+    if (d === avui) return 'Avui';
+    if (d === avui + DIA_MS || Math.round((d - avui) / DIA_MS) === 1) return 'Demà';
+    var dt = new Date(t);
+    return DIES[dt.getDay()] + ' ' + dt.getDate();
+  }
+
+  function pintaAgenda() {
+    // Fila de l'inici: el que passa ara, el següent d'avui, o el primer de demà.
+    var fila = $('fe-agenda'), a = E.agenda, t = ara();
+    var evs = (a && a.esdeveniments) || [];
+    var avui = iniciDelDia(t), dema = avui + DIA_MS;
+    var arae = evs.filter(function (e) { return !e.diaSencer && e.inici <= t && e.fi > t; })[0];
+    var seguent = evs.filter(function (e) { return !e.diaSencer && e.inici > t && e.inici < dema; })[0];
+    var sencer = evs.filter(function (e) { return e.diaSencer && e.inici <= t && e.fi > t; })[0];
+    var demaPrimer = evs.filter(function (e) { return e.inici >= dema && e.inici < dema + DIA_MS; })[0];
+    var et = '', text = '';
+    if (arae) { et = 'Ara'; text = arae.titol + ' · fins a les ' + fmtH(arae.fi); }
+    else if (seguent) { et = 'Després'; text = fmtH(seguent.inici) + ' ' + seguent.titol; }
+    else if (sencer) { et = 'Avui'; text = sencer.titol; }
+    else if (demaPrimer) { et = 'Demà'; text = (demaPrimer.diaSencer ? '' : fmtH(demaPrimer.inici) + ' ') + demaPrimer.titol; }
+    fila.hidden = !et;
+    posaText('fe-agenda-et', et);
+    posaText('fe-agenda-text', text);
+    fila.classList.toggle('ara', et === 'Ara');
+    if (E.pagina === P.dia) pintaLlistaAgenda();
+  }
+
+  function pintaLlistaAgenda() {
+    var a = E.agenda, ol = $('agenda'), t = ara();
+    var d = new Date(t);
+    posaText('ag-fitxa', DIES[d.getDay()] + ' ' + d.getDate() + ' ' + MESOS[d.getMonth()].replace(/^d(e |’)/, ''));
+    if (!a || !a.configurada) {
+      ol.innerHTML = '<li class="buit"><b>Encara no hi ha cap calendari.</b><br>A Google Calendar, obre la configuració del calendari i copia l’<b>adreça secreta en format iCal</b>. Enganxa-la a <b>config.json</b>, a «agenda», i reinicia Guaita. Ho explica el README.</li>';
+      return;
+    }
+    var limit = iniciDelDia(t) + 3 * DIA_MS;
+    var evs = (a.esdeveniments || []).filter(function (e) { return e.fi > iniciDelDia(t) && e.inici < limit; });
+    var calendaris = {};
+    evs.forEach(function (e) { calendaris[e.calendari] = 1; });
+    var mostraCal = Object.keys(calendaris).length > 1;
+    var html = '', diaActual = null, n = 0;
+    evs.forEach(function (e) {
+      if (n >= 14) return;
+      var dia = nomDia(Math.max(e.inici, iniciDelDia(t)));
+      if (dia !== diaActual) { html += '<li class="ag-dia">' + esc(dia) + '</li>'; diaActual = dia; }
+      var ara_ = !e.diaSencer && e.inici <= t && e.fi > t, passat = e.fi <= t;
+      var hora = e.diaSencer ? 'Tot el dia' : fmtH(e.inici) + '<br><span>' + fmtH(e.fi) + '</span>';
+      var sub = [e.lloc, mostraCal ? e.calendari : ''].filter(Boolean).join(' · ');
+      html += '<li class="ev' + (ara_ ? ' ara' : '') + (passat ? ' passat' : '') + '"><span class="ev-hora">' + hora + '</span><span class="ev-cos">' +
+        '<span class="ev-titol">' + (ara_ ? '<span class="xip-ara">Ara</span>' : '') + esc(e.titol) + '</span>' +
+        (sub ? '<span class="ev-sub">' + esc(sub) + '</span>' : '') +
+        (ara_ ? '<span class="ev-barra"><i style="width:' + Math.round((t - e.inici) / (e.fi - e.inici) * 100) + '%"></i></span>' : '') +
+        '</span></li>';
+      n++;
+    });
+    if (!evs.length) html = '<li class="buit"><b>Res a l’agenda</b> avui ni els dos dies vinents.</li>';
+    (a.errors || []).forEach(function (err) { html += '<li class="ag-error">' + esc(err) + '</li>'; });
+    ol.innerHTML = html;
+    var actual = ol.querySelector('.ev.ara') || ol.querySelector('.ev:not(.passat)');
+    if (actual && actual.offsetTop > ol.clientHeight * .6) ol.scrollTop = actual.offsetTop - 40;
+  }
+
+  // ───────────────────────── Dia: el temps de muntanya ─────────────────────────
+  function pintaDia() {
+    pintaLlistaAgenda();
+    var T = E.temps, llocs = (T && T.llocs) || [];
+    var cont = $('llocs');
+    if (!llocs.length) {
+      cont.innerHTML = '<p class="buit">Esperant la previsió d’Open-Meteo…</p>';
+      $('dades-dia').innerHTML = ''; $('g-hores').innerHTML = '';
+      return;
+    }
+    cont.innerHTML = llocs.slice(0, 2).map(function (l, i) {
+      var a = l.actual || {}, d0 = (l.dies || [])[0] || {};
+      return '<div class="lloc' + (i ? ' segon' : '') + '"><span class="lloc-nom"><span class="etiqueta">' + esc(l.nom) + '</span>' + (l.altitud ? '<span class="altitud">' + milers(l.altitud) + ' m</span>' : '') + '</span>' +
+        '<div class="lloc-ara">' + icona(ICONES_TEMPS[a.icona] || 'nuvol') + '<span class="xifra">' + graus(a.temperatura) + '</span>' +
+        '<span class="lloc-text">' + esc(a.text || '') + '<small>' + graus(d0.min) + ' / ' + graus(d0.max) + '</small></span></div></div>';
+    }).join('');
+    graficHores();
+    var L = llocs[0], dies = L.dies || [], d0 = dies[0] || {}, d1 = dies[1] || {}, t = ara(), act = L.actual || {};
+    var llum, llumSub;
+    if (d0.sortida && t < d0.sortida) { llum = fmtH(d0.sortida) + ' → ' + fmtH(d0.posta); llumSub = 'surt d’aquí a ' + fmtDurada((d0.sortida - t) / 1000); }
+    else if (d0.posta && t < d0.posta) { llum = fmtH(d0.sortida) + ' → ' + fmtH(d0.posta); llumSub = 'queden ' + fmtDurada((d0.posta - t) / 1000) + ' de llum'; }
+    else { llum = 'Ja és fosc'; llumSub = d1.sortida ? 'demà surt a les ' + fmtH(d1.sortida) : ''; }
+    var isos = (L.hores || []).map(function (h) { return h.isozero; }).filter(function (v) { return v != null; });
+    var iso = isos[0], isoMin = isos.length ? Math.min.apply(null, isos) : null;
+    var dir = act.direccio == null ? '' : '<svg class="ic fletxa" style="transform:rotate(' + Math.round(act.direccio + 180) + 'deg)"><use href="#i-fletxa"/></svg>';
+    var celes = [
+      ['Llum', llum, llumSub],
+      ['Vent', (act.vent == null ? '—' : act.vent + ' km/h ') + dir, [act.direccio == null ? '' : 'del ' + puntCardinal(act.direccio), d0.rafeguesMax ? 'ràfegues de ' + d0.rafeguesMax + ' km/h' : ''].filter(Boolean).join(' · ')],
+      ['Isozero', iso == null ? '—' : milers(iso) + ' m', isoMin != null && iso != null && isoMin < iso - 150 ? 'baixarà fins a ' + milers(isoMin) + ' m' : 'estable les properes 24 h'],
+      ['Demà', d1.max == null ? '—' : icona(ICONES_TEMPS[d1.icona] || 'nuvol') + ' ' + graus(d1.max) + ' / ' + graus(d1.min), d1.text ? d1.text + (d1.pluja ? ' · pluja ' + d1.pluja + ' %' : '') : ''],
+    ];
+    $('dades-dia').innerHTML = celes.map(function (c) {
+      return '<div class="dada"><span class="etiqueta">' + c[0] + '</span><span class="dada-valor">' + c[1] + '</span><span class="dada-sub">' + esc(c[2]) + '</span></div>';
+    }).join('');
+  }
+  function fmtDurada(s) {
+    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
+    return h ? h + ' h ' + m + ' min' : m + ' min';
+  }
+  function puntCardinal(g) { return ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'][Math.round(((g % 360) + 360) % 360 / 45) % 8]; }
+
+  var cursorHores = null;
+  function graficHores() {
+    var svg = $('g-hores'), w = svg.clientWidth, h = svg.clientHeight;
+    var L = E.temps && E.temps.llocs && E.temps.llocs[0];
+    if (!w || !h || !L || !L.hores || L.hores.length < 2) { svg.innerHTML = ''; return; }
+    var hs = L.hores.slice(0, 25), n = hs.length;
+    var esq = 12, dreta = 12, icones = 20, eix = 14, pluja = 22, sep = 10;
+    var yT0 = icones + 16, yT1 = h - eix - pluja - sep;
+    var x = function (i) { return esq + i * (w - esq - dreta) / (n - 1); };
+    var t0 = hs[0].t, tN = hs[n - 1].t;
+    var tx = function (t) { return x(0) + (t - t0) / (tN - t0) * (x(n - 1) - x(0)); };
+    var vals = hs.map(function (o) { return o.temp; }).filter(function (v) { return v != null; });
+    var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
+    if (hi - lo < 4) { var m = (hi + lo) / 2; lo = m - 2; hi = m + 2; }
+    var y = function (v) { return yT1 - (v - lo) / (hi - lo) * (yT1 - yT0); };
+    var out = '';
+    // Les hores de llum, ombrejades: de la sortida a la posta del sol de cada dia.
+    (L.dies || []).forEach(function (d) {
+      if (!d.sortida || !d.posta) return;
+      var a = Math.max(d.sortida, t0), b = Math.min(d.posta, tN);
+      if (b > a) out += '<rect class="llum-franja" x="' + tx(a).toFixed(1) + '" y="0" width="' + (tx(b) - tx(a)).toFixed(1) + '" height="' + (h - eix) + '" rx="3"/>';
+    });
+    // Temperatura: línia, àrea i etiquetes només a la màxima i la mínima.
+    var pts = hs.map(function (o, i) { return [x(i), y(o.temp)]; });
+    var linia = 'M' + pts.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('L');
+    out += '<path class="area" d="' + linia + 'L' + x(n - 1).toFixed(1) + ' ' + yT1 + 'L' + x(0).toFixed(1) + ' ' + yT1 + 'Z"/>';
+    out += '<path class="linia" d="' + linia + '"/>';
+    var iMax = 0, iMin = 0;
+    hs.forEach(function (o, i) { if (o.temp > hs[iMax].temp) iMax = i; if (o.temp < hs[iMin].temp) iMin = i; });
+    [[iMax, -9], [iMin, 17]].forEach(function (q, j) {
+      if (j === 1 && q[0] === iMax) return;
+      var xi = Math.max(esq + 10, Math.min(w - dreta - 10, x(q[0])));
+      out += '<circle class="punt-final" cx="' + x(q[0]).toFixed(1) + '" cy="' + y(hs[q[0]].temp).toFixed(1) + '" r="3.5"/>' +
+        '<text class="eix valor-t" x="' + xi.toFixed(1) + '" y="' + (y(hs[q[0]].temp) + q[1]).toFixed(1) + '" text-anchor="middle">' + graus(hs[q[0]].temp) + '</text>';
+    });
+    // Icones i hores cada 3 hores.
+    for (var i = 0; i < n; i += 3) {
+      var xi = x(i), hora = new Date(hs[i].t).getHours();
+      out += '<use class="g-icona" href="#i-' + (ICONES_TEMPS[hs[i].icona] || 'nuvol') + '" x="' + (xi - 8).toFixed(1) + '" y="0" width="16" height="16"/>';
+      out += '<text class="eix" x="' + xi.toFixed(1) + '" y="' + (h - 2) + '" text-anchor="' + (i === 0 ? 'start' : 'middle') + '">' + (i === 0 ? 'ara' : hora + ' h') + '</text>';
+    }
+    // Pluja: barres de probabilitat en una franja pròpia (no comparteix eix amb la temperatura).
+    var base = h - eix - 2, maxP = 0, iP = 0, amp = Math.max(2, Math.min(8, (w - esq - dreta) / n - 2));
+    hs.forEach(function (o, i) { if ((o.pluja || 0) > maxP) { maxP = o.pluja; iP = i; } });
+    out += '<line class="reixa" x1="' + esq + '" x2="' + (w - dreta) + '" y1="' + base + '" y2="' + base + '"/>';
+    if (maxP < 5) {
+      out += '<text class="eix" x="' + esq + '" y="' + (base - 6) + '">Sense pluja prevista</text>';
+    } else {
+      hs.forEach(function (o, i) {
+        var hp = (o.pluja || 0) / 100 * pluja;
+        if (hp < 1) return;
+        out += '<rect class="barra-pluja" x="' + (x(i) - amp / 2).toFixed(1) + '" y="' + (base - hp).toFixed(1) + '" width="' + amp.toFixed(1) + '" height="' + hp.toFixed(1) + '" rx="1.5"/>';
+      });
+      var xl = Math.max(esq + 30, Math.min(w - dreta - 40, x(iP)));
+      out += '<text class="eix valor-p" x="' + xl.toFixed(1) + '" y="' + (base - maxP / 100 * pluja - 4).toFixed(1) + '" text-anchor="middle">pluja ' + maxP + ' %</text>';
+    }
+    if (cursorHores != null) {
+      var ic = Math.max(0, Math.min(n - 1, Math.round((cursorHores - esq) / ((w - esq - dreta) / (n - 1)))));
+      var o = hs[ic];
+      out += '<line class="cursor" x1="' + x(ic).toFixed(1) + '" x2="' + x(ic).toFixed(1) + '" y1="' + icones + '" y2="' + base + '"/>';
+      $('g-hores-lectura').hidden = false;
+      $('g-hores-lectura').style.left = Math.max(70, Math.min(w - 70, x(ic))) + 'px';
+      $('g-hores-lectura').textContent = new Date(o.t).getHours() + ' h · ' + graus(o.temp) + ' · pluja ' + (o.pluja || 0) + ' % · vent ' + (o.vent == null ? '—' : o.vent) + ' km/h';
+    } else if ($('g-hores-lectura')) {
+      $('g-hores-lectura').hidden = true;
+    }
+    svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+    svg.innerHTML = out;
+  }
+  (function () {
+    var caixa = document.querySelector('.hores-caixa'), et = document.createElement('div');
+    et.className = 'grafic-lectura'; et.id = 'g-hores-lectura'; et.hidden = true;
+    caixa.appendChild(et);
+    function mou(ev) {
+      var r = caixa.getBoundingClientRect(), escala = r.width / caixa.clientWidth;
+      cursorHores = (ev.clientX - r.left) / escala;
+      graficHores();
+    }
+    function surt() { cursorHores = null; graficHores(); }
+    caixa.addEventListener('pointerdown', function (e) { caixa.setPointerCapture(e.pointerId); mou(e); });
+    caixa.addEventListener('pointermove', function (e) { if (cursorHores != null) mou(e); });
+    caixa.addEventListener('pointerup', surt);
+    caixa.addEventListener('pointercancel', surt);
+  })();
 
   // ───────────────────────── Dreceres ─────────────────────────
   var ACCIONS = { silenci: 1, 'volum-avall': 1, 'volum-amunt': 1, pantalla: 1, cadenat: 1 };
@@ -417,7 +626,7 @@
   }
   function tickFocus() {
     if (F.corrent && restantF() <= 0) return fiFocus();
-    if (E.pagina === 3 || F.corrent) pintaFocus();
+    if (E.pagina === P.focus || F.corrent) pintaFocus();
   }
   function seguentMode(completat) {
     if (F.mode === 'treball') {
@@ -440,7 +649,7 @@
       tipus: 'acabat',
       titol: eraTreball ? 'Temps! Ara toca descansar' : 'S’ha acabat el descans',
       text: eraTreball ? NOMS_MODE[F.mode] + ' de ' + duradaMode(F.mode) / 60 + ' minuts. Toca el botó quan comencis.' : 'Quan vulguis, comença la tanda ' + F.tanda + '.',
-      pagina: 3,
+      pagina: P.focus,
     });
   }
   function registraTanda() {
@@ -539,11 +748,10 @@
     // Línia petita a la pàgina d'inici: la sessió que més importa ara.
     var ordre = { espera: 0, treballant: 1, acabada: 2, preparada: 3 };
     var s = c.sessions.slice().sort(function (a, b) { return (ordre[a.estat] - ordre[b.estat]) || (b.darrer - a.darrer); })[0];
-    var mini = $('claude-mini');
+    var mini = $('fe-claude');
     if (s && (s.estat !== 'acabada' || ara() - s.darrer < 15 * 60e3) && s.estat !== 'preparada') {
       mini.hidden = false;
-      $('cm-estat').className = 'estat ' + s.estat;
-      posaText('cm-estat', 'Claude');
+      $('cm-punt').className = 'punt-estat ' + s.estat;
       posaText('cm-text', s.projecte + ' · ' + (s.estat === 'acabada' ? 'ha acabat ' + fmtFa(s.darrer) : (s.fent || NOMS_ESTAT[s.estat])));
     } else {
       mini.hidden = true;
@@ -609,15 +817,15 @@
   $('pm-denega').addEventListener('click', function () { decideix('denega'); });
 
   // ───────────────────────── Avisos ─────────────────────────
-  var avisTimer = null, avisPagina = 4;
+  var avisTimer = null, avisPagina = P.claude;
   function mostraAvis(a) {
     var el = $('avis');
     el.classList.toggle('espera', a.tipus === 'espera');
-    $('avis-icona').innerHTML = '<use href="#i-' + (a.tipus === 'espera' ? 'avis' : 'comprova') + '"/>';
+    $('avis-icona').innerHTML = '<use href="#i-' + (a.icona || (a.tipus === 'espera' ? 'avis' : 'comprova')) + '"/>';
     posaText('avis-titol', a.titol || '');
     posaText('avis-text', a.text || '');
     $('avis-text').hidden = !a.text;
-    avisPagina = a.pagina == null ? 4 : a.pagina;
+    avisPagina = a.pagina == null ? P.claude : a.pagina;
     el.hidden = true; void el.offsetWidth; el.hidden = false;
     clearTimeout(avisTimer);
     avisTimer = setTimeout(function () { el.hidden = true; }, a.tipus === 'espera' ? 20000 : 10000);
@@ -626,7 +834,7 @@
 
   function rebAvis(a) {
     if (a.tipus === 'permis') return; // es mostra amb la capa de permís
-    if (E.pagina !== 4) { E.avisosNoVistos++; pintaAvisador(); }
+    if (E.pagina !== P.claude) { E.avisosNoVistos++; pintaAvisador(); }
     despertaNit();
     if (a.tipus === 'acabat') {
       vibra([70, 90, 70]);
@@ -636,6 +844,7 @@
       vibra([200, 120, 200]);
       so('espera');
       mostraAvis({ tipus: 'espera', titol: 'Claude t’espera · ' + a.projecte, text: 'Mira l’ordinador: necessita la teva resposta.' });
+      if (ajustos.regles.claude) canviaA(P.claude, 'Claude t’espera', true);
     }
   }
 
@@ -660,6 +869,80 @@
         o.start(t); o.stop(t + 1.2);
       });
     } catch (e) {}
+  }
+
+  // ───────────────────────── Canvi automàtic de pàgina ─────────────────────────
+  // Tranquil: avisa amb 3 segons de compte enrere, espera si l'estàs fent servir
+  // i no canvia més d'un cop per minut (excepte quan Claude t'espera).
+  var canvi = null, darrerCanviAuto = 0, esperaCanvi = null;
+  function paginaInici() {
+    var d = new Date(), h = d.getHours(), wd = d.getDay();
+    if (ajustos.regles.mati && wd >= 1 && wd <= 5 && h >= 7 && h < 9) return P.dia;
+    return P.guaita;
+  }
+  function canviaA(pagina, motiu, urgent) {
+    if (E.pagina === pagina) return;
+    if (!$('permis').hidden || !$('ajustos').hidden || !$('dictat').hidden || !$('clau').hidden) return;
+    if (!$('nit').hidden && !urgent) return;
+    if (!urgent && Date.now() - darrerCanviAuto < 60e3) return;
+    if (Date.now() - darrerToc < 15e3) {
+      clearTimeout(esperaCanvi);
+      esperaCanvi = setTimeout(function () { canviaA(pagina, motiu, urgent); }, 10e3);
+      return;
+    }
+    anulaCanvi();
+    var queden = 3;
+    canvi = { pagina: pagina };
+    var pinta = function () { posaText('canvi-text', motiu + ' · canvio de pàgina en ' + queden); };
+    pinta();
+    $('canvi').hidden = false;
+    canvi.rellotge = setInterval(function () {
+      if (--queden > 0) return pinta();
+      var p = canvi.pagina;
+      anulaCanvi();
+      darrerCanviAuto = Date.now();
+      vesA(p, true);
+    }, 1000);
+  }
+  function anulaCanvi() {
+    if (canvi) clearInterval(canvi.rellotge);
+    canvi = null;
+    $('canvi').hidden = true;
+  }
+  $('canvi-queda').addEventListener('click', function () { anulaCanvi(); darrerCanviAuto = Date.now(); });
+  $('canvi-ves').addEventListener('click', function () { var p = canvi && canvi.pagina; anulaCanvi(); darrerCanviAuto = Date.now(); if (p != null) vesA(p, true); });
+
+  var cpuAltaDes = 0, cpuAvisada = false;
+  function reglaCpu(v) {
+    if (!ajustos.regles.cpu || v == null) return;
+    if (v >= 90) {
+      if (!cpuAltaDes) cpuAltaDes = Date.now();
+      if (!cpuAvisada && Date.now() - cpuAltaDes > 15e3) { cpuAvisada = true; canviaA(P.sistema, 'El processador va al màxim'); }
+    } else if (v < 75) {
+      cpuAltaDes = 0; cpuAvisada = false;
+    }
+  }
+
+  var citesAvisades = {};
+  function reglaAgenda() {
+    var t = ara();
+    ((E.agenda && E.agenda.esdeveniments) || []).forEach(function (e) {
+      var falta = e.inici - t, clau = e.inici + '|' + e.titol;
+      if (e.diaSencer || falta <= 0 || falta > 5 * 60e3 + 2000 || citesAvisades[clau]) return;
+      citesAvisades[clau] = true;
+      vibra([120, 80, 120]);
+      so('acabat');
+      despertaNit();
+      mostraAvis({ tipus: 'cita', icona: 'calendari', titol: 'D’aquí a ' + Math.max(1, Math.round(falta / 60e3)) + ' min: ' + e.titol, text: [fmtH(e.inici) + '–' + fmtH(e.fi), e.lloc].filter(Boolean).join(' · '), pagina: P.dia });
+      if (ajustos.regles.agenda) canviaA(P.dia, 'Tens una cita');
+    });
+  }
+
+  function rebMusica(m) {
+    var abans = E.musica;
+    E.musica = m;
+    pintaMusica();
+    if (ajustos.regles.musica && m && m.estat === 'sona' && (!abans || abans.estat !== 'sona')) canviaA(P.guaita, 'Comença a sonar ' + (m.titol || 'música'));
   }
 
   // ───────────────────────── Mode nit ─────────────────────────
@@ -693,7 +976,8 @@
   // Petit desplaçament de tot el panell cada 2 minuts, contra les marques a la pantalla.
   setInterval(function () {
     var lliure = $('permis').hidden && $('ajustos').hidden;
-    if (E.pagina !== 0 && lliure && Date.now() - darrerToc > 180e3 && !(E.pagina === 3 && F.corrent)) vesA(0, true);
+    var inici = paginaInici();
+    if (E.pagina !== inici && lliure && Date.now() - darrerToc > 180e3 && !(E.pagina === P.focus && F.corrent)) vesA(inici, true);
     if (!E.marc) {
       $('app').style.setProperty('--dx', (Math.round(Math.random() * 4) - 2) + 'px');
       $('app').style.setProperty('--dy', (Math.round(Math.random() * 4) - 2) + 'px');
@@ -717,8 +1001,9 @@
     }).catch(function () {});
   }
   var primerToc = true;
-  document.addEventListener('pointerdown', function () {
+  document.addEventListener('pointerdown', function (ev) {
     darrerToc = Date.now();
+    if (canvi && !(ev.target.closest && ev.target.closest('#canvi'))) anulaCanvi();
     mantenEncesa();
     if (primerToc) {
       primerToc = false;
@@ -729,6 +1014,87 @@
   }, { passive: true, capture: true });
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'visible') { mantenEncesa(); demanaProcessos(); }
+  });
+
+  // ───────────────────────── Dictat ─────────────────────────
+  // El que dius al mòbil s'escriu a l'ordinador, on tinguis el cursor.
+  // El botó de parlar només surt en connexió segura (cable USB); sense, es fa servir
+  // el micròfon del teclat del mòbil, que funciona igual de bé en català.
+  var Reconeixement = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var potParlar = !!Reconeixement && window.isSecureContext;
+  var rec = null, escoltant = false, textBase = '';
+  function obreDictat() {
+    $('dictat').hidden = false;
+    $('dictat-micro').hidden = !potParlar;
+    $('dictat-estat').hidden = !potParlar;
+    posaText('dictat-estat', 'Toca per parlar');
+    $('dictat-retorn').setAttribute('aria-checked', String(!!ajustos.dictatRetorn));
+    $('dictat-nota').innerHTML = potParlar
+      ? 'Posa el cursor on vulguis escriure a l’ordinador (per exemple, a Claude Code), parla i prem <b>Envia</b>. La veu la transcriu Google, com el micròfon del teclat.'
+      : 'Toca el quadre i parla amb el <b>micròfon del teclat</b> del mòbil. Després prem <b>Envia</b>: s’escriurà on tinguis el cursor a l’ordinador.';
+  }
+  function tancaDictat() { aturaEscolta(); $('dictat').hidden = true; }
+  function aturaEscolta() {
+    if (rec) { try { rec.stop(); } catch (e) {} }
+    escoltant = false;
+    $('dictat-micro').classList.remove('escolta');
+  }
+  function escolta() {
+    if (escoltant) return aturaEscolta();
+    var t = $('dictat-text');
+    try {
+      rec = new Reconeixement();
+      rec.lang = 'ca-ES';
+      rec.interimResults = true;
+      rec.continuous = false; // a Android, el mode continu repeteix frases: millor frase a frase
+      textBase = t.value ? t.value.replace(/\s*$/, ' ') : '';
+      rec.onresult = function (ev) {
+        var tot = '';
+        for (var i = 0; i < ev.results.length; i++) tot += ev.results[i][0].transcript;
+        t.value = textBase + tot.trim();
+        t.scrollTop = t.scrollHeight;
+      };
+      rec.onerror = function (ev) {
+        posaText('dictat-estat', ev.error === 'not-allowed' ? 'El navegador no deixa fer servir el micròfon' : ev.error === 'no-speech' ? 'No t’he sentit. Torna-hi' : 'El micròfon ha fallat');
+      };
+      rec.onend = function () {
+        escoltant = false;
+        $('dictat-micro').classList.remove('escolta');
+        if ($('dictat-estat').textContent === 'T’escolto…') posaText('dictat-estat', 'Toca per continuar');
+      };
+      rec.start();
+      escoltant = true;
+      $('dictat-micro').classList.add('escolta');
+      posaText('dictat-estat', 'T’escolto…');
+    } catch (e) {
+      posaText('dictat-estat', 'El micròfon no està disponible');
+    }
+  }
+  function enviaDictat() {
+    aturaEscolta();
+    var text = $('dictat-text').value.trim();
+    if (!text) { $('dictat-nota').textContent = 'Encara no hi ha res per enviar.'; return; }
+    var b = $('dictat-envia');
+    b.disabled = true;
+    api('api/dictat', { text: text, retorn: !!ajustos.dictatRetorn }).then(function (r) {
+      b.disabled = false;
+      if (r && r.ok) {
+        $('dictat-text').value = '';
+        tancaDictat();
+        mostraAvis({ tipus: 'acabat', titol: 'Escrit a l’ordinador', text: text.length > 90 ? text.slice(0, 89) + '…' : text, pagina: -1 });
+      } else {
+        $('dictat-nota').textContent = (r && r.error) || 'No he pogut enviar-ho. Comprova que Guaita és engegat a l’ordinador.';
+      }
+    });
+  }
+  $('b-dictat').addEventListener('click', obreDictat);
+  $('dictat-tanca').addEventListener('click', tancaDictat);
+  $('dictat-micro').addEventListener('click', escolta);
+  $('dictat-envia').addEventListener('click', enviaDictat);
+  $('dictat-retorn').addEventListener('click', function () {
+    ajustos.dictatRetorn = !ajustos.dictatRetorn;
+    this.setAttribute('aria-checked', String(ajustos.dictatRetorn));
+    desaAjustos();
   });
 
   // ───────────────────────── Ajustos ─────────────────────────
@@ -747,6 +1113,7 @@
     $('a-vibra').setAttribute('aria-checked', String(ajustos.vibra));
     $('a-so').setAttribute('aria-checked', String(ajustos.so));
     $('a-nit-auto').setAttribute('aria-checked', String(ajustos.nitAuto));
+    REGLES_UI.forEach(function (x) { $(x[0]).setAttribute('aria-checked', String(!!ajustos.regles[x[1]])); });
     $('a-nit-inici').value = ajustos.nitInici;
     $('a-nit-fi').value = ajustos.nitFi;
     $('a-f-treball').value = ajustos.fTreball;
@@ -769,6 +1136,14 @@
   commutador('a-vibra', 'vibra');
   commutador('a-so', 'so');
   commutador('a-nit-auto', 'nitAuto');
+  var REGLES_UI = [['r-claude', 'claude'], ['r-agenda', 'agenda'], ['r-mati', 'mati'], ['r-cpu', 'cpu'], ['r-musica', 'musica']];
+  REGLES_UI.forEach(function (x) {
+    $(x[0]).addEventListener('click', function () {
+      ajustos.regles[x[1]] = !ajustos.regles[x[1]];
+      this.setAttribute('aria-checked', String(ajustos.regles[x[1]]));
+      desaAjustos();
+    });
+  });
   [['a-nit-inici', 'nitInici'], ['a-nit-fi', 'nitFi']].forEach(function (x) {
     $(x[0]).addEventListener('change', function () { if (this.value) { ajustos[x[1]] = this.value; desaAjustos(); } });
   });
@@ -815,11 +1190,14 @@
     E.dreceres = d.dreceres || [];
     E.tasques = d.tasques || [];
     E.focus = d.focus || {};
+    if (d.agenda) E.agenda = d.agenda;
+    E.dictat = !!d.dictat;
+    $('b-dictat').hidden = !E.dictat;
     posaText('peu-nom', E.nom);
     pintaTot();
   }
   function pintaTot() {
-    pintaLectures(); pintaSistema(); pintaMusica(); pintaTemps(); pintaDreceres();
+    pintaLectures(); pintaSistema(); pintaMusica(); pintaTemps(); pintaAgenda(); pintaDreceres();
     pintaFocus(); pintaPalets(); pintaTasques(); pintaClaude();
   }
   function rebSistema(d) {
@@ -831,8 +1209,9 @@
     function afegeix(k, v) { h[k].push(v == null ? null : v); if (h[k].length > HIST) h[k].shift(); }
     afegeix('cpu', d.cpu); afegeix('ram', d.ram && d.ram.percent); afegeix('gpu', d.gpu);
     afegeix('baixada', d.xarxa && d.xarxa.baixada); afegeix('pujada', d.xarxa && d.xarxa.pujada);
-    if (E.pagina === 0) pintaLectures();
-    if (E.pagina === 1) pintaSistema();
+    if (E.pagina === P.guaita) pintaLectures();
+    if (E.pagina === P.sistema) pintaSistema();
+    reglaCpu(d.cpu);
   }
   function posaConnectat(si) {
     E.connectat = si;
@@ -846,7 +1225,8 @@
     flux = new EventSource('api/flux?clau=' + encodeURIComponent(E.clau));
     flux.addEventListener('hola', function (ev) { carrega(JSON.parse(ev.data)); E.darrerBatec = Date.now(); posaConnectat(true); });
     flux.addEventListener('sistema', function (ev) { rebSistema(JSON.parse(ev.data)); });
-    flux.addEventListener('musica', function (ev) { E.musica = JSON.parse(ev.data); pintaMusica(); });
+    flux.addEventListener('musica', function (ev) { rebMusica(JSON.parse(ev.data)); });
+    flux.addEventListener('agenda', function (ev) { E.agenda = JSON.parse(ev.data); pintaAgenda(); });
     flux.addEventListener('temps', function (ev) { E.temps = JSON.parse(ev.data); pintaTemps(); });
     flux.addEventListener('claude', function (ev) { E.claude = JSON.parse(ev.data); pintaClaude(); });
     flux.addEventListener('avis', function (ev) { rebAvis(JSON.parse(ev.data)); });
@@ -941,7 +1321,7 @@
     xip.textContent = 'Demo';
     xip.setAttribute('aria-label', 'Prova un avís de demostració');
     $('peu-nom').parentNode.appendChild(xip);
-    var seq = ['acabat', 'permis', 'focus', 'nit'], si = 0;
+    var seq = ['acabat', 'permis', 'cita', 'focus', 'dictat', 'nit'], si = 0;
     xip.addEventListener('click', function () { simula(seq[si++ % seq.length]); });
     [].forEach.call(document.querySelectorAll('[data-demo]'), function (b) {
       b.addEventListener('click', function () { simula(b.dataset.demo); });
@@ -966,7 +1346,9 @@
         bateria: null, temperatura: 51, actiu: 3 * 3600 + 12 * 60,
       },
       musica: { app: 'Spotify', titol: 'Boira baixa a la plana', artista: 'Els Guaites del Montseny', estat: 'sona', posicio: 72, durada: 214, actualitzat: t },
-      temps: { lloc: 'Campdevànol', temperatura: 3, text: 'Serè', icona: 'sol', maxima: 11, minima: -2 },
+      temps: demoTemps(t),
+      agenda: demoAgenda(t),
+      dictat: true,
       claude: {
         remot: true, enllacat: true, pendents: [],
         sessions: [
@@ -1015,6 +1397,56 @@
     }, 1000);
   }
 
+  // Temps d'exemple: un dia serè de tardor al Ripollès, amb ruixats a la tarda.
+  function demoTemps(t) {
+    var h0 = new Date(t); h0.setMinutes(0, 0, 0);
+    var avui = new Date(t); avui.setHours(0, 0, 0, 0);
+    function lloc(nom, altitud, base, amp, iso) {
+      var hores = [];
+      for (var i = 0; i < 25; i++) {
+        var tt = h0.getTime() + i * 3600e3, hh = new Date(tt).getHours(), dia = hh >= 8 && hh < 17;
+        var pluja = hh >= 16 && hh <= 20 ? [15, 35, 60, 45, 20][hh - 16] : (hh === 21 ? 5 : 0);
+        hores.push({
+          t: tt, temp: Math.round((base + amp * Math.sin((hh - 9) / 24 * 2 * Math.PI)) * 10) / 10, pluja: pluja,
+          icona: pluja >= 40 ? 'pluja' : pluja ? 'clarianes' : dia ? 'sol' : 'lluna', text: '',
+          vent: 9 + Math.round(6 * Math.sin(hh / 4)), rafegues: 25 + (hh % 5) * 3, direccio: 315,
+          isozero: iso - (hh >= 18 || hh < 6 ? 350 : 0),
+        });
+      }
+      var dies = [0, 1, 2].map(function (i) {
+        return {
+          t: avui.getTime() + i * 864e5, max: [Math.round(base + amp), 9, 12][i], min: [Math.round(base - amp), -3, 0][i],
+          pluja: [60, 10, 0][i], icona: ['clarianes', 'sol', 'sol'][i], text: ['Ruixats a la tarda', 'Serè', 'Serè'][i],
+          sortida: avui.getTime() + i * 864e5 + (7 * 60 + 58 + i) * 60e3, posta: avui.getTime() + i * 864e5 + (17 * 60 + 23 - i) * 60e3,
+          uv: 2, ventMax: 18, rafeguesMax: 42,
+        };
+      });
+      return { nom: nom, altitud: altitud, actual: { temperatura: hores[0].temp, text: dies[0].text === 'Serè' ? 'Serè' : 'Serè', icona: hores[0].icona, vent: hores[0].vent, rafegues: hores[0].rafegues, direccio: 315 }, hores: hores, dies: dies };
+    }
+    var llocs = [lloc('Campdevànol', 742, 4.5, 6.5, 1850), lloc('Vic', 494, 6.5, 6, 1900)];
+    var p0 = llocs[0];
+    return { lloc: p0.nom, temperatura: p0.actual.temperatura, text: p0.actual.text, icona: p0.actual.icona, maxima: p0.dies[0].max, minima: p0.dies[0].min, llocs: llocs };
+  }
+
+  // Agenda d'exemple, sempre al voltant de l'hora actual perquè es vegi «Ara».
+  function demoAgenda(t) {
+    var h = new Date(t); h.setMinutes(0, 0, 0);
+    var ara0 = h.getTime(), dema = new Date(t); dema.setHours(0, 0, 0, 0); dema = dema.getTime() + 864e5;
+    var H = 3600e3;
+    return {
+      configurada: true, errors: [],
+      esdeveniments: [
+        { titol: 'Guàrdia de pati', inici: ara0 - 2 * H, fi: ara0 - 1.5 * H, lloc: 'Porta nord', calendari: 'Escola' },
+        { titol: 'Mates · 2n A', inici: ara0, fi: ara0 + H, lloc: 'Aula de 2n', calendari: 'Escola' },
+        { titol: 'Català · 2n B', inici: ara0 + 1.5 * H, fi: ara0 + 2.5 * H, lloc: 'Aula de 2n', calendari: 'Escola' },
+        { titol: 'Reunió de cicle', inici: ara0 + 4 * H, fi: ara0 + 5 * H, lloc: 'Sala de mestres', calendari: 'Escola' },
+        { titol: 'Anglès · 2n A', inici: dema + 9 * H, fi: dema + 10 * H, lloc: 'Aula de 2n', calendari: 'Escola' },
+        { titol: 'Entrenament: sèries a la Devesa', inici: dema + 18.5 * H, fi: dema + 19.75 * H, lloc: 'Ripoll', calendari: 'Personal' },
+        { titol: 'Sortida al Puigsacalm', inici: dema + 864e5, fi: dema + 2 * 864e5, diaSencer: true, lloc: '', calendari: 'Escola' },
+      ].map(function (e) { e.diaSencer = !!e.diaSencer; return e; }),
+    };
+  }
+
   var DEMO_PROCESSOS = [
     { nom: 'chrome', cpu: 14.2, memoria: 2.9 * GB, pids: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24] },
     { nom: 'Code', cpu: 6.8, memoria: 1.4 * GB, pids: [30, 31, 32, 33, 34, 35, 36, 37, 38] },
@@ -1041,6 +1473,7 @@
       return { ok: true };
     }
     if (ruta === 'api/drecera') return { ok: true };
+    if (ruta === 'api/dictat') return { ok: true };
     if (ruta === 'api/claude/remot') return { remot: cos.remot };
     if (ruta === 'api/claude/decisio') {
       E.claude.pendents = E.claude.pendents.filter(function (p) { return p.id !== cos.id; });
@@ -1073,8 +1506,17 @@
       pintaClaude();
     } else if (que === 'focus') {
       F.mode = 'treball'; F.corrent = true; F.final = Date.now() + 3200; F.restant = null;
-      vesA(3, true);
+      vesA(P.focus, true);
       pintaFocus();
+    } else if (que === 'cita') {
+      E.agenda.esdeveniments.push({ titol: 'Tutoria amb una família', inici: ara() + 5 * 60e3, fi: ara() + 35 * 60e3, lloc: 'Despatx de 2n', calendari: 'Escola', diaSencer: false });
+      E.agenda.esdeveniments.sort(function (a, b) { return a.inici - b.inici; });
+      darrerToc = 0; darrerCanviAuto = 0;
+      pintaAgenda();
+      reglaAgenda();
+    } else if (que === 'dictat') {
+      obreDictat();
+      $('dictat-text').value = 'Afegeix a la pàgina de Finances una gràfica amb la despesa de cada mes';
     } else if (que === 'nit') {
       posaNit($('nit').hidden);
     }

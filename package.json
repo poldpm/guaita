@@ -6,6 +6,7 @@
   "main": "servidor.js",
   "scripts": {
     "start": "node servidor.js",
+    "test": "node --test proves/agenda.test.js",
     "hooks": "node hooks.js instal",
     "treu-hooks": "node hooks.js treu"
   },
