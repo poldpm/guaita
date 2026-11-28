@@ -57,13 +57,14 @@ de Claude Code que tinguis obertes. A partir d'aquí:
 
 - El mòbil **vibra quan Claude acaba** una tasca i et mostra el que ha fet.
 - Quan Claude **et demana permís**, el mòbil vibra i hi surten **Permet** i
-  **Denega**. Si no hi respons en 5 minuts, la pregunta torna al terminal
-  com sempre.
+  **Denega**. La pregunta també surt al terminal, com sempre: respon on et vagi
+  millor, i la resposta que arribi primer és la que compta. Si respons a
+  l'ordinador, la targeta del mòbil desapareix sola.
 - A la pàgina **Claude** veus totes les sessions obertes: quina treballa,
   quina t'espera i què està fent («Editant finances.html»).
 
-Si ets davant l'ordinador i prefereixes respondre al terminal, apaga
-**Respon els permisos des d'aquí** a la pàgina Claude del mòbil.
+Si no vols que el mòbil et pregunti (per exemple, quan ets davant
+l'ordinador), apaga **Respon els permisos des d'aquí** a la pàgina Claude del mòbil.
 
 Per desenllaçar-ho: `npm.cmd run treu-hooks`. L'instal·lador només toca les
 seves línies de `~/.claude/settings.json` i el primer cop en desa una còpia
