@@ -94,7 +94,7 @@
     if (!nous.length) return;
     diagEnviats = diag.length;
     try {
-      fetch('api/diagnostic', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Guaita-Clau': E.clau }, body: JSON.stringify({ linies: nous }), keepalive: true }).catch(function () {});
+      fetch('api/diagnostic', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Guaita-Clau': E.clau }, body: JSON.stringify({ linies: nous }) }).catch(function () {});
     } catch (e) {}
   }
   function pintaDiag() {
@@ -119,7 +119,13 @@
   document.addEventListener('visibilitychange', function () {
     apunta(document.visibilityState === 'visible' ? 'La pàgina torna a ser visible' : 'La pàgina s’ha amagat (pantalla apagada, una altra app o una altra pestanya)', true);
   });
-  window.addEventListener('pagehide', function () { apunta('El navegador tanca o deixa la pàgina', true); });
+  window.addEventListener('pagehide', function () {
+    diag.push({ t: horaCurta(), text: 'El navegador tanca o deixa la pàgina', important: true });
+    // En tancar, un fetch normal pot no arribar: sendBeacon sí (la clau va a l'adreça).
+    if (E.mode === 'viu' && E.clau && navigator.sendBeacon) {
+      try { navigator.sendBeacon('api/diagnostic?clau=' + encodeURIComponent(E.clau), new Blob([JSON.stringify({ linies: diag.slice(diagEnviats) })], { type: 'text/plain' })); diagEnviats = diag.length; } catch (e) {}
+    }
+  });
   document.addEventListener('fullscreenchange', function () { apunta('Pantalla completa: ' + (document.fullscreenElement ? 'sí' : 'no')); });
   // Si el rellotge es queda aturat una estona, el navegador ha congelat la pàgina (estalvi d'energia).
   (function () {
@@ -131,6 +137,95 @@
     }, 5000);
   })();
   apunta('Inici · ' + descriuNavegador() + ' · ' + innerWidth + '×' + innerHeight + ' · densitat ' + (window.devicePixelRatio || 1) + ' · connexió ' + (window.isSecureContext ? 'segura' : 'no segura'), true);
+
+
+  // ───────────────────────── Navegadors antics ─────────────────────────
+  // Els mòbils vells sovint porten navegadors vells (la tauleta d'en Pol tenia Chrome 68, del
+  // 2018). Aquí es supleix el que els falta: l'encaix de les pàgines en lliscar i els espais
+  // entre elements en files flexibles. I s'avisa perquè s'actualitzi el navegador.
+  function versioNavegador() {
+    var ua = navigator.userAgent, m;
+    if ((m = ua.match(/SamsungBrowser\/(\d+)/))) return { nom: 'Samsung Internet', v: +m[1], antic: +m[1] < 14 };
+    if ((m = ua.match(/Chrome\/(\d+)/))) return { nom: 'Chrome', v: +m[1], antic: +m[1] < 87 };
+    return { nom: '', v: 0, antic: !(window.CSS && CSS.supports && CSS.supports('inset', '0')) };
+  }
+  function suportaGapFlex() {
+    var d = document.createElement('div');
+    d.style.cssText = 'display:flex;flex-direction:column;row-gap:1px;position:absolute;visibility:hidden';
+    d.appendChild(document.createElement('div')); d.appendChild(document.createElement('div'));
+    document.body.appendChild(d);
+    var ok = d.scrollHeight === 1;
+    d.parentNode.removeChild(d);
+    return ok;
+  }
+  function divideix(v) { // «calc(a) calc(b)» → ['calc(a)', 'calc(b)'], respectant els parèntesis
+    var parts = [], nivell = 0, act = '';
+    for (var i = 0; i < v.length; i++) {
+      var c = v[i];
+      if (c === '(') nivell++; else if (c === ')') nivell--;
+      if (c === ' ' && nivell === 0) { if (act) parts.push(act); act = ''; } else act += c;
+    }
+    if (act) parts.push(act);
+    return parts;
+  }
+  function emulaGapFlex() {
+    var full = null;
+    [].forEach.call(document.styleSheets, function (s) { if (/app\.css/.test(s.href || '')) full = s; });
+    if (!full) return 0;
+    var noves = [];
+    [].forEach.call(full.cssRules, function (r) {
+      if (!r.style || !r.selectorText || !/flex/.test(r.style.display)) return;
+      var gap = r.style.getPropertyValue('gap') || '';
+      var fila = r.style.getPropertyValue('row-gap'), col = r.style.getPropertyValue('column-gap');
+      var parts = divideix(gap.trim());
+      fila = fila || parts[0]; col = col || parts[1] || parts[0];
+      var columna = /column/.test(r.style.flexDirection);
+      var valor = columna ? fila : col;
+      if (!valor || valor === 'normal' || valor === '0px') return;
+      var sels = r.selectorText.split(',').map(function (x) { return x.trim() + ' > * + *'; }).join(', ');
+      noves.push(sels + ' { margin-' + (columna ? 'top' : 'left') + ': ' + valor + '; }');
+    });
+    noves.forEach(function (n) { try { full.insertRule(n, full.cssRules.length); } catch (e) {} });
+    return noves.length;
+  }
+  function encaixaPagines() {
+    // Sense «scroll-snap», el lliscament es pot quedar a mitges: en deixar-lo anar, s'acaba d'encaixar.
+    var p = $('pagines'), tocant = false, t = null;
+    function programa() {
+      clearTimeout(t);
+      t = setTimeout(function () {
+        if (tocant) return;
+        var w = p.clientWidth || 1, i = Math.round(p.scrollLeft / w);
+        if (Math.abs(p.scrollLeft - i * w) > 2) p.scrollTo({ left: i * w, behavior: 'smooth' });
+      }, 120);
+    }
+    p.addEventListener('touchstart', function () { tocant = true; clearTimeout(t); }, { passive: true });
+    p.addEventListener('touchend', function () { tocant = false; programa(); }, { passive: true });
+    p.addEventListener('scroll', programa, { passive: true });
+  }
+  (function () {
+    var nav = versioNavegador(), sup = window.CSS && CSS.supports;
+    var forca = /[?&]antic\b/.test(location.search); // per provar-ho en un navegador modern
+    if (forca) nav = { nom: 'Chrome', v: 68, antic: true };
+    var arreglat = [];
+    if (forca || !suportaGapFlex()) arreglat.push('espais (' + emulaGapFlex() + ' regles)');
+    if (forca || !(sup && CSS.supports('scroll-snap-type', 'x mandatory'))) { encaixaPagines(); arreglat.push('encaix de pàgines'); }
+    if (arreglat.length) apunta('Navegador antic (' + nav.nom + ' ' + nav.v + '): supleixo ' + arreglat.join(' i '), true);
+    if (nav.antic) {
+      var avisat = 0;
+      try { avisat = +localStorage.getItem('guaita.avisAntic') || 0; } catch (e) {}
+      if (Date.now() - avisat > 7 * 864e5) {
+        $('antic-text').innerHTML = nav.nom === 'Samsung Internet'
+          ? 'Aquest navegador (<b>Samsung Internet ' + nav.v + '</b>) és massa antic i Guaita no s’hi veu bé. Obre Guaita amb <b>Chrome</b>, actualitzat des de Play Store.'
+          : 'Aquest <b>' + (nav.nom || 'navegador') + ' ' + (nav.v || '') + '</b> és antic i Guaita no s’hi veu del tot bé. Actualitza’l des de <b>Play Store</b> (busca «Chrome» i prem Actualitza).';
+        $('antic').hidden = false;
+      }
+    }
+  })();
+  $('antic-dacord').addEventListener('click', function () {
+    $('antic').hidden = true;
+    try { localStorage.setItem('guaita.avisAntic', String(Date.now())); } catch (e) {}
+  });
 
   // ───────────────────────── Mida ─────────────────────────
   // Tot el panell s'escala amb --u: 1 % de l'alçada útil (o l'amplada, si és més estreta).
@@ -150,6 +245,7 @@
     var uc = Math.min(h > w * 0.9 ? h / 146 : h / 100, u * 1.3);
     var arrel = document.documentElement.style;
     arrel.setProperty('--u', u.toFixed(3) + 'px');
+    arrel.setProperty('--ue', Math.max(u, 3.5).toFixed(3) + 'px');
     arrel.setProperty('--uc', Math.max(u, uc).toFixed(3) + 'px');
     // La barra de baix no ha de créixer tant: a les tauletes es menjava el nom de l'ordinador.
     document.querySelector('.peu').style.setProperty('--u', Math.min(u, 4.4).toFixed(3) + 'px');
