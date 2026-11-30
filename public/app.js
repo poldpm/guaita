@@ -489,7 +489,7 @@
     var dir = act.direccio == null ? '' : '<svg class="ic fletxa" style="transform:rotate(' + Math.round(act.direccio + 180) + 'deg)"><use href="#i-fletxa"/></svg>';
     var celes = [
       ['Llum', llum, llumSub],
-      ['Vent', (act.vent == null ? '—' : act.vent + ' km/h ') + dir, [act.direccio == null ? '' : 'del ' + puntCardinal(act.direccio), d0.rafeguesMax ? 'ràfegues de ' + d0.rafeguesMax + ' km/h' : ''].filter(Boolean).join(' · ')],
+      ['Vent', (act.vent == null ? '—' : act.vent + ' km/h ') + dir, [act.direccio == null ? '' : 'del ' + puntCardinal(act.direccio), d0.rafeguesMax ? 'ràfegues de ' + d0.rafeguesMax : ''].filter(Boolean).join(' · ')],
       ['Isozero', iso == null ? '—' : milers(iso) + ' m', isoMin != null && iso != null && isoMin < iso - 150 ? 'baixarà fins a ' + milers(isoMin) + ' m' : 'estable les properes 24 h'],
       ['Demà', d1.max == null ? '—' : icona(ICONES_TEMPS[d1.icona] || 'nuvol') + ' ' + graus(d1.max) + ' / ' + graus(d1.min), d1.text ? d1.text + (d1.pluja ? ' · pluja ' + d1.pluja + ' %' : '') : ''],
     ];
