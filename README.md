@@ -33,6 +33,14 @@ excepte la consulta del temps a Open-Meteo, que és gratuïta i anònima.
 
 ## Posada en marxa (Windows)
 
+0. Descarrega Guaita a l'ordinador, en una carpeta on el vulguis tenir:
+
+   ```
+   git clone https://github.com/poldpm/guaita
+   ```
+
+   (o, a GitHub, *Code → Download ZIP* i descomprimeix-lo). Per actualitzar-lo
+   més endavant: `git pull` dins la carpeta.
 1. Obre la carpeta `guaita` i fes **doble clic a `iniciar.bat`**.
    El primer cop triga uns segons, perquè es prepara sol.
 2. Si Windows pregunta si deixes que Node.js faci servir la xarxa, marca
