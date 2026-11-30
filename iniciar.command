@@ -9,5 +9,11 @@ if ! command -v node >/dev/null 2>&1; then
   read -r -p "  Prem Retorn per tancar."
   exit 1
 fi
-[ -d node_modules ] || { echo "  Preparant Guaita per primer cop…"; npm install --no-audit --no-fund; }
+# Cada cop que s'obre, Guaita es posa al dia sol des de GitHub.
+if [ -d .git ] && command -v git >/dev/null 2>&1; then
+  echo "  Buscant actualitzacions de Guaita…"
+  git pull --ff-only -q || echo "  No he pogut actualitzar. Guaita s'obre igualment amb la versió que tens."
+fi
+[ -d node_modules ] || echo "  Preparant Guaita per primer cop…"
+npm install --no-audit --no-fund --loglevel=error >/dev/null
 exec node servidor.js

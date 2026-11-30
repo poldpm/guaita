@@ -1,6 +1,6 @@
 {
   "name": "guaita",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "El teu mòbil vell, convertit en el panell de l'ordinador.",
   "type": "module",
   "main": "servidor.js",

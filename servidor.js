@@ -19,7 +19,22 @@ import { Projectes } from './lib/projectes.js';
 const { cfg } = carregaConfig();
 const dades = carregaDades();
 const PUBLIC = path.join(ARREL, 'public');
-const VERSIO = JSON.parse(fs.readFileSync(path.join(ARREL, 'package.json'), 'utf8')).version;
+// La versió porta el commit de GitHub: així se sap del cert quina versió corre a cada ordinador.
+function commitActual() {
+  try {
+    const git = path.join(ARREL, '.git');
+    const head = fs.readFileSync(path.join(git, 'HEAD'), 'utf8').trim();
+    if (!head.startsWith('ref:')) return head.slice(0, 7);
+    const ref = head.slice(4).trim();
+    try { return fs.readFileSync(path.join(git, ref), 'utf8').trim().slice(0, 7); } catch {}
+    const linia = fs.readFileSync(path.join(git, 'packed-refs'), 'utf8').split('\n').find((l) => l.endsWith(' ' + ref));
+    return linia ? linia.slice(0, 7) : '';
+  } catch {
+    return '';
+  }
+}
+const COMMIT = commitActual();
+const VERSIO = JSON.parse(fs.readFileSync(path.join(ARREL, 'package.json'), 'utf8')).version + (COMMIT ? ` · ${COMMIT}` : '');
 
 const plataforma = new Plataforma();
 const sistema = new Sistema(plataforma);
@@ -337,7 +352,7 @@ servidor.listen(cfg.port, '0.0.0.0', async () => {
   const v = (s) => `\x1b[32m${s}\x1b[0m`;
 
   console.log('');
-  console.log(`  ${g('GUAITA')} · vigilant ${g(cfg.nom)}`);
+  console.log(`  ${g('GUAITA')} ${VERSIO} · vigilant ${g(cfg.nom)}`);
   console.log('');
   if (enllac) {
     console.log('  1. Connecta el mòbil a la mateixa wifi que aquest ordinador.');

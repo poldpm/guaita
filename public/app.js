@@ -1166,7 +1166,14 @@
   }
   function posaNit(si) {
     $('nit').hidden = !si;
-    if (si) mouNit();
+    if (si) {
+      mouNit();
+      // Els primers segons diu què és, perquè no sembli que s'ha penjat; després s'apaga gairebé del tot.
+      var aj = $('nit-ajuda');
+      aj.classList.remove('esvaida');
+      clearTimeout(posaNit._t);
+      posaNit._t = setTimeout(function () { aj.classList.add('esvaida'); }, 12000);
+    }
   }
   function mouNit() {
     // Es desplaça una mica cada minut perquè no quedi marcat a la pantalla.
@@ -1177,7 +1184,7 @@
   function comprovaNit() {
     if (!$('nit').hidden) { mouNit(); return; }
     var lliure = $('permis').hidden && $('ajustos').hidden && $('clau').hidden && $('projecte').hidden && $('dictat').hidden;
-    if (ajustos.nitAuto && esNit() && lliure && Date.now() - darrerToc > 90e3 && E.mode !== 'demo') posaNit(true);
+    if (ajustos.nitAuto && esNit() && lliure && Date.now() - darrerToc > 5 * 60e3 && E.mode !== 'demo') posaNit(true);
   }
   function despertaNit() { if (!$('nit').hidden) { posaNit(false); darrerToc = Date.now(); } }
   $('b-nit').addEventListener('click', function () { posaNit(true); });
@@ -1461,7 +1468,12 @@
   function obreFlux() {
     if (flux) flux.close();
     flux = new EventSource('api/flux?clau=' + encodeURIComponent(E.clau));
-    flux.addEventListener('hola', function (ev) { carrega(JSON.parse(ev.data)); E.darrerBatec = Date.now(); posaConnectat(true); });
+    flux.addEventListener('hola', function (ev) {
+      var d = JSON.parse(ev.data);
+      // L'ordinador s'ha reiniciat amb una versió nova: el panell es recarrega sol per agafar-la.
+      if (E.versio && d.versio && d.versio !== E.versio) { location.reload(); return; }
+      carrega(d); E.darrerBatec = Date.now(); posaConnectat(true);
+    });
     flux.addEventListener('sistema', function (ev) { rebSistema(JSON.parse(ev.data)); });
     flux.addEventListener('musica', function (ev) { rebMusica(JSON.parse(ev.data)); });
     flux.addEventListener('agenda', function (ev) { E.agenda = JSON.parse(ev.data); pintaAgenda(); });

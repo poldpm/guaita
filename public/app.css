@@ -654,6 +654,12 @@ svg.ic.ple { fill: currentColor; stroke: none; }
 .nit-capa .xifra { font-size: calc(var(--u) * 44); font-weight: 500; line-height: .8; transform: translate(var(--nx, 0px), var(--ny, 0px)); transition: transform 3s ease; }
 .nit-capa .sota { margin-top: calc(var(--u) * 5); font: 500 calc(var(--u) * 3) / 1 var(--f-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--brasa-tenue); transform: translate(var(--nx, 0px), var(--ny, 0px)); transition: transform 3s ease; }
 .nit-capa .sota.viu { color: var(--brasa); }
+.nit-ajuda {
+  position: absolute; left: 0; right: 0; bottom: calc(var(--u) * 6 + env(safe-area-inset-bottom, 0px));
+  text-align: center; font: 500 max(10px, calc(var(--u) * 3)) / 1 var(--f-mono); letter-spacing: .14em; text-transform: uppercase;
+  color: var(--brasa); transition: color 2s ease;
+}
+.nit-ajuda.esvaida { color: var(--brasa-tenue); }
 
 .full { background: var(--nit); overflow-y: auto; z-index: 25; }
 .full-dins { max-width: calc(var(--u) * 200); margin: 0 auto; padding: calc(var(--u) * 6) calc(var(--gutter) + env(safe-area-inset-right, 0px)) calc(var(--u) * 8) calc(var(--gutter) + env(safe-area-inset-left, 0px)); }

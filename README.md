@@ -39,8 +39,10 @@ excepte la consulta del temps a Open-Meteo, que és gratuïta i anònima.
    git clone https://github.com/poldpm/guaita
    ```
 
-   (o, a GitHub, *Code → Download ZIP* i descomprimeix-lo). Per actualitzar-lo
-   més endavant: `git pull` dins la carpeta.
+   (o, a GitHub, *Code → Download ZIP* i descomprimeix-lo). No cal fer res més
+   per tenir-lo al dia: cada cop que obres `iniciar.bat`, es posa al dia sol, i el
+   panell del mòbil es recarrega sol amb la versió nova. La versió que tens surt a
+   la finestra de Guaita i a *Ajustos*.
 1. Obre la carpeta `guaita` i fes **doble clic a `iniciar.bat`**.
    El primer cop triga uns segons, perquè es prepara sol.
 2. Si Windows pregunta si deixes que Node.js faci servir la xarxa, marca
@@ -206,8 +208,9 @@ configura a *Ajustos*, un interruptor per cosa:
   Guaita veuràs quin dels dos sistemes fa servir.
 - **Icona a la pantalla d'inici.** Al Chrome del mòbil, menú ⋮ → *Afegeix a la
   pantalla d'inici*.
-- **Mode nit.** De 23:00 a 7:00, si no toques res, el panell passa a un rellotge
-  vermell molt tènue que no molesta. Les hores es canvien a *Ajustos*.
+- **Mode nit.** De 23:00 a 7:00, si passen 5 minuts sense tocar res, el panell
+  passa a un rellotge vermell molt tènue que no molesta (diu «toca la pantalla per
+  tornar»). Les hores, o apagar-lo, a *Ajustos*.
 - El panell es desplaça un parell de píxels de tant en tant perquè no quedi res
   marcat a la pantalla.
 
