@@ -25,11 +25,12 @@
     claude: { remot: true, enllacat: true, sessions: [], pendents: [], registre: [] },
     dreceres: [], tasques: [], focus: {}, pagina: 0, marc: false,
     agenda: { configurada: false, esdeveniments: [], errors: [] }, dictat: false,
+    projectes: { projectes: [], github: [], sincronitzant: false, darrera: null, error: null },
     decidits: {}, vistPermis: {}, avisosNoVistos: 0,
   };
 
   // Les pàgines, en ordre. Si se n'afegeix una, només cal tocar aquí i a index.html.
-  var P = { guaita: 0, dia: 1, sistema: 2, dreceres: 3, focus: 4, claude: 5 };
+  var P = { guaita: 0, dia: 1, projectes: 2, sistema: 3, dreceres: 4, focus: 5, claude: 6 };
 
   var ajustos = Object.assign({
     vibra: true, so: false, nitAuto: true, nitInici: '23:00', nitFi: '07:00',
@@ -64,7 +65,10 @@
     if (s < 60) return 'fa ' + s + ' s';
     var m = Math.round(s / 60);
     if (m < 60) return 'fa ' + m + ' min';
-    return 'fa ' + Math.round(m / 60) + ' h';
+    var h = Math.round(m / 60);
+    if (h < 36) return 'fa ' + h + ' h';
+    var d = Math.round(h / 24);
+    return d === 1 ? 'ahir' : 'fa ' + d + ' dies';
   }
   function fmtHora(t) { var d = new Date(t - E.offset); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
   function avui() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
@@ -104,6 +108,7 @@
     E.pagina = i;
     pestanyes.forEach(function (b, j) { b.setAttribute('aria-selected', String(j === i)); });
     if (i === P.dia) pintaDia();
+    if (i === P.projectes) pintaProjectes();
     if (i === P.sistema) { pintaSistema(); demanaProcessos(); }
     if (i === P.claude) { E.avisosNoVistos = 0; pintaAvisador(); }
     LS.set('pagina', i);
@@ -583,6 +588,205 @@
     caixa.addEventListener('pointercancel', surt);
   })();
 
+  // ───────────────────────── Projectes ─────────────────────────
+  // Un botó per projecte. Tocar-lo obre a l'ordinador la conversa amb Claude i tot
+  // el que hi ha marcat (documents, web, carpeta…). «···» obre la fitxa del projecte.
+  var ICONES_ELEMENT = { conversa: 'xat', web: 'web', doc: 'doc', enllac: 'enllac', carpeta: 'carpeta', github: 'branca' };
+  var NOMS_FONT = { github: 'GitHub', meu: 'Afegit a mà' };
+  var projecteObert = null;
+  var avisTargeta = {}; // id → { classe, text, fins }: sobreviu als repintats de la llista
+
+  function curt(url) {
+    return String(url || '').replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '').replace(/^github\.com\/[^/]+\/[^/]+\/(blob|tree)\/[^/]+\//, '');
+  }
+  function projecteAmbId(id) { return (E.projectes.projectes || []).filter(function (p) { return p.id === id; })[0]; }
+
+  function pintaProjectes() {
+    var dades = E.projectes || {}, llista = dades.projectes || [], g = $('projectes');
+    var fitxa = (dades.github && dades.github.length ? 'GitHub · ' + dades.github.join(', ') : '') +
+      (dades.sincronitzant ? ' · buscant…' : dades.darrera ? ' · ' + fmtFa(dades.darrera) : '');
+    posaText('pr-fitxa', fitxa);
+    $('pr-sincronitza').classList.toggle('girant', !!dades.sincronitzant);
+    var html = '';
+    if (dades.error) html += '<p class="pr-error">' + esc(dades.error) + '</p>';
+    if (!llista.length) {
+      html += '<p class="buit">' + (dades.sincronitzant ? '<b>Buscant els teus projectes a GitHub…</b>' :
+        '<b>Encara no hi ha cap projecte.</b><br>Quan treballis amb Claude Code en un repositori de GitHub' + (dades.github && dades.github.length ? ' de <b>' + dades.github.map(esc).join('</b> o <b>') + '</b>' : '') +
+        ', sortirà aquí sol amb la seva conversa. També en pots afegir un amb el botó <b>+</b>.') + '</p>';
+      g.innerHTML = html;
+      return;
+    }
+    html += llista.map(function (p) {
+      var conv = p.elements.filter(function (e) { return e.tipus === 'conversa'; })[0];
+      var docs = p.elements.filter(function (e) { return e.tipus === 'doc' || e.tipus === 'enllac'; }).length;
+      var web = p.elements.some(function (e) { return e.tipus === 'web'; });
+      var obren = p.elements.filter(function (e) { return e.ambProjecte; }).length;
+      var av = avisTargeta[p.id] && avisTargeta[p.id].fins > Date.now() ? avisTargeta[p.id] : null;
+      return '<div class="projecte' + (p.fixat ? ' fixat' : '') + (av ? ' ' + av.classe : '') + '" data-id="' + esc(p.id) + '">' +
+        '<button class="pr-obre" aria-label="Obre ' + esc(p.nom) + ' a l’ordinador">' +
+          '<span class="pr-nom">' + (p.fixat ? icona('fixa') : '') + '<span>' + esc(p.nom) + '</span></span>' +
+          '<span class="pr-desc">' + esc(p.descripcio || (p.privat ? 'Repositori privat' : NOMS_FONT[p.font] || '')) + '</span>' +
+          '<span class="pr-xips">' +
+            (conv ? '<span class="pr-xip conversa">' + icona('xat') + (conv.data ? fmtFa(conv.data).replace(/^fa /, '') : 'conversa') + '</span>' : '<span class="pr-xip apagat">' + icona('xat') + 'sense conversa</span>') +
+            (docs ? '<span class="pr-xip">' + icona('doc') + docs + '</span>' : '') +
+            (web ? '<span class="pr-xip">' + icona('web') + 'web</span>' : '') +
+          '</span>' +
+          '<span class="pr-estat" aria-live="polite">' + (av ? esc(av.text) : obren + (obren === 1 ? ' cosa s’obrirà' : ' coses s’obriran')) + '</span>' +
+        '</button>' +
+        '<button class="pr-mes" aria-label="Fitxa de ' + esc(p.nom) + '">' + icona('mes-opcions') + '</button>' +
+      '</div>';
+    }).join('');
+    g.innerHTML = html;
+  }
+
+  function obreProjecte(id, clau) {
+    avisTargeta[id] = { classe: 'obrint', text: 'Obrint a l’ordinador…', fins: Date.now() + 15000 };
+    pintaProjectes();
+    api('api/projectes/obre', clau ? { id: id, clau: clau } : { id: id }).then(function (r) {
+      var ok = r && r.ok;
+      avisTargeta[id] = { classe: ok ? 'fet' : 'error', text: ok ? 'Obert a l’ordinador' : (r && r.error) || 'No s’ha pogut obrir', fins: Date.now() + (ok ? 2500 : 5000) };
+      pintaProjectes();
+      setTimeout(pintaProjectes, ok ? 2600 : 5100);
+    });
+  }
+
+  $('projectes').addEventListener('click', function (ev) {
+    var t = ev.target.closest('.projecte');
+    if (!t) return;
+    if (ev.target.closest('.pr-mes')) return obreFitxaProjecte(t.dataset.id);
+    if (ev.target.closest('.pr-obre')) obreProjecte(t.dataset.id);
+  });
+  $('pr-sincronitza').addEventListener('click', function () {
+    E.projectes.sincronitzant = true; pintaProjectes();
+    api('api/projectes/sincronitza', {});
+  });
+  $('pr-nou').addEventListener('click', function () { obreFitxaProjecte(null); });
+
+  // ── La fitxa d'un projecte ──
+  function obreFitxaProjecte(id) {
+    projecteObert = id;
+    $('projecte').hidden = false;
+    $('pf-nou').hidden = !!id;
+    $('pf-cos').hidden = !id;
+    $('pf-desc').hidden = !id;
+    if (!id) {
+      posaText('pf-font', 'Projecte nou');
+      posaText('pf-nom', 'Afegeix un projecte');
+      $('pf-nou-nom').value = ''; $('pf-nou-conversa').value = ''; posaText('pf-nou-error', '');
+      setTimeout(function () { $('pf-nou-nom').focus(); }, 60);
+      return;
+    }
+    pintaFitxaProjecte(true);
+  }
+  function pintaFitxaProjecte(omplir) {
+    if (!projecteObert) return; // mode «projecte nou»: encara no hi ha res a pintar
+    var p = projecteAmbId(projecteObert);
+    if (!p) { $('projecte').hidden = true; return; }
+    posaText('pf-font', (NOMS_FONT[p.font] || '') + (p.privat ? ' · privat' : ''));
+    posaText('pf-nom', p.nom);
+    posaText('pf-desc', p.descripcio || '');
+    $('pf-elements').innerHTML = p.elements.map(function (e) {
+      return '<li class="pf-el' + (e.ambProjecte ? ' marcat' : '') + '" data-clau="' + esc(e.clau) + '">' +
+        '<button class="pf-marca" role="checkbox" aria-checked="' + e.ambProjecte + '" aria-label="S’obre amb el projecte: ' + esc(e.nom) + '"><i>' + (e.ambProjecte ? icona('comprova') : '') + '</i></button>' +
+        '<span class="pf-el-ic">' + icona(ICONES_ELEMENT[e.tipus] || 'enllac') + '</span>' +
+        '<span class="pf-el-text"><span class="pf-el-nom">' + esc(e.nom) + '</span><span class="pf-el-url">' + esc(curt(e.url)) + '</span></span>' +
+        (e.tipus === 'enllac' ? '<button class="pf-treu" data-id="' + esc(e.id) + '" aria-label="Treu l’enllaç">' + icona('creu') + '</button>' : '') +
+        '<button class="boto-text pf-obre1">Obre</button></li>';
+    }).join('') || '<li class="buit">Encara no hi ha res per obrir. Afegeix-hi un enllaç a sota.</li>';
+    $('pf-converses').innerHTML = p.converses.length ? p.converses.map(function (c, i) {
+      var d = new Date(c.data - E.offset);
+      return '<li><span class="pf-conv-data">' + (i === 0 ? '<span class="xip-ara">Última</span>' : '') + d.getDate() + ' ' + MESOS[d.getMonth()].replace(/^d(e |’)/, '') + ', ' + fmtH(c.data) + '</span>' +
+        '<span class="pf-conv-branca">' + icona('branca') + esc(c.branca || '') + '</span>' +
+        '<button class="boto-text pf-obre-conv" data-url="' + esc(c.url) + '">Obre</button></li>';
+    }).join('') : '<li class="buit">' + (p.font === 'github' ? 'Encara no he trobat cap conversa de Claude als commits d’aquest repositori.' : 'Enganxa a sota l’enllaç de la conversa.') + '</li>';
+    if (omplir) {
+      var conv = p.elements.filter(function (e) { return e.tipus === 'conversa'; })[0];
+      $('pf-conversa').value = p.font === 'meu' && conv ? conv.url : '';
+      var carp = p.elements.filter(function (e) { return e.tipus === 'carpeta'; })[0];
+      $('pf-carpeta').value = carp ? carp.url : '';
+      $('pf-enllac-nom').value = ''; $('pf-enllac-url').value = ''; posaText('pf-enllac-error', '');
+    }
+    $('pf-fixat').setAttribute('aria-checked', String(!!p.fixat));
+    posaText('pf-amaga', p.font === 'meu' ? 'Esborra el projecte' : 'Amaga el projecte');
+  }
+  function rebLlista(r) {
+    if (r && r.llista) {
+      E.projectes = r.llista;
+      pintaProjectes();
+      if (!$('projecte').hidden && projecteObert) pintaFitxaProjecte();
+    }
+    return r;
+  }
+  function desaProjecte(canvis) {
+    return api('api/projectes/desa', Object.assign({ id: projecteObert }, canvis)).then(rebLlista);
+  }
+  $('pf-tanca').addEventListener('click', function () { $('projecte').hidden = true; projecteObert = null; });
+  $('pf-obre-tot').addEventListener('click', function () { obreProjecte(projecteObert); $('projecte').hidden = true; vesA(P.projectes, false); });
+  $('pf-elements').addEventListener('click', function (ev) {
+    var li = ev.target.closest('.pf-el');
+    if (!li) return;
+    var clau = li.dataset.clau;
+    if (ev.target.closest('.pf-marca')) {
+      var p = projecteAmbId(projecteObert), el = p && p.elements.filter(function (e) { return e.clau === clau; })[0];
+      if (!el) return;
+      el.ambProjecte = !el.ambProjecte;
+      pintaFitxaProjecte();
+      var o = {}; o[clau] = el.ambProjecte;
+      desaProjecte({ obreAmb: o });
+    } else if (ev.target.closest('.pf-treu')) {
+      desaProjecte({ treuEnllac: ev.target.closest('.pf-treu').dataset.id });
+    } else if (ev.target.closest('.pf-obre1')) {
+      var b = ev.target.closest('.pf-obre1');
+      b.textContent = 'Obrint…';
+      api('api/projectes/obre', { id: projecteObert, clau: clau }).then(function (r) { b.textContent = r && r.ok ? 'Obert' : 'Error'; setTimeout(function () { b.textContent = 'Obre'; }, 1500); });
+    }
+  });
+  $('pf-converses').addEventListener('click', function (ev) {
+    var b = ev.target.closest('.pf-obre-conv');
+    if (!b) return;
+    // Una conversa anterior: l'ordinador comprova que és d'aquest projecte i l'obre.
+    b.textContent = 'Obrint…';
+    api('api/projectes/obre', { id: projecteObert, clau: 'conversa:' + b.dataset.url }).then(function (r) { b.textContent = r && r.ok ? 'Obert' : 'Error'; setTimeout(function () { b.textContent = 'Obre'; }, 1500); });
+  });
+  $('pf-afegeix').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var url = $('pf-enllac-url').value.trim();
+    if (!url) { posaText('pf-enllac-error', 'Enganxa l’enllaç o la ruta de la carpeta.'); return; }
+    desaProjecte({ nouEnllac: { nom: $('pf-enllac-nom').value.trim(), url: url } }).then(function (r) {
+      if (r && r.ok) { $('pf-enllac-nom').value = ''; $('pf-enllac-url').value = ''; posaText('pf-enllac-error', ''); }
+      else posaText('pf-enllac-error', (r && r.error) || 'No s’ha pogut afegir.');
+    });
+  });
+  $('pf-conversa').addEventListener('change', function () { desaProjecte({ conversa: this.value.trim() }); });
+  $('pf-carpeta').addEventListener('change', function () { desaProjecte({ carpeta: this.value.trim() }); });
+  $('pf-fixat').addEventListener('click', function () {
+    var p = projecteAmbId(projecteObert);
+    if (!p) return;
+    p.fixat = !p.fixat;
+    this.setAttribute('aria-checked', String(p.fixat));
+    desaProjecte({ fixat: p.fixat });
+  });
+  $('pf-amaga').addEventListener('click', function () {
+    var b = this;
+    if (b.dataset.segur !== '1') {
+      b.dataset.segur = '1'; b.classList.add('perill');
+      b.textContent = 'Toca un altre cop per confirmar';
+      setTimeout(function () { b.dataset.segur = ''; b.classList.remove('perill'); pintaFitxaProjecte(); }, 3000);
+      return;
+    }
+    b.dataset.segur = '';
+    $('projecte').hidden = true;
+    api('api/projectes/esborra', { id: projecteObert }).then(rebLlista);
+  });
+  $('pf-crea').addEventListener('click', function () {
+    var nom = $('pf-nou-nom').value.trim();
+    if (!nom) { posaText('pf-nou-error', 'Posa-li un nom.'); return; }
+    api('api/projectes/desa', { nom: nom, conversa: $('pf-nou-conversa').value.trim() }).then(rebLlista).then(function (r) {
+      if (r && r.ok) { projecteObert = r.id; $('pf-nou').hidden = true; $('pf-cos').hidden = false; $('pf-desc').hidden = false; pintaFitxaProjecte(true); }
+      else posaText('pf-nou-error', (r && r.error) || 'No s’ha pogut crear.');
+    });
+  });
+
   // ───────────────────────── Dreceres ─────────────────────────
   var ACCIONS = { silenci: 1, 'volum-avall': 1, 'volum-amunt': 1, pantalla: 1, cadenat: 1 };
   function pintaDreceres() {
@@ -882,7 +1086,7 @@
   }
   function canviaA(pagina, motiu, urgent) {
     if (E.pagina === pagina) return;
-    if (!$('permis').hidden || !$('ajustos').hidden || !$('dictat').hidden || !$('clau').hidden) return;
+    if (!$('permis').hidden || !$('ajustos').hidden || !$('dictat').hidden || !$('clau').hidden || !$('projecte').hidden) return;
     if (!$('nit').hidden && !urgent) return;
     if (!urgent && Date.now() - darrerCanviAuto < 60e3) return;
     if (Date.now() - darrerToc < 15e3) {
@@ -965,7 +1169,7 @@
   }
   function comprovaNit() {
     if (!$('nit').hidden) { mouNit(); return; }
-    var lliure = $('permis').hidden && $('ajustos').hidden && $('clau').hidden;
+    var lliure = $('permis').hidden && $('ajustos').hidden && $('clau').hidden && $('projecte').hidden && $('dictat').hidden;
     if (ajustos.nitAuto && esNit() && lliure && Date.now() - darrerToc > 90e3 && E.mode !== 'demo') posaNit(true);
   }
   function despertaNit() { if (!$('nit').hidden) { posaNit(false); darrerToc = Date.now(); } }
@@ -975,7 +1179,7 @@
   // Si no es toca res en 3 minuts, torna a la pàgina d'inici.
   // Petit desplaçament de tot el panell cada 2 minuts, contra les marques a la pantalla.
   setInterval(function () {
-    var lliure = $('permis').hidden && $('ajustos').hidden;
+    var lliure = $('permis').hidden && $('ajustos').hidden && $('projecte').hidden && $('dictat').hidden;
     var inici = paginaInici();
     if (E.pagina !== inici && lliure && Date.now() - darrerToc > 180e3 && !(E.pagina === P.focus && F.corrent)) vesA(inici, true);
     if (!E.marc) {
@@ -1191,6 +1395,7 @@
     E.tasques = d.tasques || [];
     E.focus = d.focus || {};
     if (d.agenda) E.agenda = d.agenda;
+    if (d.projectes) E.projectes = d.projectes;
     E.dictat = !!d.dictat;
     $('b-dictat').hidden = !E.dictat;
     posaText('peu-nom', E.nom);
@@ -1198,7 +1403,7 @@
   }
   function pintaTot() {
     pintaLectures(); pintaSistema(); pintaMusica(); pintaTemps(); pintaAgenda(); pintaDreceres();
-    pintaFocus(); pintaPalets(); pintaTasques(); pintaClaude();
+    pintaFocus(); pintaPalets(); pintaTasques(); pintaClaude(); pintaProjectes();
   }
   function rebSistema(d) {
     E.darrerBatec = Date.now();
@@ -1227,6 +1432,7 @@
     flux.addEventListener('sistema', function (ev) { rebSistema(JSON.parse(ev.data)); });
     flux.addEventListener('musica', function (ev) { rebMusica(JSON.parse(ev.data)); });
     flux.addEventListener('agenda', function (ev) { E.agenda = JSON.parse(ev.data); pintaAgenda(); });
+    flux.addEventListener('projectes', function (ev) { E.projectes = JSON.parse(ev.data); pintaProjectes(); if (!$('projecte').hidden && projecteObert) pintaFitxaProjecte(); });
     flux.addEventListener('temps', function (ev) { E.temps = JSON.parse(ev.data); pintaTemps(); });
     flux.addEventListener('claude', function (ev) { E.claude = JSON.parse(ev.data); pintaClaude(); });
     flux.addEventListener('avis', function (ev) { rebAvis(JSON.parse(ev.data)); });
@@ -1348,6 +1554,7 @@
       musica: { app: 'Spotify', titol: 'Boira baixa a la plana', artista: 'Els Guaites del Montseny', estat: 'sona', posicio: 72, durada: 214, actualitzat: t },
       temps: demoTemps(t),
       agenda: demoAgenda(t),
+      projectes: demoProjectes(t),
       dictat: true,
       claude: {
         remot: true, enllacat: true, pendents: [],
@@ -1447,6 +1654,68 @@
     };
   }
 
+  // Projectes d'exemple: els noms són els d'en Pol, però les converses i les dates són inventades.
+  function demoProjectes(t) {
+    var H = 3600e3, D = 864e5;
+    function gh(o, r, f) { return 'https://github.com/' + o + '/' + r + '/blob/main/' + f; }
+    function el(tipus, nom, url, amb) { return { clau: tipus === 'doc' ? 'doc:' + nom : tipus, tipus: tipus, nom: nom, url: url, ambProjecte: amb !== false }; }
+    function conv(n, fa, branca) { return { url: 'https://claude.ai/code/session_demo' + n, data: t - fa, branca: branca }; }
+    function proj(id, nom, desc, font, converses, elements, extra) {
+      var c = converses[0];
+      var els = (c ? [{ clau: 'conversa', tipus: 'conversa', nom: 'Conversa amb Claude', url: c.url, data: c.data, ambProjecte: true }] : []).concat(elements);
+      return Object.assign({ id: id, nom: nom, descripcio: desc, font: font, privat: false, actiu: c ? c.data : t - 9 * D, fixat: false, converses: converses, elements: els }, extra || {});
+    }
+    return {
+      github: ['poldpm', 'poldpm-apps'], sincronitzant: false, darrera: t - 4 * 60e3, error: null,
+      projectes: [
+        proj('gh:poldpm/jefe', 'jefe', 'L’assistent personal: hàbits, diari, finances i agenda en un full de càlcul.', 'github',
+          [conv('A1', 2 * H, 'claude/finances-grafica'), conv('A2', 3 * D, 'main'), conv('A3', 12 * D, 'main')],
+          [el('web', 'Web publicada', 'https://poldpm.github.io/jefe/'), el('doc', 'README.md', gh('poldpm', 'jefe', 'README.md')), el('doc', 'CLAUDE.md', gh('poldpm', 'jefe', 'CLAUDE.md')),
+           el('doc', 'MODULS.md', gh('poldpm', 'jefe', 'MODULS.md')), el('doc', 'PRODUCT.md', gh('poldpm', 'jefe', 'PRODUCT.md')),
+           { clau: 'enllac:f1', tipus: 'enllac', nom: 'Full de dades', url: 'https://docs.google.com/spreadsheets/d/exemple', ambProjecte: true, id: 'f1' },
+           el('github', 'Repositori a GitHub', 'https://github.com/poldpm/jefe', false)], { fixat: true }),
+        proj('gh:poldpm/guaita', 'guaita', 'El mòbil vell, convertit en el panell de l’ordinador.', 'github',
+          [conv('B1', 25 * 60e3, 'claude/projectes')],
+          [el('doc', 'README.md', gh('poldpm', 'guaita', 'README.md')), el('carpeta', 'Carpeta a l’ordinador', 'C:\\Users\\Pol\\guaita'), el('github', 'Repositori a GitHub', 'https://github.com/poldpm/guaita', false)]),
+        proj('gh:poldpm-apps/nutri', 'nutri', 'Nutrició: què menjo i com em sento abans de les curses.', 'github',
+          [conv('C1', 3 * D, 'main'), conv('C2', 6 * D, 'main')],
+          [el('web', 'Web publicada', 'https://poldpm-apps.github.io/nutri/'), el('doc', 'README.md', gh('poldpm-apps', 'nutri', 'README.md')), el('github', 'Repositori a GitHub', 'https://github.com/poldpm-apps/nutri', false)]),
+        proj('gh:poldpm-apps/finances', 'finances', 'Les despeses de casa, mes a mes.', 'github',
+          [conv('D1', 5 * D, 'main')],
+          [el('web', 'Web publicada', 'https://poldpm-apps.github.io/finances/'), el('doc', 'README.md', gh('poldpm-apps', 'finances', 'README.md')), el('github', 'Repositori a GitHub', 'https://github.com/poldpm-apps/finances', false)]),
+        proj('meu:fitxes', 'Fitxes de mates de 2n', '', 'meu',
+          [conv('E1', 8 * D, '')],
+          [{ clau: 'enllac:d1', tipus: 'enllac', nom: 'Carpeta del Drive', url: 'https://drive.google.com/drive/folders/exemple', ambProjecte: true, id: 'd1' }]),
+        proj('meu:rutes', 'Rutes del Ripollès', '', 'meu', [],
+          [{ clau: 'enllac:r1', tipus: 'enllac', nom: 'Mapa de les rutes', url: 'https://www.google.com/maps/d/exemple', ambProjecte: true, id: 'r1' }]),
+      ],
+    };
+  }
+  function demoDesaProjecte(cos) {
+    var llista = E.projectes.projectes, p;
+    if (!cos.id) {
+      p = { id: 'meu:' + Date.now(), nom: cos.nom, descripcio: '', font: 'meu', actiu: Date.now(), fixat: false, converses: [], elements: [] };
+      if (cos.conversa) p.elements.push({ clau: 'conversa', tipus: 'conversa', nom: 'Conversa amb Claude', url: cos.conversa, ambProjecte: true });
+      llista.unshift(p);
+    } else {
+      p = projecteAmbId(cos.id);
+      if (!p) return { ok: false };
+      if (cos.obreAmb) p.elements.forEach(function (e) { if (cos.obreAmb[e.clau] != null) e.ambProjecte = cos.obreAmb[e.clau]; });
+      if (cos.fixat != null) p.fixat = cos.fixat;
+      if (cos.nouEnllac) {
+        if (!/^(https?:\/\/|[a-z]:\\|\/)/i.test(cos.nouEnllac.url)) return { ok: false, error: 'Enganxa un enllaç (https://…) o la ruta d’una carpeta.' };
+        var id = 'x' + Date.now();
+        p.elements.splice(p.elements.length - (p.elements.some(function (e) { return e.tipus === 'github'; }) ? 1 : 0), 0,
+          { clau: 'enllac:' + id, tipus: 'enllac', nom: cos.nouEnllac.nom || cos.nouEnllac.url, url: cos.nouEnllac.url, ambProjecte: true, id: id });
+      }
+      if (cos.treuEnllac) p.elements = p.elements.filter(function (e) { return e.id !== cos.treuEnllac; });
+    }
+    llista.sort(function (a, b) { return (b.fixat - a.fixat) || (b.actiu - a.actiu); });
+    pintaProjectes();
+    if (!$('projecte').hidden && projecteObert) pintaFitxaProjecte();
+    return { ok: true, id: p.id };
+  }
+
   var DEMO_PROCESSOS = [
     { nom: 'chrome', cpu: 14.2, memoria: 2.9 * GB, pids: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24] },
     { nom: 'Code', cpu: 6.8, memoria: 1.4 * GB, pids: [30, 31, 32, 33, 34, 35, 36, 37, 38] },
@@ -1474,6 +1743,17 @@
     }
     if (ruta === 'api/drecera') return { ok: true };
     if (ruta === 'api/dictat') return { ok: true };
+    if (ruta === 'api/projectes/obre') return { ok: true, oberts: 1 };
+    if (ruta === 'api/projectes/desa') return demoDesaProjecte(cos);
+    if (ruta === 'api/projectes/esborra') {
+      E.projectes.projectes = E.projectes.projectes.filter(function (p) { return p.id !== cos.id; });
+      pintaProjectes();
+      return { ok: true };
+    }
+    if (ruta === 'api/projectes/sincronitza') {
+      setTimeout(function () { E.projectes.sincronitzant = false; E.projectes.darrera = ara(); pintaProjectes(); }, 1500);
+      return { ok: true };
+    }
     if (ruta === 'api/claude/remot') return { remot: cos.remot };
     if (ruta === 'api/claude/decisio') {
       E.claude.pendents = E.claude.pendents.filter(function (p) { return p.id !== cos.id; });

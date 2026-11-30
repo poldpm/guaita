@@ -57,6 +57,12 @@
     <symbol id="i-fletxa" viewBox="0 0 24 24"><path d="M12 20V4M6 10l6-6 6 6"/></symbol>
     <symbol id="i-calendari" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
     <symbol id="i-envia" viewBox="0 0 24 24"><path d="M4 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-xat" viewBox="0 0 24 24"><path d="M4.5 5.5h15a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H11l-4.5 3.5V17.5h-2A1.5 1.5 0 0 1 3 16V7a1.5 1.5 0 0 1 1.5-1.5z"/><path d="M7.5 10h9M7.5 13h6"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6.5 3h7.5l4.5 4.5V19.5A1.5 1.5 0 0 1 17 21H6.5A1.5 1.5 0 0 1 5 19.5v-15A1.5 1.5 0 0 1 6.5 3z"/><path d="M13.5 3v5h5M8.5 12.5h7M8.5 16h5"/></symbol>
+    <symbol id="i-enllac" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+    <symbol id="i-branca" viewBox="0 0 24 24"><circle cx="6.5" cy="5.5" r="2"/><circle cx="6.5" cy="18.5" r="2"/><circle cx="17.5" cy="8" r="2"/><path d="M6.5 7.5v9M17.5 10c0 4-5 3.5-9.5 7"/></symbol>
+    <symbol id="i-mes-opcions" viewBox="0 0 24 24"><path d="M6 12h.01M12 12h.01M18 12h.01"/></symbol>
+    <symbol id="i-fixa" viewBox="0 0 24 24"><path d="M9 3.5h6M10 3.5v6l-3.5 4h11L14 9.5v-6M12 13.5v7"/></symbol>
     <symbol id="i-torre" viewBox="0 0 24 24"><path d="M8 9h8l-1-4H9zM7 9h10M8.6 9L6 21M15.4 9L18 21M7.3 15h9.4M7.9 12.2l8.5 5.6M16.1 12.2l-8.5 5.6"/></symbol>
   </defs>
 </svg>
@@ -87,7 +93,7 @@
           <div class="files-estat">
             <button class="fila-estat" id="fe-temps" data-ves="1" hidden><span class="etiqueta">Temps</span><span class="contingut"><svg class="ic"><use href="#i-sol"/></svg><span id="t-text"></span></span></button>
             <button class="fila-estat" id="fe-agenda" data-ves="1" hidden><span class="etiqueta" id="fe-agenda-et">Després</span><span class="contingut"><span id="fe-agenda-text"></span></span></button>
-            <button class="fila-estat" id="fe-claude" data-ves="5" hidden><span class="etiqueta">Claude</span><span class="contingut"><i class="punt-estat" id="cm-punt"></i><span id="cm-text"></span></span></button>
+            <button class="fila-estat" id="fe-claude" data-ves="6" hidden><span class="etiqueta">Claude</span><span class="contingut"><i class="punt-estat" id="cm-punt"></i><span id="cm-text"></span></span></button>
           </div>
         </div>
         <div class="musica buida" id="musica">
@@ -103,10 +109,10 @@
         </div>
       </div>
       <div class="lectures">
-        <button class="lectura" data-ves="2" id="l-cpu"><span class="etiqueta">Processador</span><span class="xip" hidden>Alt</span><span class="valor xifra"><span id="v-cpu">—</span><small>%</small></span><svg class="spark" id="s-cpu" aria-hidden="true"></svg></button>
-        <button class="lectura" data-ves="2" id="l-ram"><span class="etiqueta">Memòria</span><span class="xip" hidden>Alt</span><span class="valor xifra"><span id="v-ram">—</span><small id="v-ram-u">GB</small></span><svg class="spark" id="s-ram" aria-hidden="true"></svg></button>
-        <button class="lectura" data-ves="2" id="l-gpu"><span class="etiqueta">Gràfica</span><span class="xip" hidden>Alt</span><span class="valor xifra"><span id="v-gpu">—</span><small>%</small></span><svg class="spark" id="s-gpu" aria-hidden="true"></svg></button>
-        <button class="lectura" data-ves="2" id="l-xarxa"><span class="etiqueta">Xarxa · baixada</span><span class="valor xifra"><span id="v-baixada">—</span><small id="v-baixada-u">kB/s</small><span class="secundari" id="v-pujada"></span></span><svg class="spark" id="s-baixada" aria-hidden="true"></svg></button>
+        <button class="lectura" data-ves="3" id="l-cpu"><span class="etiqueta">Processador</span><span class="xip" hidden>Alt</span><span class="valor xifra"><span id="v-cpu">—</span><small>%</small></span><svg class="spark" id="s-cpu" aria-hidden="true"></svg></button>
+        <button class="lectura" data-ves="3" id="l-ram"><span class="etiqueta">Memòria</span><span class="xip" hidden>Alt</span><span class="valor xifra"><span id="v-ram">—</span><small id="v-ram-u">GB</small></span><svg class="spark" id="s-ram" aria-hidden="true"></svg></button>
+        <button class="lectura" data-ves="3" id="l-gpu"><span class="etiqueta">Gràfica</span><span class="xip" hidden>Alt</span><span class="valor xifra"><span id="v-gpu">—</span><small>%</small></span><svg class="spark" id="s-gpu" aria-hidden="true"></svg></button>
+        <button class="lectura" data-ves="3" id="l-xarxa"><span class="etiqueta">Xarxa · baixada</span><span class="valor xifra"><span id="v-baixada">—</span><small id="v-baixada-u">kB/s</small><span class="secundari" id="v-pujada"></span></span><svg class="spark" id="s-baixada" aria-hidden="true"></svg></button>
       </div>
     </section>
 
@@ -125,7 +131,20 @@
       </div>
     </section>
 
-    <!-- 3 · SISTEMA -->
+    <!-- 3 · PROJECTES -->
+    <section class="pagina" id="p-projectes" aria-label="Projectes">
+      <div class="cap cap-projectes">
+        <span class="etiqueta">Projectes</span>
+        <span class="fitxa" id="pr-fitxa"></span>
+        <span class="cap-accions">
+          <button class="boto-icona petit" id="pr-sincronitza" aria-label="Torna a buscar els projectes a GitHub"><svg class="ic"><use href="#i-reinicia"/></svg></button>
+          <button class="boto-icona petit" id="pr-nou" aria-label="Afegeix un projecte"><svg class="ic"><use href="#i-mes"/></svg></button>
+        </span>
+      </div>
+      <div class="projectes" id="projectes"></div>
+    </section>
+
+    <!-- 4 · SISTEMA -->
     <section class="pagina" id="p-sistema" aria-label="Sistema">
       <div class="sis">
         <div class="sis-esquerra">
@@ -149,12 +168,12 @@
       </div>
     </section>
 
-    <!-- 4 · DRECERES -->
+    <!-- 5 · DRECERES -->
     <section class="pagina" id="p-dreceres" aria-label="Dreceres">
       <div class="dreceres" id="dreceres"></div>
     </section>
 
-    <!-- 5 · FOCUS -->
+    <!-- 6 · FOCUS -->
     <section class="pagina" id="p-focus" aria-label="Focus">
       <div class="focus">
         <div class="rellotge-focus">
@@ -186,7 +205,7 @@
       </div>
     </section>
 
-    <!-- 6 · CLAUDE -->
+    <!-- 7 · CLAUDE -->
     <section class="pagina" id="p-claude" aria-label="Claude Code">
       <div class="claude">
         <div class="sis-esquerra">
@@ -212,10 +231,11 @@
     <div class="peu-pestanyes" role="tablist" id="pestanyes">
       <button class="pestanya" role="tab" data-p="0" aria-selected="true">Guaita</button>
       <button class="pestanya" role="tab" data-p="1" aria-selected="false">Dia</button>
-      <button class="pestanya" role="tab" data-p="2" aria-selected="false">Sistema</button>
-      <button class="pestanya" role="tab" data-p="3" aria-selected="false">Dreceres</button>
-      <button class="pestanya" role="tab" data-p="4" aria-selected="false">Focus</button>
-      <button class="pestanya" role="tab" data-p="5" aria-selected="false">Claude<i class="avisador" id="avisador-claude" hidden></i></button>
+      <button class="pestanya" role="tab" data-p="2" aria-selected="false">Projectes</button>
+      <button class="pestanya" role="tab" data-p="3" aria-selected="false">Sistema</button>
+      <button class="pestanya" role="tab" data-p="4" aria-selected="false">Dreceres</button>
+      <button class="pestanya" role="tab" data-p="5" aria-selected="false">Focus</button>
+      <button class="pestanya" role="tab" data-p="6" aria-selected="false">Claude<i class="avisador" id="avisador-claude" hidden></i></button>
     </div>
     <div class="peu-accions">
       <button class="boto-icona" id="b-dictat" aria-label="Dicta a l’ordinador" hidden><svg class="ic"><use href="#i-micro"/></svg></button>
@@ -251,6 +271,54 @@
         <button class="permet" id="pm-permet"><svg class="ic"><use href="#i-comprova"/></svg>Permet</button>
       </div>
       <p class="pm-mes" id="pm-mes" hidden></p>
+    </div>
+  </div>
+
+  <!-- Un projecte: què s'obre, converses i enllaços -->
+  <div class="capa full projecte-full" id="projecte" hidden>
+    <div class="full-dins">
+      <div class="full-cap">
+        <div class="pf-titol">
+          <span class="etiqueta" id="pf-font"></span>
+          <h2 id="pf-nom"></h2>
+          <p class="pf-desc" id="pf-desc"></p>
+        </div>
+        <button class="boto-icona" id="pf-tanca" aria-label="Tanca el projecte"><svg class="ic"><use href="#i-creu"/></svg></button>
+      </div>
+      <div class="pf-nou" id="pf-nou" hidden>
+        <label class="camp ample"><span class="etiqueta">Nom del projecte</span><input id="pf-nou-nom" type="text" maxlength="60" placeholder="Fitxes de mates de 2n" autocomplete="off"></label>
+        <label class="camp ample"><span class="etiqueta">Enllaç de la conversa (opcional)</span><input id="pf-nou-conversa" type="url" placeholder="https://claude.ai/code/session_…" autocomplete="off"></label>
+        <p class="pf-error" id="pf-nou-error" role="alert"></p>
+        <button class="boto-text primari" id="pf-crea">Crea el projecte</button>
+      </div>
+      <div class="pf-cos" id="pf-cos">
+        <div>
+          <div class="pf-obre-tot">
+            <button class="boto-text primari" id="pf-obre-tot"><svg class="ic"><use href="#i-envia"/></svg>Obre-ho tot a l’ordinador</button>
+            <span class="pf-nota">S’obre el que està marcat.</span>
+          </div>
+          <ul class="pf-elements" id="pf-elements"></ul>
+          <form class="pf-afegeix" id="pf-afegeix" autocomplete="off">
+            <span class="etiqueta">Afegeix un enllaç o una carpeta</span>
+            <div class="pf-afegeix-camps">
+              <input id="pf-enllac-nom" type="text" maxlength="50" placeholder="Nom (Full de dades…)" aria-label="Nom de l’enllaç">
+              <input id="pf-enllac-url" type="text" placeholder="https://… o C:\Users\…" aria-label="Enllaç o carpeta">
+              <button type="submit" class="boto-text" aria-label="Afegeix l’enllaç"><svg class="ic"><use href="#i-mes"/></svg></button>
+            </div>
+            <p class="pf-error" id="pf-enllac-error" role="alert"></p>
+          </form>
+        </div>
+        <div>
+          <span class="etiqueta">Converses amb Claude</span>
+          <ul class="pf-converses" id="pf-converses"></ul>
+          <label class="camp ample"><span class="etiqueta">Enllaç de la conversa, si vols posar-lo tu</span><input id="pf-conversa" type="url" placeholder="https://claude.ai/code/session_…" autocomplete="off"></label>
+          <label class="camp ample"><span class="etiqueta">Carpeta a l’ordinador</span><input id="pf-carpeta" type="text" placeholder="C:\Users\Pol\projectes\…" autocomplete="off"></label>
+          <div class="pf-accions">
+            <button class="opcio" role="switch" id="pf-fixat" aria-checked="false"><span>Sempre a dalt de tot</span><span class="commutador" aria-hidden="true"></span></button>
+            <button class="boto-text" id="pf-amaga">Amaga el projecte</button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 

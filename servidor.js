@@ -14,6 +14,7 @@ import { Sistema } from './lib/sistema.js';
 import { Claude } from './lib/claude.js';
 import { Temps } from './lib/temps.js';
 import { Agenda } from './lib/agenda.js';
+import { Projectes } from './lib/projectes.js';
 
 const { cfg } = carregaConfig();
 const dades = carregaDades();
@@ -25,6 +26,7 @@ const sistema = new Sistema(plataforma);
 const claude = new Claude(cfg);
 const temps = new Temps(cfg);
 const agenda = new Agenda(cfg);
+const projectes = new Projectes(cfg, dades, desaDades, plataforma);
 
 // ───────────── Clients connectats (SSE) ─────────────
 const clients = new Set();
@@ -43,6 +45,7 @@ function estatComplet() {
     musica: plataforma.musicaPublica(),
     temps: temps.dades,
     agenda: agenda.dades,
+    projectes: projectes.llista(),
     dictat: !!cfg.dictat?.actiu,
     claude: claude.estat(),
     dreceres: cfg.dreceres.map(({ id, nom, icona }) => ({ id, nom, icona })),
@@ -55,6 +58,7 @@ sistema.on('batec', (d) => envia('sistema', d));
 plataforma.on('musica', (m) => envia('musica', m));
 temps.on('temps', (t) => envia('temps', t));
 agenda.on('agenda', (a) => envia('agenda', a));
+projectes.on('projectes', (p) => envia('projectes', p));
 claude.on('canvi', (c) => envia('claude', c));
 claude.on('avis', (a) => envia('avis', a));
 
@@ -198,6 +202,24 @@ async function gestiona(req, res) {
       return json(res, 200, r);
     }
 
+    case '/api/projectes/obre':
+      return json(res, 200, await projectes.obre(String(cos.id || ''), cos.clau ? String(cos.clau) : null));
+
+    // Les respostes porten la llista ja actualitzada: el mòbil no ha d'esperar el flux.
+    case '/api/projectes/desa':
+      return json(res, 200, { ...projectes.desaProjecte(cos), llista: projectes.llista() });
+
+    case '/api/projectes/esborra':
+      return json(res, 200, { ...projectes.esborra(String(cos.id || '')), llista: projectes.llista() });
+
+    case '/api/projectes/amagats':
+      projectes.mostraAmagats();
+      return json(res, 200, { ok: true });
+
+    case '/api/projectes/sincronitza':
+      projectes.sincronitza();
+      return json(res, 200, { ok: true });
+
     case '/api/accio':
       if (!['silenci', 'volum-avall', 'volum-amunt', 'apagar-pantalla', 'bloquejar'].includes(cos.accio)) return json(res, 400, { error: 'Acció desconeguda.' });
       return json(res, 200, { ok: await plataforma.accio(cos.accio) });
@@ -244,6 +266,9 @@ async function gestiona(req, res) {
     case '/api/claude/esdeveniment':
       if (!esLocal(req)) return json(res, 403, { error: 'Només des de l’ordinador.' });
       claude.esdeveniment(cos);
+      if (cos.hook_event_name === 'SessionStart' || cos.hook_event_name === 'UserPromptSubmit') {
+        try { projectes.vistLocal(cos.cwd); } catch {}
+      }
       return json(res, 200, { ok: true });
 
     case '/api/claude/permis': {
@@ -303,6 +328,7 @@ servidor.listen(cfg.port, '0.0.0.0', async () => {
   await sistema.iniciar();
   temps.iniciar();
   agenda.iniciar();
+  projectes.iniciar();
 
   const adreces = adrecesLocals();
   const principal = adreces[0]?.ip;

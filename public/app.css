@@ -318,7 +318,93 @@ svg.ic.ple { fill: currentColor; stroke: none; }
 .dada-valor .fletxa { font-size: calc(var(--u) * 4); stroke-width: 2.2; }
 .dada-sub { color: var(--boira); font-size: calc(var(--u) * 3.1); line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
-/* ───────────── Pàgina 3 · Sistema ───────────── */
+/* ───────────── Pàgina 3 · Projectes ───────────── */
+.cap-projectes { justify-content: flex-start; align-items: center; }
+.cap-projectes .fitxa { flex: 1; }
+.cap-accions { display: flex; gap: calc(var(--u) * 1); margin: calc(var(--u) * -2) calc(var(--u) * -2) calc(var(--u) * -2) 0; }
+.boto-icona.petit { width: calc(var(--u) * 9.5); height: calc(var(--u) * 9.5); font-size: calc(var(--u) * 4.6); }
+.girant .ic { animation: gira 1s linear infinite; }
+@keyframes gira { to { transform: rotate(360deg); } }
+.projectes {
+  flex: 1; min-height: 0; margin-top: calc(var(--u) * 2.5);
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(calc(var(--u) * 33), auto);
+  gap: calc(var(--u) * 2.4); align-content: start;
+  overflow-y: auto; scrollbar-width: none;
+}
+.projecte { position: relative; background: var(--pedra); border: 1px solid var(--linia); border-radius: var(--radi); min-width: 0; transition: border-color var(--rapid), background var(--rapid); }
+.projecte:has(.pr-obre:active) { background: var(--pedra-2); }
+.projecte.fixat { border-color: var(--linia-forta); }
+.projecte.obrint, .projecte.fet { border-color: var(--liquen); }
+.projecte.fet { background: var(--liquen-tint); }
+.projecte.error { border-color: var(--vermell); }
+.pr-obre { width: 100%; height: 100%; text-align: left; display: flex; flex-direction: column; gap: calc(var(--u) * 1.2); padding: calc(var(--u) * 3.4) calc(var(--u) * 3.6) calc(var(--u) * 3); }
+.pr-nom { display: flex; align-items: center; gap: calc(var(--u) * 1.4); padding-right: calc(var(--u) * 8); min-width: 0; font: 600 calc(var(--u) * 7.6) / .95 var(--f-xifra); letter-spacing: -.005em; }
+.pr-nom > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pr-nom .ic { font-size: calc(var(--u) * 4.2); color: var(--liquen); flex: none; }
+.pr-desc { color: var(--boira); font-size: calc(var(--u) * 3.3); line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pr-xips { margin-top: auto; padding-top: calc(var(--u) * 1.4); display: flex; flex-wrap: wrap; gap: calc(var(--u) * 1) calc(var(--u) * 2.6); }
+.pr-xip { display: inline-flex; align-items: center; gap: calc(var(--u) * .9); font: 400 max(10px, calc(var(--u) * 3)) / 1 var(--f-mono); color: var(--boira); white-space: nowrap; }
+.pr-xip .ic { font-size: calc(var(--u) * 4); }
+.pr-xip.conversa { color: var(--liquen); }
+.pr-xip.apagat { color: var(--boira-2); }
+.pr-estat { font: 500 max(9px, calc(var(--u) * 2.5)) / 1 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--boira-2); }
+.projecte.obrint .pr-estat, .projecte.fet .pr-estat { color: var(--liquen); }
+.projecte.error .pr-estat { color: var(--vermell); }
+.pr-mes { position: absolute; top: calc(var(--u) * 1.4); right: calc(var(--u) * 1.4); width: calc(var(--u) * 10); height: calc(var(--u) * 10); border-radius: 50%; display: grid; place-items: center; font-size: calc(var(--u) * 5.6); color: var(--boira); }
+.pr-mes .ic { stroke-width: 3.4; }
+.pr-mes:active { background: var(--pedra-2); color: var(--paper); }
+.pr-error { grid-column: 1 / -1; margin: 0; color: var(--groc); font-size: calc(var(--u) * 3.3); }
+.projectes .buit { grid-column: 1 / -1; }
+
+/* Fitxa d'un projecte */
+.projecte-full .full-cap { align-items: flex-start; gap: calc(var(--u) * 4); }
+.pf-titol { min-width: 0; display: flex; flex-direction: column; gap: calc(var(--u) * 1.4); }
+.pf-desc { margin: 0; color: var(--boira); font-size: calc(var(--u) * 3.6); }
+.pf-cos { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: calc(var(--u) * 8); }
+.pf-cos > div { min-width: 0; display: flex; flex-direction: column; gap: calc(var(--u) * 2); }
+.pf-obre-tot { display: flex; align-items: center; flex-wrap: wrap; gap: calc(var(--u) * 2) calc(var(--u) * 3); margin-bottom: calc(var(--u) * 1); }
+.pf-obre-tot .boto-text { height: calc(var(--u) * 12); font-size: calc(var(--u) * 4); }
+.pf-obre-tot .ic, .pf-afegeix .ic { font-size: calc(var(--u) * 5); stroke-width: 2; }
+.pf-nota { color: var(--boira-2); font-size: calc(var(--u) * 3.2); }
+.pf-elements, .pf-converses { list-style: none; margin: 0; padding: 0; }
+.pf-el { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto auto; align-items: center; gap: calc(var(--u) * 2.2); min-height: calc(var(--u) * 11.5); border-bottom: 1px solid var(--linia); }
+.pf-marca { width: calc(var(--u) * 10); height: calc(var(--u) * 10); margin-left: calc(var(--u) * -2.5); display: grid; place-items: center; }
+.pf-marca i { width: calc(var(--u) * 5); height: calc(var(--u) * 5); border: 1.5px solid var(--boira); border-radius: calc(var(--u) * 1.2); display: grid; place-items: center; font-size: calc(var(--u) * 3.6); color: var(--nit); transition: all var(--rapid); }
+.pf-el.marcat .pf-marca i { background: var(--liquen); border-color: var(--liquen); }
+.pf-el-ic { font-size: calc(var(--u) * 5); color: var(--boira-2); display: grid; }
+.pf-el.marcat .pf-el-ic { color: var(--paper); }
+.pf-el-text { display: flex; flex-direction: column; gap: calc(var(--u) * .4); min-width: 0; }
+.pf-el-nom { font-size: calc(var(--u) * 3.9); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pf-el:not(.marcat) .pf-el-nom { color: var(--boira); }
+.pf-el-url { font: 400 max(9.5px, calc(var(--u) * 2.8)) / 1.2 var(--f-mono); color: var(--boira-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pf-el .boto-text, .pf-converses .boto-text { height: calc(var(--u) * 8.5); padding: 0 calc(var(--u) * 3); font-size: calc(var(--u) * 3.3); }
+.pf-treu { width: calc(var(--u) * 9); height: calc(var(--u) * 9); display: grid; place-items: center; color: var(--boira-2); font-size: calc(var(--u) * 4); }
+.pf-converses li { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: calc(var(--u) * 2.4); row-gap: calc(var(--u) * .6); align-items: center; padding: calc(var(--u) * 2) 0; border-bottom: 1px solid var(--linia); }
+.pf-converses li.buit { display: block; }
+.pf-conv-data { display: flex; align-items: center; gap: calc(var(--u) * 1.8); font-size: calc(var(--u) * 3.8); }
+.pf-conv-branca { grid-row: 2; display: flex; align-items: center; gap: calc(var(--u) * 1); font: 400 max(9.5px, calc(var(--u) * 2.8)) / 1 var(--f-mono); color: var(--boira-2); min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pf-conv-branca .ic { font-size: calc(var(--u) * 3.6); flex: none; }
+.pf-converses .boto-text { grid-row: 1 / span 2; grid-column: 2; }
+.pf-afegeix { margin-top: calc(var(--u) * 3); display: flex; flex-direction: column; gap: calc(var(--u) * 1.6); }
+.pf-afegeix-camps { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.3fr) auto; gap: calc(var(--u) * 2); }
+.pf-afegeix-camps .boto-text { height: calc(var(--u) * 10.5); padding: 0 calc(var(--u) * 3); }
+.projecte-full input[type="text"], .projecte-full input[type="url"] {
+  width: 100%; height: calc(var(--u) * 10.5); padding: 0 calc(var(--u) * 3);
+  background: var(--pedra); border: 1px solid var(--linia); border-radius: calc(var(--u) * 2);
+  font-size: calc(var(--u) * 3.6); user-select: text; -webkit-user-select: text;
+}
+.projecte-full input:focus { outline: none; border-color: var(--liquen); }
+.projecte-full input::placeholder { color: var(--boira-2); }
+.camp.ample { width: 100%; margin-top: calc(var(--u) * 2); }
+.camp.ample input { width: 100%; }
+#pf-nou-nom { font-family: var(--f-text); font-size: calc(var(--u) * 4); }
+.pf-accions { display: flex; flex-direction: column; gap: calc(var(--u) * 2); margin-top: calc(var(--u) * 3); }
+.boto-text.perill { border-color: var(--vermell); color: var(--vermell); }
+.pf-error { margin: 0; color: var(--vermell); font-size: calc(var(--u) * 3.3); min-height: 1.2em; }
+.pf-nou { display: flex; flex-direction: column; gap: calc(var(--u) * 2); max-width: calc(var(--u) * 130); }
+.pf-nou .boto-text { height: calc(var(--u) * 12); font-size: calc(var(--u) * 4); }
+
+/* ───────────── Pàgina 4 · Sistema ───────────── */
 .sis { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: calc(var(--u) * 7); }
 .sis-esquerra { display: flex; flex-direction: column; min-height: 0; }
 .cap { display: flex; align-items: baseline; justify-content: space-between; gap: calc(var(--u) * 3); }
@@ -369,7 +455,7 @@ svg.ic.ple { fill: currentColor; stroke: none; }
 .tanca[disabled] { opacity: .35; }
 .processos-buit { color: var(--boira); font-size: calc(var(--u) * 3.6); padding-top: calc(var(--u) * 3); }
 
-/* ───────────── Pàgina 4 · Dreceres ───────────── */
+/* ───────────── Pàgina 5 · Dreceres ───────────── */
 .dreceres { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(calc(var(--u) * 22), 1fr); gap: calc(var(--u) * 2.4); overflow-y: auto; scrollbar-width: none; }
 .drecera {
   position: relative;
@@ -392,7 +478,7 @@ svg.ic.ple { fill: currentColor; stroke: none; }
 .drecera.fet .confirma { opacity: 1; transform: none; }
 .drecera.error { border-color: var(--vermell); }
 
-/* ───────────── Pàgina 5 · Focus ───────────── */
+/* ───────────── Pàgina 6 · Focus ───────────── */
 .focus { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: calc(var(--u) * 7); }
 .rellotge-focus { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 0; gap: calc(var(--u) * 3); }
 .anella { position: relative; height: calc(var(--u) * 52); aspect-ratio: 1; max-width: 100%; }
@@ -435,7 +521,7 @@ svg.ic.ple { fill: currentColor; stroke: none; }
 .buit { color: var(--boira); font-size: calc(var(--u) * 3.7); line-height: 1.45; padding-top: calc(var(--u) * 3); max-width: 46ch; }
 .buit b { color: var(--paper); font-weight: 700; }
 
-/* ───────────── Pàgina 6 · Claude ───────────── */
+/* ───────────── Pàgina 7 · Claude ───────────── */
 .claude { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: calc(var(--u) * 7); }
 .sessions { list-style: none; margin: calc(var(--u) * 2) 0 0; padding: 0; overflow-y: auto; min-height: 0; flex: 1; scrollbar-width: none; }
 .sessio { padding: calc(var(--u) * 3) 0; border-bottom: 1px solid var(--linia); display: grid; grid-template-columns: 1fr auto; gap: calc(var(--u) * .8) calc(var(--u) * 3); }
@@ -605,13 +691,19 @@ svg.ic.ple { fill: currentColor; stroke: none; }
   white-space: nowrap;
 }
 
+@media (orientation: landscape) and (max-width: 780px) {
+  .peu-estat .etiqueta { display: none; }
+  .pestanya { padding: 0 calc(var(--u) * 1.7); letter-spacing: .1em; }
+}
+
 @keyframes entra { from { opacity: 0; transform: scale(.985); } }
 @keyframes baixa { from { opacity: 0; transform: translate(-50%, -12px); } }
 
 /* ───────────── Mòbil dret (no és el seu lloc, però ha de funcionar) ───────────── */
 @media (orientation: portrait) {
   .pagina { overflow-y: auto; scrollbar-width: none; }
-  .inici, .dia, .sis, .focus, .claude, .clau-pantalla .full-dins, .ajustos-graella, .dictat-cos { grid-template-columns: 1fr; }
+  .inici, .dia, .sis, .focus, .claude, .clau-pantalla .full-dins, .ajustos-graella, .dictat-cos, .pf-cos { grid-template-columns: 1fr; }
+  .projectes { grid-template-columns: 1fr; }
   .previsio { border-left: 0; padding-left: 0; border-top: 1px solid var(--linia); padding-top: calc(var(--u) * 4); }
   .hores-caixa { min-height: calc(var(--u) * 45); }
   .dades-dia { grid-template-columns: repeat(2, minmax(0, 1fr)); }

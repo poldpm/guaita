@@ -1,16 +1,19 @@
 # Guaita
 
 El mòbil vell, posat dret al costat del monitor, convertit en el panell de
-l'ordinador: rellotge, la teva agenda, el temps de muntanya, música, CPU i
-memòria en directe, botons per obrir programes, temporitzador de concentració,
-dictat en català i, sobretot, **Claude Code**. El mòbil vibra quan Claude acaba,
+l'ordinador: rellotge, la teva agenda, el temps de muntanya, els teus
+**projectes** (un botó obre la conversa amb Claude i tots els documents), música,
+CPU i memòria en directe, botons per obrir programes, temporitzador de
+concentració, dictat en català i, sobretot, **Claude Code**. El mòbil vibra quan Claude acaba,
 i quan et demana permís hi pots dir que sí o que no des del mateix mòbil.
 
 ![Pàgina d'inici](captures/inici.png)
 
-| Dia: agenda i temps de muntanya | Claude et demana permís |
+| Projectes | Dia: agenda i temps de muntanya |
 |---|---|
-| ![Dia](captures/dia.png) | ![Permís](captures/permis.png) |
+| ![Projectes](captures/projectes.png) | ![Dia](captures/dia.png) |
+| **Claude et demana permís** | **La fitxa d'un projecte** |
+| ![Permís](captures/permis.png) | ![Fitxa d'un projecte](captures/projecte.png) |
 | **Sistema** | **Dictat** |
 | ![Sistema](captures/sistema.png) | ![Dictat](captures/dictat.png) |
 | **Focus** | **Sessions de Claude Code** |
@@ -74,6 +77,47 @@ seves línies de `~/.claude/settings.json` i el primer cop en desa una còpia
 
 Si Guaita no està engegat, Claude Code funciona exactament igual: els avisos
 simplement no arriben.
+
+## Projectes
+
+Un botó per a cada projecte que fas amb Claude Code. **Toca'l i a l'ordinador
+s'obre la conversa amb Claude i tot el que necessites**: la web publicada, el
+README, el CLAUDE.md, els altres documents i els enllaços que hi hagis afegit.
+
+**Es troben sols.** Guaita mira els repositoris de GitHub de `poldpm` i de
+`poldpm-apps`. Les converses de Claude Code al web (i al mòbil) deixen l'enllaç
+de la conversa a cada commit (`Claude-Session: https://claude.ai/code/session_…`),
+i així Guaita sap quina és l'última conversa de cada projecte, i les anteriors.
+Es torna a mirar cada 15 minuts, o quan toques el botó ↻.
+
+Amb el botó **···** de cada projecte:
+
+- tries què s'obre quan el toques (la pàgina del repositori, per exemple, ve desmarcada);
+- obres una sola cosa, o una conversa anterior;
+- hi afegeixes enllaços: el full de càlcul, la carpeta del Drive, una carpeta de l'ordinador…;
+- el fixes a dalt de tot, o l'amagues.
+
+Amb el **+** hi afegeixes un projecte que no és a GitHub. Al web i al mòbil,
+l'enllaç de la conversa és el de la barra d'adreces de claude.ai/code. És més
+còmode fer-ho des de l'ordinador, obrint Guaita al navegador (`http://localhost:7777`).
+
+> **Converses de l'app d'escriptori.** Claude no permet obrir des de fora una
+> conversa concreta de l'app d'escriptori (només les del web tenen enllaç).
+> Per a aquests projectes, posa-hi la carpeta: s'obrirà la carpeta i la resta
+> d'enllaços. Si a l'app fas servir *Continue in cloud*, la conversa passa al web
+> i ja té enllaç. Si l'app activa els hooks de Guaita, la carpeta s'hi afegeix sola.
+
+**Repositoris privats.** Sense token, Guaita només veu els públics. Per veure-hi
+també els privats, crea un token a GitHub (*Settings → Developer settings →
+Fine-grained tokens → Generate new token*), amb accés de només lectura a
+*Contents* i *Metadata* de tots els teus repositoris, i enganxa'l a `config.json`:
+
+```jsonc
+"projectes": { "github": ["poldpm", "poldpm-apps"], "token": "github_pat_…" }
+```
+
+El token només el fa servir l'ordinador per llegir GitHub; mai arriba al mòbil, i
+`config.json` no es puja mai a GitHub.
 
 ## L'agenda (Google Calendar)
 
@@ -189,6 +233,7 @@ reinicia Guaita.
   "temps": { "llocs": [ { "nom": "Campdevànol", "lat": 42.22, "lon": 2.17 }, { "nom": "Vic", "lat": 41.93, "lon": 2.25 } ] },
   "agenda": { "calendaris": [ { "nom": "Personal", "ics": "" } ] },   // vegeu «L'agenda»
   "dictat": { "actiu": true },
+  "projectes": { "github": ["poldpm", "poldpm-apps"], "token": "" },   // vegeu «Projectes»
   "claude": { "esperaMaxima": 300 },   // segons que el mòbil espera un permís
   "dreceres": [ ... ]           // els 12 botons de la pàgina Dreceres
 }
@@ -234,6 +279,8 @@ Icones disponibles: `terminal`, `carpeta`, `carpeta-nuvol`, `codi`, `musica`,
 | La música surt buida | A Windows, la música ha de sonar en una app que ho comuniqui al sistema (Spotify, Chrome, Edge…). A Mac, accepta el permís de control. |
 | La gràfica surt «—» | Hi ha equips que no ho diuen sense permisos d'administrador. La resta funciona igual. |
 | Claude no avisa | Has fet `npm.cmd run hooks` i has tornat a obrir Claude Code? A la pàgina Claude ho indica. |
+| No surt cap projecte | Toca ↻ a la pàgina Projectes. Si diu que GitHub demana una pausa, espera fins a l'hora que indica; amb un token (vegeu «Projectes») no passa. |
+| Un projecte no té conversa | Els commits d'aquell repositori no porten l'enllaç de Claude (per exemple, si són d'abans o de l'app d'escriptori). Posa'l tu a la fitxa, amb el botó ···. |
 | L'agenda és buida | Comprova l'adreça iCal a `config.json` i reinicia Guaita. Si no es pot llegir, ho diu la pàgina Dia. |
 | No surt el botó gran de parlar | Només surt per cable USB. Per wifi, fes servir el micròfon del teclat. |
 | El dictat no escriu res | Hi ha d'haver el cursor en una finestra de l'ordinador. Al Mac, dona permís d'Accessibilitat al Terminal. |
