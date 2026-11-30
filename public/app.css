@@ -674,6 +674,7 @@ svg.ic.ple { fill: currentColor; stroke: none; }
 .camps { display: flex; gap: calc(var(--u) * 3); flex-wrap: wrap; }
 .camp { display: flex; flex-direction: column; gap: calc(var(--u) * 1.2); }
 .camp input { width: calc(var(--u) * 32); height: calc(var(--u) * 10); padding: 0 calc(var(--u) * 2.4); background: var(--pedra); border: 1px solid var(--linia); border-radius: calc(var(--u) * 2); font: 400 calc(var(--u) * 4) var(--f-mono); user-select: text; -webkit-user-select: text; }
+.diag { margin: 0; padding: calc(var(--u) * 2.4) calc(var(--u) * 3); background: var(--pedra); border: 1px solid var(--linia); border-radius: calc(var(--u) * 2); font: 400 max(10px, calc(var(--u) * 2.8)) / 1.5 var(--f-mono); color: var(--boira); white-space: pre-wrap; word-break: break-word; max-height: calc(var(--u) * 70); overflow-y: auto; user-select: text; -webkit-user-select: text; }
 .boto-text { align-self: flex-start; height: calc(var(--u) * 10); padding: 0 calc(var(--u) * 4); border: 1px solid var(--linia-forta); border-radius: 999px; font-size: calc(var(--u) * 3.6); display: inline-flex; align-items: center; gap: calc(var(--u) * 2); }
 .boto-text:active { background: var(--pedra-2); }
 .boto-text.primari { background: var(--turquesa); color: var(--nit); border-color: var(--turquesa); font-weight: 700; }

@@ -235,6 +235,16 @@ async function gestiona(req, res) {
       projectes.sincronitza();
       return json(res, 200, { ok: true });
 
+    case '/api/diagnostic': {
+      // El que explica el mòbil: a diagnostic.log, i el que importa, també a la finestra.
+      const linies = Array.isArray(cos.linies) ? cos.linies.slice(0, 60) : [];
+      const qui = ipDe(req) === '127.0.0.1' || ipDe(req) === '::1' ? 'aquest ordinador' : ipDe(req);
+      const text = linies.map((l) => `${new Date().toISOString().slice(0, 10)} ${String(l.t || '').slice(0, 8)} [${qui}] ${String(l.text || '').slice(0, 300)}`).join('\n');
+      if (text) fs.appendFile(path.join(ARREL, 'diagnostic.log'), text + '\n', () => {});
+      for (const l of linies) if (l.important) console.log(`  Mòbil (${qui}) · ${String(l.t || '').slice(0, 8)} · ${String(l.text || '').slice(0, 200)}`);
+      return json(res, 200, { ok: true });
+    }
+
     case '/api/accio':
       if (!['silenci', 'volum-avall', 'volum-amunt', 'apagar-pantalla', 'bloquejar'].includes(cos.accio)) return json(res, 400, { error: 'Acció desconeguda.' });
       return json(res, 200, { ok: await plataforma.accio(cos.accio) });

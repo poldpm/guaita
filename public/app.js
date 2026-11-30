@@ -75,6 +75,63 @@
   function icona(nom, ple) { return '<svg class="ic' + (ple ? ' ple' : '') + '"><use href="#i-' + nom + '"/></svg>'; }
   function posaText(id, t) { var el = $(id); if (el && el.textContent !== t) el.textContent = t; }
 
+
+  // ───────────────────────── Diagnòstic ─────────────────────────
+  // Un registre curt del que passa en aquest mòbil o tauleta (navegador, mida, errors, si la
+  // pantalla s'amaga…). Es veu a Ajustos i arriba a la finestra de Guaita de l'ordinador:
+  // així es pot saber què ha passat sense eines de programador.
+  var diag = [], diagEnviats = 0;
+  function horaCurta() { var d = new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()); }
+  function apunta(text, important) {
+    diag.push({ t: horaCurta(), text: String(text).slice(0, 300), important: !!important });
+    if (diag.length > 60) { diag.shift(); diagEnviats = Math.max(0, diagEnviats - 1); }
+    enviaDiag();
+    if (!$('ajustos').hidden) pintaDiag();
+  }
+  function enviaDiag() {
+    if (E.mode !== 'viu' || !E.clau) return;
+    var nous = diag.slice(diagEnviats);
+    if (!nous.length) return;
+    diagEnviats = diag.length;
+    try {
+      fetch('api/diagnostic', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Guaita-Clau': E.clau }, body: JSON.stringify({ linies: nous }), keepalive: true }).catch(function () {});
+    } catch (e) {}
+  }
+  function pintaDiag() {
+    var el = $('a-diag');
+    if (el) el.textContent = diag.slice(-18).map(function (d) { return d.t + '  ' + d.text; }).join('\n') || 'Res a dir, de moment.';
+  }
+  function descriuNavegador() {
+    var ua = navigator.userAgent, parts = [];
+    var and = ua.match(/Android ([\d.]+)(?:;\s*([^;)]+))?/), ios = ua.match(/(iPad|iPhone).*OS ([\d_]+)/);
+    if (and) parts.push('Android ' + and[1] + (and[2] && !/^(K|wv)$/.test(and[2].trim()) ? ' · ' + and[2].trim() : ''));
+    else if (ios) parts.push(ios[1] + ' iOS ' + ios[2].replace(/_/g, '.'));
+    else parts.push(/Windows/.test(ua) ? 'Windows' : /Mac OS X/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : 'Sistema desconegut');
+    var nav = ua.match(/SamsungBrowser\/[\d.]+|EdgA?\/[\d.]+|Firefox\/[\d.]+|OPR\/[\d.]+|Chrome\/[\d.]+|Version\/[\d.]+.*Safari/);
+    parts.push(nav ? nav[0].replace(/\.\d+\.\d+$/, '').replace('/', ' ') : 'navegador desconegut');
+    if (/; wv\)/.test(ua)) parts.push('dins d’una app (WebView)');
+    return parts.join(' · ');
+  }
+  window.addEventListener('error', function (ev) {
+    apunta('Error: ' + (ev.message || 'desconegut') + (ev.filename ? ' (' + String(ev.filename).split('/').pop() + ':' + ev.lineno + ')' : ''), true);
+  });
+  window.addEventListener('unhandledrejection', function (ev) { apunta('Error: ' + (ev.reason && ev.reason.message || ev.reason), true); });
+  document.addEventListener('visibilitychange', function () {
+    apunta(document.visibilityState === 'visible' ? 'La pàgina torna a ser visible' : 'La pàgina s’ha amagat (pantalla apagada, una altra app o una altra pestanya)', true);
+  });
+  window.addEventListener('pagehide', function () { apunta('El navegador tanca o deixa la pàgina', true); });
+  document.addEventListener('fullscreenchange', function () { apunta('Pantalla completa: ' + (document.fullscreenElement ? 'sí' : 'no')); });
+  // Si el rellotge es queda aturat una estona, el navegador ha congelat la pàgina (estalvi d'energia).
+  (function () {
+    var darrer = Date.now();
+    setInterval(function () {
+      var ara_ = Date.now(), pausa = ara_ - darrer - 5000;
+      if (pausa > 8000 && document.visibilityState === 'visible') apunta('El navegador ha aturat el panell ' + Math.round(pausa / 1000) + ' s', true);
+      darrer = ara_;
+    }, 5000);
+  })();
+  apunta('Inici · ' + descriuNavegador() + ' · ' + innerWidth + '×' + innerHeight + ' · densitat ' + (window.devicePixelRatio || 1) + ' · connexió ' + (window.isSecureContext ? 'segura' : 'no segura'), true);
+
   // ───────────────────────── Mida ─────────────────────────
   // Tot el panell s'escala amb --u: 1 % de l'alçada útil (o l'amplada, si és més estreta).
   function mida() {
@@ -97,6 +154,9 @@
     // La barra de baix no ha de créixer tant: a les tauletes es menjava el nom de l'ordinador.
     document.querySelector('.peu').style.setProperty('--u', Math.min(u, 4.4).toFixed(3) + 'px');
     var p = $('pagines');
+    var midaText = innerWidth + '×' + innerHeight;
+    if (mida._darrera && mida._darrera !== midaText) apunta('Nova mida de pantalla: ' + midaText);
+    mida._darrera = midaText;
     p.scrollLeft = E.pagina * p.clientWidth;
     pintaLectures();
     if (E.pagina === P.sistema) pintaSistema();
@@ -105,8 +165,10 @@
 
   // ───────────────────────── Pàgines ─────────────────────────
   var pestanyes = [].slice.call(document.querySelectorAll('.pestanya'));
+  var desti = null;
   function vesA(i, suau) {
     var p = $('pagines');
+    desti = suau && !reduit ? i : null;
     p.scrollTo({ left: i * p.clientWidth, behavior: suau && !reduit ? 'smooth' : 'auto' });
     marcaPagina(i);
   }
@@ -114,6 +176,7 @@
     if (i === E.pagina) return;
     E.pagina = i;
     pestanyes.forEach(function (b, j) { b.setAttribute('aria-selected', String(j === i)); });
+    apunta('Pàgina: ' + (pestanyes[i] ? pestanyes[i].textContent : i));
     if (i === P.dia) pintaDia();
     if (i === P.projectes) pintaProjectes();
     if (i === P.sistema) { pintaSistema(); demanaProcessos(); }
@@ -125,7 +188,9 @@
     if (p._raf) return;
     p._raf = requestAnimationFrame(function () {
       p._raf = null;
-      marcaPagina(Math.round(p.scrollLeft / Math.max(1, p.clientWidth)));
+      var actual = Math.round(p.scrollLeft / Math.max(1, p.clientWidth));
+      if (desti != null) { if (actual !== desti) return; desti = null; }
+      marcaPagina(actual);
     });
   }, { passive: true });
   pestanyes.forEach(function (b) { b.addEventListener('click', function () { vesA(Number(b.dataset.p), true); }); });
@@ -1165,6 +1230,7 @@
     return a <= b ? m >= a && m < b : m >= a || m < b;
   }
   function posaNit(si) {
+    if ($('nit').hidden === si) apunta('Mode nit: ' + (si ? 'sí' : 'no'));
     $('nit').hidden = !si;
     if (si) {
       mouNit();
@@ -1212,6 +1278,7 @@
     if ('wakeLock' in navigator && window.isSecureContext) {
       if (bloqueig) return;
       navigator.wakeLock.request('screen').then(function (b) {
+        if (!bloqueig) apunta('Pantalla encesa: amb l’opció del navegador');
         bloqueig = b;
         b.addEventListener('release', function () { bloqueig = null; });
         if (videoDespert) videoDespert.pause();
@@ -1232,7 +1299,13 @@
       document.body.appendChild(videoDespert);
     }
     var pr = videoDespert.play();
-    if (pr && pr.catch) pr.catch(function () {}); // sense toc previ, alguns navegadors no deixen: es torna a provar en tocar
+    if (pr && pr.then) pr.then(function () {
+      if (despertaAmbVideo.estat !== 'ok') apunta('Pantalla encesa: amb el vídeo invisible');
+      despertaAmbVideo.estat = 'ok';
+    }, function (e) {
+      if (despertaAmbVideo.estat !== 'error') apunta('El vídeo invisible no s’ha pogut engegar (' + (e && e.name) + '). Es tornarà a provar en tocar la pantalla.', true);
+      despertaAmbVideo.estat = 'error';
+    }); // sense toc previ, alguns navegadors no deixen: es torna a provar en tocar
   }
   function pantallaCompleta() {
     var el = document.documentElement;
@@ -1364,6 +1437,7 @@
     $('a-f-descans').value = ajustos.fDescans;
     $('a-f-llarg').value = ajustos.fLlarg;
     $('a-quant').innerHTML = 'Versió ' + esc(E.versio || '1.0.0') + '. Vigila <b>' + esc(E.nom || 'l’ordinador') + '</b>' + (E.fitxa.so ? ' (' + esc(E.fitxa.so) + ')' : '') + '. Les dades no surten mai de la xarxa de casa.';
+    pintaDiag();
     $('ajustos').hidden = false;
   }
   $('b-ajustos').addEventListener('click', obreAjustos);
@@ -1459,7 +1533,9 @@
     reglaCpu(d.cpu);
   }
   function posaConnectat(si) {
+    if (si !== E.connectat) apunta(si ? 'Connectat amb ' + (E.nom || 'l’ordinador') : 'Connexió perduda amb l’ordinador', !si);
     E.connectat = si;
+    if (si) enviaDiag();
     $('punt').className = 'punt ' + (si ? 'viu' : 'caigut');
     $('desconnectat').hidden = si || E.mode !== 'viu';
   }
@@ -1500,6 +1576,7 @@
   }
 
   function mostraClau(error) {
+    apunta('Demana la clau' + (error ? ': ' + error : ''), true);
     E.mode = 'clau';
     $('clau').hidden = false;
     $('clau-error').textContent = error || '';
