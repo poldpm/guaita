@@ -164,7 +164,7 @@ svg.ic.ple { fill: currentColor; stroke: none; }
 .rellotge {
   font-family: var(--f-xifra);
   font-weight: 600;
-  font-size: calc(var(--u) * 30);
+  font-size: calc(var(--uc, var(--u)) * 30);
   line-height: .8;
   letter-spacing: -.012em;
   display: flex;
@@ -249,7 +249,7 @@ svg.ic.ple { fill: currentColor; stroke: none; }
 .lectura .etiqueta { grid-column: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lectura .valor { grid-column: 1 / -1; font-size: calc(var(--u) * 10); display: flex; align-items: baseline; white-space: nowrap; min-width: 0; }
 .lectura .valor .secundari { font: 400 max(10px, calc(var(--u) * 3.2)) var(--f-mono); color: var(--boira); margin-left: calc(var(--u) * 2); }
-.spark { grid-column: 1 / -1; width: 100%; height: calc(var(--u) * 6.5); display: block; overflow: visible; }
+.spark { grid-column: 1 / -1; width: 100%; height: calc(var(--uc, var(--u)) * 6.5); display: block; overflow: visible; }
 
 /* Gràfiques: línia de 2 px, àrea al 10 %, punt final amb anella del color del fons */
 .spark .area, .grafic .area { fill: var(--paper); opacity: .07; }
@@ -711,7 +711,7 @@ svg.ic.ple { fill: currentColor; stroke: none; }
   .dada:nth-child(n+3) { border-top: 1px solid var(--linia); padding-bottom: calc(var(--u) * 2.6); }
   .agenda-llista { max-height: calc(var(--u) * 80); }
   .inici { flex: none; gap: calc(var(--u) * 5); align-content: start; }
-  .rellotge { font-size: calc(var(--u) * 30); }
+  .rellotge { font-size: calc(var(--uc, var(--u)) * 30); }
   .musica, .sis-processos, .avui, .claude-dreta { border-left: 0; padding-left: 0; border-top: 1px solid var(--linia); padding-top: calc(var(--u) * 4); }
   .lectures { grid-template-columns: repeat(2, minmax(0, 1fr)); flex: none; }
   .lectura:nth-child(3) { border-left: 0; padding-left: 0; }

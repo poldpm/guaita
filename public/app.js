@@ -88,7 +88,14 @@
       w = MARC.w; h = MARC.h;
     }
     var u = h > w * 0.9 ? Math.min(w / 100, h / 190) : Math.min(h / 100, w / 196);
-    document.documentElement.style.setProperty('--u', u.toFixed(3) + 'px');
+    // A les tauletes (menys allargades que un mòbil) sobra alçada: el rellotge i les
+    // gràfiques fan servir --uc, que creix amb l'alçada fins a un 30 % més.
+    var uc = Math.min(h > w * 0.9 ? h / 146 : h / 100, u * 1.3);
+    var arrel = document.documentElement.style;
+    arrel.setProperty('--u', u.toFixed(3) + 'px');
+    arrel.setProperty('--uc', Math.max(u, uc).toFixed(3) + 'px');
+    // La barra de baix no ha de créixer tant: a les tauletes es menjava el nom de l'ordinador.
+    document.querySelector('.peu').style.setProperty('--u', Math.min(u, 4.4).toFixed(3) + 'px');
     var p = $('pagines');
     p.scrollLeft = E.pagina * p.clientWidth;
     pintaLectures();
@@ -1189,13 +1196,36 @@
   }, 120e3);
 
   // ───────────────────────── Pantalla encesa i completa ─────────────────────────
-  var bloqueig = null;
+  // Que la pantalla no s'apagui: primer, l'API del navegador (només en connexions segures:
+  // cable USB, localhost o la demo); si no hi és o no deixa, un vídeo negre de 2 segons,
+  // mut i invisible, en bucle, que és el truc de sempre perquè el mòbil no s'adormi.
+  var bloqueig = null, videoDespert = null;
   function mantenEncesa() {
-    if (!('wakeLock' in navigator) || bloqueig || document.visibilityState !== 'visible') return;
-    navigator.wakeLock.request('screen').then(function (b) {
-      bloqueig = b;
-      b.addEventListener('release', function () { bloqueig = null; });
-    }).catch(function () {});
+    if (document.visibilityState !== 'visible') return;
+    if ('wakeLock' in navigator && window.isSecureContext) {
+      if (bloqueig) return;
+      navigator.wakeLock.request('screen').then(function (b) {
+        bloqueig = b;
+        b.addEventListener('release', function () { bloqueig = null; });
+        if (videoDespert) videoDespert.pause();
+      }).catch(despertaAmbVideo);
+      return;
+    }
+    despertaAmbVideo();
+  }
+  function despertaAmbVideo() {
+    if (bloqueig) return;
+    if (!videoDespert) {
+      videoDespert = document.createElement('video');
+      videoDespert.setAttribute('muted', ''); videoDespert.muted = true;
+      videoDespert.setAttribute('playsinline', ''); videoDespert.setAttribute('loop', '');
+      videoDespert.setAttribute('aria-hidden', 'true');
+      videoDespert.style.cssText = 'position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:.01;pointer-events:none';
+      ['webm', 'mp4'].forEach(function (f) { var s = document.createElement('source'); s.src = 'despert.' + f; s.type = 'video/' + f; videoDespert.appendChild(s); });
+      document.body.appendChild(videoDespert);
+    }
+    var pr = videoDespert.play();
+    if (pr && pr.catch) pr.catch(function () {}); // sense toc previ, alguns navegadors no deixen: es torna a provar en tocar
   }
   function pantallaCompleta() {
     var el = document.documentElement;
@@ -1311,8 +1341,11 @@
       c.innerHTML = (E.connectat ? 'Connectat a <b>' : 'Sense connexió amb <b>') + esc(E.nom) + '</b> · ' + esc(location.host);
       $('a-oblida').hidden = false;
     }
+    var ambVideo = videoDespert && !videoDespert.paused;
     $('a-pantalla').innerHTML = bloqueig
       ? 'La pantalla es manté encesa mentre Guaita és obert.'
+      : ambVideo
+      ? 'La pantalla es manté encesa amb un vídeo invisible. Si tot i així s’apaga, a les opcions de desenvolupador d’Android activa la que la manté encesa mentre carrega (en anglès, <b>Stay awake</b>).'
       : 'Aquest navegador no pot mantenir la pantalla encesa per si sol. A les opcions de desenvolupador d’Android, activa la que manté la pantalla encesa mentre carrega (en anglès, <b>Stay awake</b>), o connecta’l per cable USB com explica el README.';
     $('a-vibra').setAttribute('aria-checked', String(ajustos.vibra));
     $('a-so').setAttribute('aria-checked', String(ajustos.so));
@@ -1805,6 +1838,7 @@
   // ───────────────────────── Engega ─────────────────────────
   addEventListener('resize', function () { clearTimeout(mida._t); mida._t = setTimeout(mida, 80); });
   mida();
+  mantenEncesa(); // de bon principi, sense esperar cap toc
   pintaFocus();
   arrenca();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(mida);

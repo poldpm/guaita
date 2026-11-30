@@ -197,10 +197,13 @@ configura a *Ajustos*, un interruptor per cosa:
 
 ## Deixar el mòbil a punt
 
-- **Que no s'apagui la pantalla.** A Android: *Ajustos → Informació del telèfon*,
-  toca set cops *Número de compilació*. Després, a *Opcions de desenvolupador*,
-  activa l'opció que manté la pantalla encesa mentre carrega (en anglès,
-  *Stay awake*). Deixa'l sempre endollat.
+- **Que no s'apagui la pantalla.** Guaita ja ho intenta sol en obrir-se (amb
+  l'opció del navegador o, per wifi, amb un vídeo negre invisible en bucle). Si
+  el mòbil o la tauleta s'apaga igualment, a Android: *Ajustos → Informació del
+  telèfon*, toca set cops *Número de compilació*. Després, a *Opcions de
+  desenvolupador*, activa l'opció que manté la pantalla encesa mentre carrega
+  (en anglès, *Stay awake*). Deixa'l sempre endollat. A *Ajustos → Pantalla* de
+  Guaita veuràs quin dels dos sistemes fa servir.
 - **Icona a la pantalla d'inici.** Al Chrome del mòbil, menú ⋮ → *Afegeix a la
   pantalla d'inici*.
 - **Mode nit.** De 23:00 a 7:00, si no toques res, el panell passa a un rellotge
