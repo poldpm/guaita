@@ -104,6 +104,27 @@ function apuntaFallada(req) {
   else f.n++;
 }
 
+// ───────────── Què fan els mòbils (a la finestra, perquè es vegi sense eines) ─────────────
+function quiEs(req) {
+  const ip = ipDe(req);
+  return ip === '127.0.0.1' || ip === '::1' ? 'aquest ordinador' : ip;
+}
+function navegadorDe(req) {
+  const ua = String(req.headers['user-agent'] || '');
+  const and = ua.match(/Android ([\d.]+)(?:;\s*([^;)]+))?/);
+  const so = and ? `Android ${and[1]}${and[2] && !/^(K|wv)$/.test(and[2].trim()) ? ' · ' + and[2].trim() : ''}`
+    : /iPad|iPhone/.test(ua) ? 'iPad/iPhone' : /Windows/.test(ua) ? 'Windows' : /Mac OS X/.test(ua) ? 'Mac' : 'altre sistema';
+  const nav = (ua.match(/SamsungBrowser\/\d+|EdgA?\/\d+|Firefox\/\d+|OPR\/\d+|Chrome\/\d+|Version\/\d+.*Safari/) || ['navegador desconegut'])[0].replace('/', ' ');
+  return `${so} · ${nav}${/; wv\)/.test(ua) ? ' · dins d’una app' : ''}`;
+}
+const hora = () => new Date().toLocaleTimeString('ca', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+const durada = (ms) => { const s = Math.round(ms / 1000); return s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${s % 60} s`; };
+function informa(req, text) {
+  const linia = `  Mòbil (${quiEs(req)}) · ${hora()} · ${text}`;
+  console.log(linia);
+  fs.appendFile(path.join(ARREL, 'diagnostic.log'), `${new Date().toISOString().slice(0, 10)} ${hora()} [${quiEs(req)}] (ordinador) ${text}\n`, () => {});
+}
+
 // ───────────── Utilitats HTTP ─────────────
 const TIPUS = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
@@ -158,6 +179,7 @@ async function gestiona(req, res) {
 
   if (!ruta.startsWith('/api/')) {
     if (req.method !== 'GET' && req.method !== 'HEAD') return json(res, 405, { error: 'Mètode no permès.' });
+    if (ruta === '/' || ruta === '/index.html') informa(req, `ha obert el panell · ${navegadorDe(req)}`);
     return serveixFitxer(res, ruta === '/' ? '/index.html' : ruta);
   }
 
@@ -167,6 +189,7 @@ async function gestiona(req, res) {
   if (bloquejat(req)) return json(res, 429, { error: 'Massa intents amb una clau equivocada. Torna-ho a provar d’aquí a 10 minuts.' });
   if (!clauValida(req, url)) {
     apuntaFallada(req);
+    if (ruta !== '/api/diagnostic') informa(req, 'ha fet servir una clau que no és la d’ara');
     return json(res, 401, { error: 'La clau no és correcta.' });
   }
   fallades.delete(ipDe(req));
@@ -182,8 +205,13 @@ async function gestiona(req, res) {
     res.write('retry: 2000\n\n');
     res.write(`event: hola\ndata: ${JSON.stringify(estatComplet())}\n\n`);
     clients.add(res);
+    const des = Date.now();
+    informa(req, 'rep les dades en directe');
     const batec = setInterval(() => res.write(': batec\n\n'), 15000);
-    req.on('close', () => { clearInterval(batec); clients.delete(res); });
+    req.on('close', () => {
+      clearInterval(batec); clients.delete(res);
+      informa(req, `ha deixat de rebre dades en directe (al cap de ${durada(Date.now() - des)})`);
+    });
     return;
   }
 

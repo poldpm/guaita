@@ -1626,6 +1626,7 @@
       if (!r.ok) return iniciaDemo();
       return r.json().then(function (d) {
         E.clau = clau; E.mode = 'viu';
+        enviaDiag();
         carrega(d);
         obreFlux();
       });
