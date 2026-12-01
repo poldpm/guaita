@@ -120,7 +120,8 @@
     <section class="pagina" id="p-dia" aria-label="Dia">
       <div class="dia">
         <div class="agenda">
-          <div class="cap"><span class="etiqueta">Agenda</span><span class="fitxa" id="ag-fitxa"></span></div>
+          <div class="cap cap-amb-boto"><span class="etiqueta">Agenda</span><span class="fitxa" id="ag-fitxa"></span>
+            <button class="boto-icona petit" id="ag-calendaris" aria-label="Els teus calendaris"><svg class="ic"><use href="#i-calendari"/></svg></button></div>
           <ol class="agenda-llista" id="agenda"></ol>
         </div>
         <div class="previsio">
@@ -319,6 +320,37 @@
             <button class="opcio" role="switch" id="pf-fixat" aria-checked="false"><span>Sempre a dalt de tot</span><span class="commutador" aria-hidden="true"></span></button>
             <button class="boto-text" id="pf-amaga">Amaga el projecte</button>
           </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Calendaris de l'agenda -->
+  <div class="capa full projecte-full" id="calendaris" hidden>
+    <div class="full-dins">
+      <div class="full-cap">
+        <div class="pf-titol"><span class="etiqueta">Agenda</span><h2>Calendaris</h2></div>
+        <button class="boto-icona" id="cal-tanca" aria-label="Tanca els calendaris"><svg class="ic"><use href="#i-creu"/></svg></button>
+      </div>
+      <div class="pf-cos">
+        <div>
+          <ul class="cal-llista" id="cal-llista"></ul>
+          <form class="pf-afegeix" id="cal-afegeix" autocomplete="off">
+            <span class="etiqueta">Afegeix un calendari</span>
+            <input id="cal-nom" type="text" maxlength="40" placeholder="Nom: Personal, Escola…" aria-label="Nom del calendari">
+            <input id="cal-ics" type="url" placeholder="https://calendar.google.com/calendar/ical/…/private-…/basic.ics" aria-label="Adreça secreta en format iCal">
+            <p class="pf-error" id="cal-error" role="alert"></p>
+            <button type="submit" class="boto-text primari">Afegeix el calendari</button>
+          </form>
+        </div>
+        <div class="cal-ajuda">
+          <span class="etiqueta">On trobo l’adreça?</span>
+          <ol>
+            <li>A l’ordinador, obre Google Calendar i prem la roda dentada → <b>Configuració</b>.</li>
+            <li>A l’esquerra, a <i>Configuració dels meus calendaris</i>, tria el calendari.</li>
+            <li>Baixa fins a <b>Integra el calendari</b> i copia l’<b>Adreça secreta en format iCal</b>. És la que té <b>private-</b> al mig i acaba en <b>basic.ics</b>. L’adreça pública no serveix si el calendari no és públic.</li>
+          </ol>
+          <p>És més còmode fer-ho des de l’ordinador: a la finestra de Guaita hi ha l’enllaç «Per obrir el panell en aquest ordinador».</p>
         </div>
       </div>
     </div>

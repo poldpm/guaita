@@ -140,18 +140,16 @@ Per connectar-hi el teu calendari:
 1. A l'ordinador, obre [Google Calendar](https://calendar.google.com) i prem la
    roda dentada → **Configuració**.
 2. A l'esquerra, a *Configuració dels meus calendaris*, tria el calendari.
-3. Baixa fins a **Integra el calendari** i copia l'**Adreça secreta en format iCal**
-   (acaba en `basic.ics`).
-4. Enganxa-la a `config.json`, a la part `agenda`, i reinicia Guaita:
+3. Baixa fins a **Integra el calendari** i copia l'**Adreça secreta en format iCal**.
+   És la que té `private-` al mig i acaba en `basic.ics`. L'*adreça pública* no
+   serveix si el calendari no és públic: Google respon 404.
+4. Al panell, a la pàgina **Dia**, toca la icona del calendari (a dalt a la dreta),
+   posa-hi un nom i enganxa l'adreça. És més còmode des de l'ordinador: obre
+   l'enllaç que surt a la finestra de Guaita, «Per obrir el panell en aquest
+   ordinador».
 
-```jsonc
-"agenda": {
-  "calendaris": [
-    { "nom": "Personal", "ics": "https://calendar.google.com/calendar/ical/…/basic.ics" },
-    { "nom": "Escola",   "ics": "https://calendar.google.com/calendar/ical/…/basic.ics" }
-  ]
-}
-```
+Allà mateix veus si cada calendari es llegeix bé i, si no, què cal fer. Els
+calendaris es desen a `config.json` (també els pots posar a mà a «agenda»).
 
 Pots posar-n'hi tants com vulguis. També serveixen les adreces iCal d'Outlook i
 d'iCloud. Es consulten cada 10 minuts. Aquesta adreça deixa veure el calendari a

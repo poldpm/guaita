@@ -325,6 +325,27 @@ svg.ic.ple { fill: currentColor; stroke: none; }
 .dada-valor .fletxa { font-size: calc(var(--u) * 4); stroke-width: 2.2; }
 .dada-sub { color: var(--boira); font-size: calc(var(--u) * 3.1); line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
+.cap-amb-boto { justify-content: flex-start; align-items: center; }
+.cap-amb-boto .fitxa { flex: 1; text-align: right; }
+.cap-amb-boto .boto-icona { margin: calc(var(--u) * -2) calc(var(--u) * -2) calc(var(--u) * -2) calc(var(--u) * 1); }
+.cal-llista { list-style: none; margin: 0 0 calc(var(--u) * 2); padding: 0; }
+.cal-el { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: calc(var(--u) * 2.4); align-items: start; padding: calc(var(--u) * 2.4) 0; border-bottom: 1px solid var(--linia); }
+.cal-el .punt-estat { margin-top: calc(var(--u) * 1.6); }
+.punt-estat.ok { background: var(--turquesa); }
+.punt-estat.error { background: var(--vermell); }
+.punt-estat.llegint { background: var(--groc); }
+.cal-text { display: flex; flex-direction: column; gap: calc(var(--u) * .6); min-width: 0; }
+.cal-text b { font-weight: 700; font-size: calc(var(--u) * 4); }
+.cal-text small { font: 400 calc(var(--ue) * 2.8) / 1.2 var(--f-mono); color: var(--boira-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cal-estat { color: var(--boira); font-size: calc(var(--u) * 3.4); line-height: 1.4; }
+.cal-el.error .cal-estat { color: var(--vermell); }
+.cal-el .boto-text { height: calc(var(--u) * 8.5); padding: 0 calc(var(--u) * 3); font-size: calc(var(--u) * 3.3); }
+.cal-ajuda { color: var(--boira); font-size: calc(var(--u) * 3.5); line-height: 1.45; }
+.cal-ajuda ol { margin: calc(var(--u) * 2) 0; padding-left: calc(var(--u) * 5); display: flex; flex-direction: column; gap: calc(var(--u) * 1.6); }
+.cal-ajuda b { color: var(--paper); }
+.cal-ajuda p { margin: 0; }
+#calendaris .pf-afegeix input { margin-top: calc(var(--u) * 1); }
+
 /* ───────────── Pàgina 3 · Projectes ───────────── */
 .cap-projectes { justify-content: flex-start; align-items: center; }
 .cap-projectes .fitxa { flex: 1; }

@@ -8,12 +8,12 @@ import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import qrcode from 'qrcode-terminal';
-import { ARREL, carregaConfig, carregaDades, desaDades, normalitzaClau } from './lib/config.js';
+import { ARREL, carregaConfig, carregaDades, desaDades, desaConfig, normalitzaClau } from './lib/config.js';
 import { Plataforma } from './lib/plataforma.js';
 import { Sistema } from './lib/sistema.js';
 import { Claude } from './lib/claude.js';
 import { Temps } from './lib/temps.js';
-import { Agenda } from './lib/agenda.js';
+import { Agenda, revisaAdreca } from './lib/agenda.js';
 import { Projectes } from './lib/projectes.js';
 
 const { cfg } = carregaConfig();
@@ -273,6 +273,28 @@ async function gestiona(req, res) {
       return json(res, 200, { ok: true });
     }
 
+    case '/api/agenda/calendari': {
+      // Afegir o treure calendaris des del panell, sense tocar config.json a mà.
+      const llista = (cfg.agenda.calendaris || []).filter((c) => c && c.ics);
+      if (cos.accio === 'afegeix') {
+        const ics = String(cos.ics || '').trim();
+        const avis = revisaAdreca(ics);
+        if (avis) return json(res, 400, { error: avis });
+        llista.push({ nom: String(cos.nom || '').trim().slice(0, 40) || `Calendari ${llista.length + 1}`, ics });
+      } else if (cos.accio === 'treu') {
+        const i = Number(cos.index);
+        if (!(i >= 0 && i < llista.length)) return json(res, 400, { error: 'Aquest calendari ja no hi és.' });
+        llista.splice(i, 1);
+      } else {
+        return json(res, 400, { error: 'Acció desconeguda.' });
+      }
+      cfg.agenda.calendaris = llista;
+      desaConfig(cfg);
+      agenda.posaCalendaris(llista);
+      envia('agenda', agenda.dades);
+      return json(res, 200, { ok: true, agenda: agenda.dades });
+    }
+
     case '/api/accio':
       if (!['silenci', 'volum-avall', 'volum-amunt', 'apagar-pantalla', 'bloquejar'].includes(cos.accio)) return json(res, 400, { error: 'Acció desconeguda.' });
       return json(res, 200, { ok: await plataforma.accio(cos.accio) });
@@ -427,6 +449,8 @@ servidor.listen(cfg.port, '0.0.0.0', async () => {
     setTimeout(() => clearInterval(esperaXarxa), 10 * 60e3).unref();
   }
   console.log('');
+  console.log(`  Per obrir el panell en aquest ordinador (per exemple, per posar-hi els calendaris):`);
+  console.log(`  ${v(`http://localhost:${cfg.port}/?clau=${cfg.clau}`)}`);
   console.log(`  Per cable USB (amb adb): adb reverse tcp:${cfg.port} tcp:${cfg.port}  →  http://localhost:${cfg.port}/?clau=${cfg.clau}`);
   if (!agenda.calendaris.length) console.log(`  ○ L’agenda és buida. Per veure-hi el teu calendari, enganxa l’adreça iCal a config.json (README, «Agenda»).`);
   console.log(claude.enllacat

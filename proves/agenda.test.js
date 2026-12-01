@@ -3,7 +3,7 @@
 process.env.TZ = 'Europe/Madrid';
 const { test } = await import('node:test');
 const assert = (await import('node:assert/strict')).default;
-const { llegeixICS, esdevenimentsEntre } = await import('../lib/agenda.js');
+const { llegeixICS, esdevenimentsEntre, revisaAdreca, explicaError } = await import('../lib/agenda.js');
 
 const ICS = `BEGIN:VCALENDAR
 VERSION:2.0
@@ -94,4 +94,13 @@ test('COUNT, INTERVAL, DURATION i canvi d’hora d’octubre: sempre a les 8:00'
 test('mensual: el primer dimecres de cada mes', () => {
   const c = esdevenimentsEntre(evs, new Date(2026, 11, 1).getTime(), new Date(2027, 1, 28).getTime()).filter((e) => e.titol === 'Claustre');
   assert.deepEqual(c.map((e) => new Date(e.inici).getDate()), [2, 6, 3]); // 2 des, 6 gen, 3 feb
+});
+
+test('errors d’adreça que expliquen què fer', () => {
+  assert.match(revisaAdreca('https://calendar.google.com/calendar/embed?src=pol%40gmail.com'), /no la iCal/);
+  assert.match(revisaAdreca('https://calendar.google.com/calendar/u/0?cid=cG9s'), /no la iCal/);
+  assert.match(revisaAdreca('calendar.google.com/x'), /https:\/\//);
+  assert.equal(revisaAdreca('https://calendar.google.com/calendar/ical/pol%40gmail.com/private-abc/basic.ics'), null);
+  assert.match(explicaError('https://calendar.google.com/calendar/ical/pol%40gmail.com/public/basic.ics', 404), /adreça pública/);
+  assert.match(explicaError('https://calendar.google.com/calendar/ical/pol%40gmail.com/private-abc/basic.ics', 404), /secreta no existeix/);
 });

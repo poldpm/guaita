@@ -600,7 +600,7 @@
     var d = new Date(t);
     posaText('ag-fitxa', DIES[d.getDay()] + ' ' + d.getDate() + ' ' + MESOS[d.getMonth()].replace(/^d(e |’)/, ''));
     if (!a || !a.configurada) {
-      ol.innerHTML = '<li class="buit"><b>Encara no hi ha cap calendari.</b><br>A Google Calendar, obre la configuració del calendari i copia l’<b>adreça secreta en format iCal</b>. Enganxa-la a <b>config.json</b>, a «agenda», i reinicia Guaita. Ho explica el README.</li>';
+      ol.innerHTML = '<li class="buit"><b>Encara no hi ha cap calendari.</b><br>Toca el calendari de dalt a la dreta per afegir-n’hi un: hi trobaràs com copiar l’adreça de Google Calendar.</li>';
       return;
     }
     var limit = iniciDelDia(t) + 3 * DIA_MS;
@@ -629,6 +629,57 @@
     var actual = ol.querySelector('.ev.ara') || ol.querySelector('.ev:not(.passat)');
     if (actual && actual.offsetTop > ol.clientHeight * .6) ol.scrollTop = actual.offsetTop - 40;
   }
+
+
+  // ── Calendaris de l'agenda: posar-los i treure'ls des del panell ──
+  function pintaCalendaris() {
+    var llista = (E.agenda && E.agenda.calendaris) || [];
+    var ul = $('cal-llista');
+    if (!llista.length) {
+      ul.innerHTML = '<li class="buit">Encara no hi ha cap calendari. Afegeix-ne un a sota.</li>';
+      return;
+    }
+    ul.innerHTML = llista.map(function (c, i) {
+      var estat = c.estat === 'ok' ? c.n + (c.n === 1 ? ' esdeveniment llegit' : ' esdeveniments llegits') : c.estat === 'error' ? c.error : 'Llegint…';
+      return '<li class="cal-el ' + esc(c.estat) + '"><i class="punt-estat ' + esc(c.estat) + '"></i>' +
+        '<span class="cal-text"><b>' + esc(c.nom) + '</b><small>' + esc(c.adreca || '') + '</small><span class="cal-estat">' + esc(estat) + '</span></span>' +
+        '<button class="boto-text" data-treu="' + i + '">Treu</button></li>';
+    }).join('');
+  }
+  // Les notícies de l'agenda poden arribar desordenades (la resposta i el flux en directe): es queda la més nova.
+  function posaAgenda(nova) {
+    if (!nova) return;
+    if (E.agenda && E.agenda.seq && nova.seq && nova.seq < E.agenda.seq) return;
+    E.agenda = nova;
+    pintaAgenda();
+    if (!$('calendaris').hidden) pintaCalendaris();
+  }
+  function rebAgenda(r) {
+    if (r && r.agenda) posaAgenda(r.agenda);
+    return r;
+  }
+  $('ag-calendaris').addEventListener('click', function () { pintaCalendaris(); posaText('cal-error', ''); $('calendaris').hidden = false; });
+  $('cal-tanca').addEventListener('click', function () { $('calendaris').hidden = true; });
+  $('cal-afegeix').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var ics = $('cal-ics').value.trim();
+    if (!ics) { posaText('cal-error', 'Enganxa l’adreça secreta en format iCal.'); return; }
+    posaText('cal-error', '');
+    api('api/agenda/calendari', { accio: 'afegeix', nom: $('cal-nom').value.trim(), ics: ics }).then(rebAgenda).then(function (r) {
+      if (r && r.ok) { $('cal-nom').value = ''; $('cal-ics').value = ''; }
+      else posaText('cal-error', (r && r.error) || 'No s’ha pogut afegir.');
+    });
+  });
+  $('cal-llista').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-treu]');
+    if (!b) return;
+    if (b.dataset.segur !== '1') {
+      b.dataset.segur = '1'; b.classList.add('perill'); b.textContent = 'Segur?';
+      setTimeout(function () { if (b.isConnected) { b.dataset.segur = ''; b.classList.remove('perill'); b.textContent = 'Treu'; } }, 3000);
+      return;
+    }
+    api('api/agenda/calendari', { accio: 'treu', index: Number(b.dataset.treu) }).then(rebAgenda);
+  });
 
   // ───────────────────────── Dia: el temps de muntanya ─────────────────────────
   function pintaDia() {
@@ -1254,7 +1305,7 @@
   }
   function canviaA(pagina, motiu, urgent) {
     if (E.pagina === pagina) return;
-    if (!$('permis').hidden || !$('ajustos').hidden || !$('dictat').hidden || !$('clau').hidden || !$('projecte').hidden) return;
+    if (!$('permis').hidden || !$('ajustos').hidden || !$('dictat').hidden || !$('clau').hidden || !$('projecte').hidden || !$('calendaris').hidden) return;
     if (!$('nit').hidden && !urgent) return;
     if (!urgent && Date.now() - darrerCanviAuto < 60e3) return;
     if (Date.now() - darrerToc < 15e3) {
@@ -1345,7 +1396,7 @@
   }
   function comprovaNit() {
     if (!$('nit').hidden) { mouNit(); return; }
-    var lliure = $('permis').hidden && $('ajustos').hidden && $('clau').hidden && $('projecte').hidden && $('dictat').hidden;
+    var lliure = $('permis').hidden && $('ajustos').hidden && $('clau').hidden && $('projecte').hidden && $('dictat').hidden && $('calendaris').hidden;
     if (ajustos.nitAuto && esNit() && lliure && Date.now() - darrerToc > 5 * 60e3 && E.mode !== 'demo') posaNit(true);
   }
   function despertaNit() { if (!$('nit').hidden) { posaNit(false); darrerToc = Date.now(); } }
@@ -1355,7 +1406,7 @@
   // Si no es toca res en 3 minuts, torna a la pàgina d'inici.
   // Petit desplaçament de tot el panell cada 2 minuts, contra les marques a la pantalla.
   setInterval(function () {
-    var lliure = $('permis').hidden && $('ajustos').hidden && $('projecte').hidden && $('dictat').hidden;
+    var lliure = $('permis').hidden && $('ajustos').hidden && $('projecte').hidden && $('dictat').hidden && $('calendaris').hidden;
     var inici = paginaInici();
     if (E.pagina !== inici && lliure && Date.now() - darrerToc > 180e3 && !(E.pagina === P.focus && F.corrent)) vesA(inici, true);
     if (!E.marc) {
@@ -1648,7 +1699,7 @@
     });
     flux.addEventListener('sistema', function (ev) { rebSistema(JSON.parse(ev.data)); });
     flux.addEventListener('musica', function (ev) { rebMusica(JSON.parse(ev.data)); });
-    flux.addEventListener('agenda', function (ev) { E.agenda = JSON.parse(ev.data); pintaAgenda(); });
+    flux.addEventListener('agenda', function (ev) { posaAgenda(JSON.parse(ev.data)); });
     flux.addEventListener('projectes', function (ev) { E.projectes = JSON.parse(ev.data); pintaProjectes(); if (!$('projecte').hidden && projecteObert) pintaFitxaProjecte(); });
     flux.addEventListener('temps', function (ev) { E.temps = JSON.parse(ev.data); pintaTemps(); });
     flux.addEventListener('claude', function (ev) { E.claude = JSON.parse(ev.data); pintaClaude(); });
@@ -1861,6 +1912,10 @@
     var H = 3600e3;
     return {
       configurada: true, errors: [],
+      calendaris: [
+        { nom: 'Escola', adreca: 'calendar.google.com/…basic.ics', estat: 'ok', n: 128 },
+        { nom: 'Personal', adreca: 'calendar.google.com/…basic.ics', estat: 'ok', n: 54 },
+      ],
       esdeveniments: [
         { titol: 'Guàrdia de pati', inici: ara0 - 2 * H, fi: ara0 - 1.5 * H, lloc: 'Porta nord', calendari: 'Escola' },
         { titol: 'Mates · 2n A', inici: ara0, fi: ara0 + H, lloc: 'Aula de 2n', calendari: 'Escola' },
@@ -1962,6 +2017,15 @@
     }
     if (ruta === 'api/drecera') return { ok: true };
     if (ruta === 'api/dictat') return { ok: true };
+    if (ruta === 'api/agenda/calendari') {
+      var cals = (E.agenda.calendaris = E.agenda.calendaris || []);
+      if (cos.accio === 'afegeix') {
+        if (!/^(https?|webcal):\/\//i.test(cos.ics)) return { error: 'Això no és una adreça d’internet: ha de començar per https://' };
+        cals.push({ nom: cos.nom || 'Calendari ' + (cals.length + 1), adreca: cos.ics.replace(/^https?:\/\//, '').slice(0, 22) + '…', estat: /\/public\//.test(cos.ics) ? 'error' : 'ok', n: 42,
+          error: 'Google respon 404 perquè és l’adreça pública i el calendari no és públic. Copia l’«Adreça secreta en format iCal» (la que té «private-» al mig).' });
+      } else cals.splice(cos.index, 1);
+      return { ok: true, agenda: E.agenda };
+    }
     if (ruta === 'api/projectes/obre') return { ok: true, oberts: 1 };
     if (ruta === 'api/projectes/desa') return demoDesaProjecte(cos);
     if (ruta === 'api/projectes/esborra') {
