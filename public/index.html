@@ -342,6 +342,14 @@
             <p class="pf-error" id="cal-error" role="alert"></p>
             <button type="submit" class="boto-text primari">Afegeix el calendari</button>
           </form>
+          <div class="pf-afegeix cal-fitxer">
+            <span class="etiqueta">O puja’n un d’exportat</span>
+            <p class="cal-nota">Per als comptes que no tenen adreça secreta, com el de l’escola. A Google Calendar: <b>Configuració</b> → tria el calendari → <b>Exporta el calendari</b>. Es baixa un <b>.zip</b>: puja’l aquí tal com és.</p>
+            <input id="cal-fitxer-nom" type="text" maxlength="40" placeholder="Nom: Escola" aria-label="Nom del calendari exportat">
+            <label class="boto-text cal-tria" for="cal-fitxer"><svg class="ic"><use href="#i-doc"/></svg><span id="cal-fitxer-text">Tria el fitxer (.zip o .ics)</span></label>
+            <input id="cal-fitxer" class="ocult" type="file" accept=".zip,.ics,text/calendar,application/zip">
+            <p class="pf-error" id="cal-fitxer-error" role="alert"></p>
+          </div>
         </div>
         <div class="cal-ajuda">
           <span class="etiqueta">On trobo l’adreça?</span>
@@ -351,6 +359,8 @@
             <li>Baixa fins a <b>Integra el calendari</b> i copia l’<b>Adreça secreta en format iCal</b>. És la que té <b>private-</b> al mig i acaba en <b>basic.ics</b>. L’adreça pública no serveix si el calendari no és públic.</li>
           </ol>
           <p>És més còmode fer-ho des de l’ordinador: a la finestra de Guaita hi ha l’enllaç «Per obrir el panell en aquest ordinador».</p>
+          <span class="etiqueta">I els calendaris exportats?</span>
+          <p>Les classes que es repeteixen cada setmana hi surten sempre. El que s’afegeixi o canviï després d’exportar-lo no hi surt fins que el tornis a pujar amb el mateix nom: se substitueix sol.</p>
         </div>
       </div>
     </div>

@@ -345,6 +345,15 @@ svg.ic.ple { fill: currentColor; stroke: none; }
 .cal-ajuda b { color: var(--paper); }
 .cal-ajuda p { margin: 0; }
 #calendaris .pf-afegeix input { margin-top: calc(var(--u) * 1); }
+.cal-fitxer { margin-top: calc(var(--u) * 5); }
+.cal-nota { margin: 0; color: var(--boira); font-size: calc(var(--u) * 3.4); line-height: 1.45; }
+.cal-nota b { color: var(--paper); }
+.cal-tria { margin-top: calc(var(--u) * 1); height: calc(var(--u) * 11); cursor: pointer; }
+.cal-tria .ic { font-size: calc(var(--u) * 5); }
+.ocult { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; pointer-events: none; }
+.cal-ajuda .etiqueta { display: block; margin-top: calc(var(--u) * 4); }
+.cal-ajuda p { margin-top: calc(var(--u) * 1.6); }
+.cal-avis { color: var(--groc); }
 
 /* ───────────── Pàgina 3 · Projectes ───────────── */
 .cap-projectes { justify-content: flex-start; align-items: center; }

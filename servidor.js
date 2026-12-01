@@ -13,7 +13,7 @@ import { Plataforma } from './lib/plataforma.js';
 import { Sistema } from './lib/sistema.js';
 import { Claude } from './lib/claude.js';
 import { Temps } from './lib/temps.js';
-import { Agenda, revisaAdreca } from './lib/agenda.js';
+import { Agenda, revisaAdreca, llegeixZip, DIR_CALENDARIS } from './lib/agenda.js';
 import { Projectes } from './lib/projectes.js';
 
 const { cfg } = carregaConfig();
@@ -221,7 +221,9 @@ async function gestiona(req, res) {
 
   let cos = {};
   if (req.method === 'POST') {
-    try { cos = await llegeixCos(req); } catch { return json(res, 400, { error: 'Petició mal formada.' }); }
+    // Els calendaris exportats poden fer uns quants megues; la resta de peticions són petites.
+    const limit = ruta === '/api/agenda/fitxer' ? 25 * 1024 * 1024 : 64 * 1024;
+    try { cos = await llegeixCos(req, limit); } catch { return json(res, 400, { error: ruta === '/api/agenda/fitxer' ? 'El fitxer és massa gran (màxim uns 18 MB).' : 'Petició mal formada.' }); }
   }
 
   switch (ruta) {
@@ -284,7 +286,8 @@ async function gestiona(req, res) {
       } else if (cos.accio === 'treu') {
         const i = Number(cos.index);
         if (!(i >= 0 && i < llista.length)) return json(res, 400, { error: 'Aquest calendari ja no hi és.' });
-        llista.splice(i, 1);
+        const [tret] = llista.splice(i, 1);
+        if (/^fitxer:/.test(tret.ics)) fs.rm(path.join(DIR_CALENDARIS, path.basename(tret.ics.slice(7))), { force: true }, () => {});
       } else {
         return json(res, 400, { error: 'Acció desconeguda.' });
       }
@@ -293,6 +296,44 @@ async function gestiona(req, res) {
       agenda.posaCalendaris(llista);
       envia('agenda', agenda.dades);
       return json(res, 200, { ok: true, agenda: agenda.dades });
+    }
+
+    case '/api/agenda/fitxer': {
+      // Un calendari exportat de Google (.zip o .ics), per als comptes sense adreça secreta.
+      let buf;
+      try { buf = Buffer.from(String(cos.contingut || ''), 'base64'); } catch { buf = Buffer.alloc(0); }
+      if (!buf.length) return json(res, 400, { error: 'No he rebut cap fitxer.' });
+      let textos = [];
+      try {
+        textos = buf.readUInt32LE(0) === 0x04034b50
+          ? llegeixZip(buf).filter((f) => /\.ics$/i.test(f.nom)).map((f) => ({ nom: f.nom, text: f.contingut.toString('utf8') }))
+          : [{ nom: cos.nomFitxer || 'calendari.ics', text: buf.toString('utf8') }];
+      } catch (e) {
+        return json(res, 400, { error: e.message });
+      }
+      textos = textos.filter((t) => t.text.includes('BEGIN:VCALENDAR'));
+      if (!textos.length) return json(res, 400, { error: 'Aquest fitxer no té cap calendari. Ha de ser el .zip o el .ics que baixa Google Calendar en exportar.' });
+      fs.mkdirSync(DIR_CALENDARIS, { recursive: true });
+      const llista = (cfg.agenda.calendaris || []).filter((c) => c && c.ics);
+      const base = String(cos.nom || '').trim().slice(0, 40);
+      textos.forEach((t, k) => {
+        const nom = base ? (textos.length > 1 ? `${base} ${k + 1}` : base) : t.nom.replace(/\.ics$/i, '').replace(/_.*$/, '').slice(0, 40);
+        const fitxer = `${(nom || 'calendari').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'calendari'}-${crypto.randomUUID().slice(0, 6)}.ics`;
+        fs.writeFileSync(path.join(DIR_CALENDARIS, fitxer), t.text);
+        // Si ja n'hi havia un amb el mateix nom (pujat abans), se substitueix.
+        const abans = llista.findIndex((c) => c.nom === nom && /^fitxer:/.test(c.ics));
+        if (abans >= 0) {
+          fs.rm(path.join(DIR_CALENDARIS, path.basename(llista[abans].ics.slice(7))), { force: true }, () => {});
+          llista[abans] = { nom, ics: `fitxer:${fitxer}` };
+        } else {
+          llista.push({ nom, ics: `fitxer:${fitxer}` });
+        }
+      });
+      cfg.agenda.calendaris = llista;
+      desaConfig(cfg);
+      agenda.posaCalendaris(llista);
+      envia('agenda', agenda.dades);
+      return json(res, 200, { ok: true, afegits: textos.length, agenda: agenda.dades });
     }
 
     case '/api/accio':

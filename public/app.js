@@ -641,8 +641,11 @@
     }
     ul.innerHTML = llista.map(function (c, i) {
       var estat = c.estat === 'ok' ? c.n + (c.n === 1 ? ' esdeveniment llegit' : ' esdeveniments llegits') : c.estat === 'error' ? c.error : 'Llegint…';
+      var vell = c.estat === 'ok' && c.antiguitat != null && c.antiguitat > 45;
+      if (c.estat === 'ok' && c.antiguitat != null) estat += c.antiguitat === 0 ? ' · exportat avui' : ' · exportat fa ' + c.antiguitat + (c.antiguitat === 1 ? ' dia' : ' dies');
       return '<li class="cal-el ' + esc(c.estat) + '"><i class="punt-estat ' + esc(c.estat) + '"></i>' +
-        '<span class="cal-text"><b>' + esc(c.nom) + '</b><small>' + esc(c.adreca || '') + '</small><span class="cal-estat">' + esc(estat) + '</span></span>' +
+        '<span class="cal-text"><b>' + esc(c.nom) + '</b><small>' + esc(c.adreca || '') + '</small><span class="cal-estat">' + esc(estat) + '</span>' +
+        (vell ? '<span class="cal-estat cal-avis">Si l’horari ha canviat, torna’l a exportar i pujar.</span>' : '') + '</span>' +
         '<button class="boto-text" data-treu="' + i + '">Treu</button></li>';
     }).join('');
   }
@@ -669,6 +672,25 @@
       if (r && r.ok) { $('cal-nom').value = ''; $('cal-ics').value = ''; }
       else posaText('cal-error', (r && r.error) || 'No s’ha pogut afegir.');
     });
+  });
+  $('cal-fitxer').addEventListener('change', function () {
+    var f = this.files && this.files[0], input = this;
+    if (!f) return;
+    posaText('cal-fitxer-error', '');
+    if (f.size > 18 * 1024 * 1024) { posaText('cal-fitxer-error', 'El fitxer és massa gran (màxim uns 18 MB).'); input.value = ''; return; }
+    posaText('cal-fitxer-text', 'Pujant ' + f.name + '…');
+    var lector = new FileReader();
+    lector.onload = function () {
+      var b64 = String(lector.result).split(',')[1] || '';
+      api('api/agenda/fitxer', { nom: $('cal-fitxer-nom').value.trim(), nomFitxer: f.name, contingut: b64 }).then(rebAgenda).then(function (r) {
+        posaText('cal-fitxer-text', 'Tria el fitxer (.zip o .ics)');
+        input.value = '';
+        if (r && r.ok) $('cal-fitxer-nom').value = '';
+        else posaText('cal-fitxer-error', (r && r.error) || 'No s’ha pogut pujar.');
+      });
+    };
+    lector.onerror = function () { posaText('cal-fitxer-error', 'No he pogut llegir el fitxer.'); posaText('cal-fitxer-text', 'Tria el fitxer (.zip o .ics)'); };
+    lector.readAsDataURL(f);
   });
   $('cal-llista').addEventListener('click', function (ev) {
     var b = ev.target.closest('[data-treu]');
@@ -2024,6 +2046,10 @@
         cals.push({ nom: cos.nom || 'Calendari ' + (cals.length + 1), adreca: cos.ics.replace(/^https?:\/\//, '').slice(0, 22) + '…', estat: /\/public\//.test(cos.ics) ? 'error' : 'ok', n: 42,
           error: 'Google respon 404 perquè és l’adreça pública i el calendari no és públic. Copia l’«Adreça secreta en format iCal» (la que té «private-» al mig).' });
       } else cals.splice(cos.index, 1);
+      return { ok: true, agenda: E.agenda };
+    }
+    if (ruta === 'api/agenda/fitxer') {
+      (E.agenda.calendaris = E.agenda.calendaris || []).push({ nom: cos.nom || 'Escola', adreca: 'fitxer exportat · ' + (cos.nomFitxer || 'calendari.ics'), estat: 'ok', n: 312, antiguitat: 0 });
       return { ok: true, agenda: E.agenda };
     }
     if (ruta === 'api/projectes/obre') return { ok: true, oberts: 1 };

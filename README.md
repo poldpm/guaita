@@ -155,9 +155,14 @@ Pots posar-n'hi tants com vulguis. També serveixen les adreces iCal d'Outlook i
 d'iCloud. Es consulten cada 10 minuts. Aquesta adreça deixa veure el calendari a
 qui la tingui: per això viu a `config.json`, que no es puja mai a GitHub.
 
-> Si al calendari de l'escola no surt l'adreça secreta, és que el compte de
-> l'escola la té desactivada. En aquest cas, comparteix aquell calendari amb el
-> teu compte personal i fes servir l'adreça del personal.
+**Si no surt l'adreça secreta** (passa amb el compte de l'escola, que la té
+desactivada), exporta el calendari: a Google Calendar, *Configuració* → tria el
+calendari → **Exporta el calendari**. Es baixa un `.zip`: al panell, a la
+finestra dels calendaris, «O puja'n un d'exportat», posa-hi un nom (Escola) i
+tria el fitxer tal com és. Les classes que es repeteixen cada setmana hi surten
+sempre; el que s'afegeixi després no hi surt fins que el tornis a exportar i a
+pujar amb el mateix nom (se substitueix sol). Si fa més d'un mes i mig, el panell
+t'ho recorda.
 
 ## El temps de muntanya
 
