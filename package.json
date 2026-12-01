@@ -8,7 +8,8 @@
     "start": "node servidor.js",
     "test": "node --test proves/agenda.test.js",
     "hooks": "node hooks.js instal",
-    "treu-hooks": "node hooks.js treu"
+    "treu-hooks": "node hooks.js treu",
+    "prova-claude": "node hooks.js prova"
   },
   "engines": { "node": ">=18.17" },
   "license": "MIT",

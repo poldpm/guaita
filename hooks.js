@@ -15,9 +15,12 @@ const FITXER = path.join(DIR, 'settings.json');
 const accio = process.argv[2];
 const NPM = process.platform === 'win32' ? 'npm.cmd' : 'npm';
 
-// Barres normals també a Windows: funcionen igual a cmd, PowerShell i Git Bash.
+// Barres normals també a Windows. Allà, Claude Code executa els hooks amb Git Bash o, si no el
+// troba, amb PowerShell: «node "…"» funciona en tots dos (un camí entre cometes al principi, no a
+// PowerShell). Al Mac i Linux, el camí sencer de node, per si el PATH de l'app no el té.
 const barres = (p) => p.replace(/\\/g, '/');
-const ORDRE = `"${barres(process.execPath)}" "${barres(path.join(ARREL, 'hook.js'))}"`;
+const HOOK = barres(path.join(ARREL, 'hook.js'));
+const ORDRE = process.platform === 'win32' ? `node "${HOOK}"` : `"${barres(process.execPath)}" "${HOOK}"`;
 const esNostre = (h) => typeof h?.command === 'string' && h.command.includes('hook.js') && /guaita/i.test(h.command);
 
 // Esdeveniments que només informen: van en segon pla i no frenen Claude.
@@ -54,8 +57,35 @@ function desa(cfg) {
   fs.writeFileSync(FITXER, JSON.stringify(cfg, null, 2) + '\n');
 }
 
+function estaEnllacat() {
+  try { return JSON.stringify(JSON.parse(fs.readFileSync(FITXER, 'utf8')).hooks || {}).includes('hook.js'); } catch { return false; }
+}
+
 const cfg = llegeix();
 treuNostres(cfg);
+
+if (accio === 'prova') {
+  // Fa veure que Claude Code acaba una feina: si la tauleta vibra i ho mostra, la part de Guaita va bé.
+  const { spawn } = await import('node:child_process');
+  const registre = path.join(ARREL, 'hook.log');
+  const abans = fs.existsSync(registre) ? fs.statSync(registre).size : 0;
+  const fill = spawn(process.execPath, [path.join(ARREL, 'hook.js')], { stdio: ['pipe', 'inherit', 'inherit'] });
+  fill.stdin.end(JSON.stringify({
+    hook_event_name: 'Stop', session_id: 'prova-guaita', cwd: path.join(ARREL, 'prova'),
+    last_assistant_message: 'Això és una prova: si ho veus a la tauleta, Guaita i Claude Code estan ben enllaçats.',
+  }));
+  await new Promise((r) => fill.on('exit', r));
+  // Només el que ha escrit aquesta prova
+  const log = fs.existsSync(registre) ? fs.readFileSync(registre, 'utf8').slice(abans).trim().split('\n').filter(Boolean) : [];
+  const falla = log.some((l) => l.includes('no respon') || l.includes('no accepta'));
+  console.log('');
+  console.log(falla
+    ? `  La prova no ha arribat a Guaita: ${log[log.length - 1].trim()}\n  Comprova que Guaita és engegat (la finestra oberta).`
+    : '  Prova enviada. La tauleta hauria de vibrar i mostrar «Claude ha acabat · prova».\n  Si ho mostra, Guaita va bé: el que falta és que Claude Code executi els hooks.');
+  console.log(estaEnllacat() ? `  · Els hooks hi són, a ${FITXER}.` : `  · Atenció: els hooks NO són a ${FITXER}. Fes ${NPM} run hooks.`);
+  console.log('');
+  process.exit(0);
+}
 
 if (accio === 'treu') {
   desa(cfg);

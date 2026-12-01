@@ -1100,7 +1100,7 @@
     var c = E.claude, ul = $('sessions');
     posaText('c-compte', c.sessions.length ? c.sessions.length + (c.sessions.length === 1 ? ' oberta' : ' obertes') : '');
     if (!c.sessions.length) {
-      ul.innerHTML = '<li class="buit"><b>Cap sessió oberta ara mateix.</b><br>Quan treballis amb Claude Code a l’ordinador, aquí veuràs què fa cada sessió i el mòbil vibrarà quan acabi o et necessiti.</li>';
+      ul.innerHTML = '<li class="buit"><b>Cap sessió oberta en aquest ordinador.</b><br>Aquí surten les converses de Claude Code que corren <b>a l’ordinador</b>: a l’app d’escriptori, amb l’entorn <b>Local</b>. Les del web, del mòbil i les de l’entorn <b>Cloud</b> corren als ordinadors d’Anthropic i no hi poden arribar.</li>';
     } else {
       ul.innerHTML = c.sessions.map(function (s) {
         return '<li class="sessio"><span class="estat ' + s.estat + '">' + (NOMS_ESTAT[s.estat] || s.estat) + '</span>' +

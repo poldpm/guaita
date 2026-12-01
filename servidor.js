@@ -319,6 +319,10 @@ async function gestiona(req, res) {
     case '/api/claude/esdeveniment':
       if (!esLocal(req)) return json(res, 403, { error: 'Només des de l’ordinador.' });
       claude.esdeveniment(cos);
+      if (!['PreToolUse', 'PostToolUse'].includes(cos.hook_event_name)) {
+        const noms = { SessionStart: 'sessió oberta', UserPromptSubmit: 'li has demanat una cosa', Stop: 'ha acabat', Notification: 'avisa que t’espera', SessionEnd: 'sessió tancada' };
+        console.log(`  Claude Code · ${hora()} · ${path.basename(String(cos.cwd || '')) || '?'} · ${noms[cos.hook_event_name] || cos.hook_event_name}`);
+      }
       if (cos.hook_event_name === 'SessionStart' || cos.hook_event_name === 'UserPromptSubmit') {
         try { projectes.vistLocal(cos.cwd); } catch {}
       }
@@ -326,6 +330,7 @@ async function gestiona(req, res) {
 
     case '/api/claude/permis': {
       if (!esLocal(req)) return json(res, 403, { error: 'Només des de l’ordinador.' });
+      console.log(`  Claude Code · ${hora()} · ${path.basename(String(cos.cwd || '')) || '?'} · demana permís (${cos.tool_name || '?'})`);
       const r = await claude.demanaPermis(cos, res);
       if (!res.writableEnded && !res.destroyed) json(res, 200, r);
       return;

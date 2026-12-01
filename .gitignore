@@ -4,3 +4,5 @@ config.json
 dades.json
 dades.json.tmp
 diagnostic.log
+hook.log
+hook.log.vell

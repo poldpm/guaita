@@ -11,6 +11,18 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ARREL = path.dirname(fileURLToPath(import.meta.url));
+const REGISTRE = path.join(ARREL, 'hook.log');
+
+// Deixa constància de cada vegada que Claude Code executa el hook: si hook.log
+// queda buit, és que Claude no l'executa (per exemple, en converses del web).
+function apunta(text) {
+  try {
+    try { if (fs.statSync(REGISTRE).size > 300 * 1024) fs.renameSync(REGISTRE, REGISTRE + '.vell'); } catch {}
+    const ara = new Date();
+    const p = (n) => String(n).padStart(2, '0');
+    fs.appendFileSync(REGISTRE, `${ara.getFullYear()}-${p(ara.getMonth() + 1)}-${p(ara.getDate())} ${p(ara.getHours())}:${p(ara.getMinutes())}:${p(ara.getSeconds())} ${text}\n`);
+  } catch {}
+}
 
 function llegeixEntrada() {
   return new Promise((resol) => {
@@ -25,6 +37,7 @@ function llegeixEntrada() {
 
 function envia(cfg, ruta, cos, temps) {
   return new Promise((resol) => {
+    const fi = (r, motiu) => { if (motiu) apunta(`  → Guaita no respon (${motiu}). Està engegat?`); resol(r); };
     const dades = Buffer.from(JSON.stringify(cos));
     const req = http.request({
       host: '127.0.0.1',
@@ -37,10 +50,13 @@ function envia(cfg, ruta, cos, temps) {
       let text = '';
       res.setEncoding('utf8');
       res.on('data', (t) => { text += t; });
-      res.on('end', () => { try { resol(JSON.parse(text)); } catch { resol(null); } });
+      res.on('end', () => {
+        if (res.statusCode === 401) apunta('  → Guaita no accepta la clau de config.json');
+        try { resol(JSON.parse(text)); } catch { resol(null); }
+      });
     });
-    req.on('timeout', () => { req.destroy(); resol(null); });
-    req.on('error', () => resol(null));
+    req.on('timeout', () => { req.destroy(); fi(null, 'no contesta a temps'); });
+    req.on('error', (e) => fi(null, e.code || e.message));
     req.end(dades);
   });
 }
@@ -49,6 +65,7 @@ async function principal() {
   const cfg = JSON.parse(fs.readFileSync(path.join(ARREL, 'config.json'), 'utf8'));
   const entrada = JSON.parse((await llegeixEntrada()) || '{}');
   const ev = entrada.hook_event_name;
+  if (ev !== 'PreToolUse' && ev !== 'PostToolUse') apunta(`${ev || '(sense nom)'} · ${path.basename(String(entrada.cwd || '')) || '?'}`);
 
   if (ev === 'PermissionRequest') {
     const espera = (Number(cfg.claude?.esperaMaxima) || 300) * 1000 + 5000;
