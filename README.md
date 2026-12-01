@@ -227,12 +227,20 @@ adb reverse tcp:7777 tcp:7777
 i al mòbil obre `http://localhost:7777`. Cal tornar-ho a fer cada cop que es
 connecta el cable.
 
-## Que s'engegui sol amb l'ordinador (Windows)
+## Que s'engegui sol amb l'ordinador
 
-`Win + R`, escriu `shell:startup` i prem Retorn. A la carpeta que s'obre, crea
-una drecera a `iniciar.bat` (botó dret → *Mostra més opcions → Envia a →
-Escriptori* i arrossega-la allà). Si a les propietats de la drecera tries
-*Executa: Minimitzada*, no et molestarà.
+**Windows:** doble clic a **`arrencada-automatica.bat`**. A partir d'aquí, cada
+cop que engeguis l'ordinador i entris al teu usuari, Guaita s'obre sol,
+minimitzat a la barra de tasques: espera que hi hagi xarxa, es posa al dia des
+de GitHub i arrenca. La tauleta es torna a connectar sola. Per treure-ho, torna
+a fer doble clic al mateix fitxer.
+
+(El que fa és posar una drecera a `iniciar.bat` a la carpeta d'Inici de Windows,
+la que s'obre amb `Win + R` → `shell:startup`.)
+
+**Mac:** *Configuració del Sistema → General → Ítems d'inici* i afegeix-hi
+`iniciar.command`. **Linux:** afegeix `iniciar.sh` a les aplicacions d'inici
+del teu escriptori.
 
 ## Personalitzar-ho
 

@@ -5,6 +5,18 @@ cd /d "%~dp0"
 
 where node >nul 2>nul || goto sense_node
 
+rem En engegar l'ordinador (arrencada automatica), la xarxa pot trigar una mica:
+rem s'espera fins a uns 40 segons perque l'actualitzacio des de GitHub funcioni.
+if /i "%~1"=="arrencada" (
+  echo.
+  echo   Esperant la xarxa...
+  for /l %%i in (1,1,20) do (
+    ping -n 1 -w 1000 github.com >nul 2>nul && goto xarxa_a_punt
+    timeout /t 2 /nobreak >nul
+  )
+)
+:xarxa_a_punt
+
 rem Tot va dins d'un sol bloc: cmd el llegeix sencer abans de comencar, i aixi
 rem el git pull pot actualitzar aquest mateix fitxer sense embolicar-lo.
 (

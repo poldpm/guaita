@@ -383,16 +383,13 @@ servidor.listen(cfg.port, '0.0.0.0', async () => {
   agenda.iniciar();
   projectes.iniciar();
 
-  const adreces = adrecesLocals();
-  const principal = adreces[0]?.ip;
-  const enllac = principal ? `http://${principal}:${cfg.port}/?clau=${cfg.clau}` : null;
   const g = (s) => `\x1b[1m${s}\x1b[0m`;
   const v = (s) => `\x1b[32m${s}\x1b[0m`;
 
-  console.log('');
-  console.log(`  ${g('GUAITA')} ${VERSIO} · vigilant ${g(cfg.nom)}`);
-  console.log('');
-  if (enllac) {
+  // Com connectar el mòbil: el QR amb l'adreça de la xarxa de casa.
+  const mostraConnexio = (adreces) => {
+    const principal = adreces[0].ip;
+    const enllac = `http://${principal}:${cfg.port}/?clau=${cfg.clau}`;
     console.log('  1. Connecta el mòbil a la mateixa wifi que aquest ordinador.');
     console.log('  2. Escaneja aquest codi amb la càmera del mòbil:');
     console.log('');
@@ -403,8 +400,26 @@ servidor.listen(cfg.port, '0.0.0.0', async () => {
       console.log('');
       console.log(`  Si no connecta, prova aquestes altres adreces: ${adreces.slice(1).map((a) => `${a.ip}:${cfg.port}`).join('  ')}`);
     }
+  };
+
+  console.log('');
+  console.log(`  ${g('GUAITA')} ${VERSIO} · vigilant ${g(cfg.nom)}`);
+  console.log('');
+  const adreces = adrecesLocals();
+  if (adreces.length) {
+    mostraConnexio(adreces);
   } else {
-    console.log('  No trobo cap xarxa. Connecta l’ordinador a la wifi i torna a obrir Guaita.');
+    // Just en engegar l'ordinador, la wifi pot trigar uns segons: s'espera i el QR surt quan hi és.
+    console.log('  Esperant la xarxa… El codi QR sortirà aquí quan l’ordinador estigui connectat.');
+    const esperaXarxa = setInterval(() => {
+      const ara = adrecesLocals();
+      if (!ara.length) return;
+      clearInterval(esperaXarxa);
+      console.log('');
+      mostraConnexio(ara);
+      console.log('');
+    }, 3000);
+    setTimeout(() => clearInterval(esperaXarxa), 10 * 60e3).unref();
   }
   console.log('');
   console.log(`  Per cable USB (amb adb): adb reverse tcp:${cfg.port} tcp:${cfg.port}  →  http://localhost:${cfg.port}/?clau=${cfg.clau}`);
