@@ -1,6 +1,6 @@
 {
   "name": "guaita",
-  "version": "2.5.1",
+  "version": "2.5.2",
   "description": "Una tauleta vella, convertida en la botonera de l'ordinador.",
   "type": "module",
   "main": "servidor.js",
