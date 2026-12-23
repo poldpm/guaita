@@ -144,19 +144,7 @@
       </div>
     </section>
 
-    <!-- 2 · BOTONS -->
-    <section class="pagina" id="p-botons" data-nom="botons" aria-label="Botons">
-      <div class="tauler-cap">
-        <div class="tauler-pagines" id="tauler-pagines"></div>
-        <form class="tauler-edita" id="tauler-edita" autocomplete="off" hidden>
-          <input id="tp-nom" type="text" maxlength="24" aria-label="Nom de la pàgina" enterkeyhint="done">
-          <button type="button" class="boto-text" id="tp-esborra">Esborra la pàgina</button>
-        </form>
-      </div>
-      <div class="tauler" id="tauler"></div>
-    </section>
-
-    <!-- 3 · DIA: agenda i temps -->
+    <!-- 2 · DIA: agenda i temps -->
     <section class="pagina" id="p-dia" data-nom="dia" aria-label="Dia">
       <div class="dia">
         <div class="agenda">
@@ -172,7 +160,7 @@
       </div>
     </section>
 
-    <!-- 4 · PROJECTES -->
+    <!-- 3 · PROJECTES -->
     <section class="pagina" id="p-projectes" data-nom="projectes" aria-label="Projectes">
       <div class="tauler-cap">
         <div class="tauler-pagines" id="pr-grups"></div>
@@ -182,6 +170,27 @@
         </form>
       </div>
       <div class="pr-caixa"><div class="tauler tauler-projectes" id="projectes"></div></div>
+    </section>
+
+    <!-- 4 · CLAUDE -->
+    <section class="pagina" id="p-claude" data-nom="claude" aria-label="Claude">
+      <div class="claude">
+        <div class="parla">
+          <div class="cap"><span class="etiqueta">Amb qui vols parlar?</span></div>
+          <div class="parla-qui" id="cp-qui"></div>
+          <textarea id="cp-text" lang="ca" spellcheck="true" aria-label="El que vols dir a Claude"></textarea>
+          <p class="parla-nota" id="cp-nota" role="status" hidden></p>
+          <div class="parla-botons">
+            <button class="boto-text" id="cp-parla"><svg class="ic"><use href="#i-micro"/></svg><span id="cp-estat">Parla</span></button>
+            <button class="boto-text primari" id="cp-envia"><svg class="ic"><use href="#i-envia"/></svg><span id="cp-envia-text"></span></button>
+          </div>
+        </div>
+        <div class="claude-dreta">
+          <div class="cap"><span class="etiqueta">Ara mateix a l’ordinador</span></div>
+          <div class="cal-enllacar" id="c-enllacar" hidden>Claude Code encara no està enllaçat. A l’ordinador, dins la carpeta de Guaita, escriu <code id="c-ordre">npm.cmd run hooks</code> i torna a obrir Claude Code.</div>
+          <ul class="sessions" id="sessions"></ul>
+        </div>
+      </div>
     </section>
 
     <!-- 5 · SISTEMA -->
@@ -235,38 +244,17 @@
       </div>
     </section>
 
-    <!-- 7 · CLAUDE -->
-    <section class="pagina" id="p-claude" data-nom="claude" aria-label="Claude">
-      <div class="claude">
-        <div class="parla">
-          <div class="cap"><span class="etiqueta">Amb qui vols parlar?</span></div>
-          <div class="parla-qui" id="cp-qui"></div>
-          <textarea id="cp-text" lang="ca" spellcheck="true" aria-label="El que vols dir a Claude"></textarea>
-          <p class="parla-nota" id="cp-nota" role="status" hidden></p>
-          <div class="parla-botons">
-            <button class="boto-text" id="cp-parla"><svg class="ic"><use href="#i-micro"/></svg><span id="cp-estat">Parla</span></button>
-            <button class="boto-text primari" id="cp-envia"><svg class="ic"><use href="#i-envia"/></svg><span id="cp-envia-text"></span></button>
-          </div>
-        </div>
-        <div class="claude-dreta">
-          <div class="cap"><span class="etiqueta">Ara mateix a l’ordinador</span></div>
-          <div class="cal-enllacar" id="c-enllacar" hidden>Claude Code encara no està enllaçat. A l’ordinador, dins la carpeta de Guaita, escriu <code id="c-ordre">npm.cmd run hooks</code> i torna a obrir Claude Code.</div>
-          <ul class="sessions" id="sessions"></ul>
-        </div>
-      </div>
-    </section>
   </main>
 
   <nav class="peu" aria-label="Pàgines">
     <div class="peu-estat"><i class="punt" id="punt"></i><span class="etiqueta" id="peu-nom">Guaita</span></div>
     <div class="peu-pestanyes" role="tablist" id="pestanyes">
       <button class="pestanya" role="tab" data-p="guaita" aria-selected="true">Inici</button>
-      <button class="pestanya" role="tab" data-p="botons" aria-selected="false">Botons</button>
       <button class="pestanya" role="tab" data-p="dia" aria-selected="false">Dia</button>
       <button class="pestanya" role="tab" data-p="projectes" aria-selected="false">Projectes</button>
+      <button class="pestanya" role="tab" data-p="claude" aria-selected="false">Claude<i class="avisador" id="avisador-claude" hidden></i></button>
       <button class="pestanya" role="tab" data-p="sistema" aria-selected="false">Sistema</button>
       <button class="pestanya" role="tab" data-p="focus" aria-selected="false">Focus</button>
-      <button class="pestanya" role="tab" data-p="claude" aria-selected="false">Claude<i class="avisador" id="avisador-claude" hidden></i></button>
     </div>
     <div class="peu-accions">
       <button class="boto-icona" id="b-edita" aria-label="Edita els botons" aria-pressed="false"><svg class="ic"><use href="#i-llapis"/></svg></button>
@@ -385,7 +373,6 @@
         </div>
         <div>
           <label class="camp ample ed-primer"><span class="etiqueta">Nom</span><input id="ed-nom" type="text" maxlength="40" placeholder="Com vols que es digui"></label>
-          <label class="camp ample"><span class="etiqueta">Pàgina</span><select id="ed-pagina"></select></label>
           <span class="etiqueta ed-sep">Color</span>
           <div class="ed-colors" id="ed-colors"></div>
           <span class="etiqueta ed-sep">Icona</span>

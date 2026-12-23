@@ -9,19 +9,19 @@ l'ordinador, temporitzador de concentració, dictat en català i **Claude Code**
 
 ![Pàgina d'inici, amb el rellotge i els botons](captures/inici.png)
 
-| Pàgines de botons | L'editor d'un botó |
+| Projectes | L'editor d'un botó |
 |---|---|
-| ![Botons](captures/botons.png) | ![Editor](captures/editor.png) |
+| ![Projectes](captures/projectes.png) | ![Editor](captures/editor.png) |
 
-| Projectes | Dia: agenda i temps de muntanya |
+| Parlar amb Claude | Dia: agenda i temps de muntanya |
 |---|---|
-| ![Projectes](captures/projectes.png) | ![Dia](captures/dia.png) |
+| ![Claude](captures/claude.png) | ![Dia](captures/dia.png) |
 | **Claude et demana permís** | **La fitxa d'un projecte** |
 | ![Permís](captures/permis.png) | ![Fitxa d'un projecte](captures/projecte.png) |
 | **Sistema** | **Dictat** |
 | ![Sistema](captures/sistema.png) | ![Dictat](captures/dictat.png) |
-| **Focus** | **Parlar amb Claude** |
-| ![Focus](captures/focus.png) | ![Claude](captures/claude.png) |
+| **Focus** | |
+| ![Focus](captures/focus.png) | |
 
 Tot passa dins la wifi de casa. No hi ha cap compte ni cap servei de fora,
 excepte la consulta del temps a Open-Meteo, que és gratuïta i anònima.
@@ -267,8 +267,7 @@ del teu escriptori.
 
 ## Els botons
 
-A l'inici n'hi caben 12, al costat del rellotge. A la pestanya *Botons* pots tenir
-més pàgines, de 15 botons cada una.
+A l'inici n'hi caben 12, al costat del rellotge.
 
 - **Editar-los:** toca el llapis de baix a la dreta (o mantén premut un botó).
   Toca un lloc buit per fer-ne un, un botó per canviar-lo, i arrossega'l per
@@ -286,7 +285,6 @@ més pàgines, de 15 botons cada una.
 | Tecles | Ctrl, Maj, Alt, Windows i una tecla (a Windows i Linux) |
 | Escriu un text | Al lloc on tinguis el cursor, amb Retorn o sense |
 | Volum, música… | També captura de pantalla, mostrar l'escriptori, bloquejar… |
-| Pàgina de botons | Porta a una altra pàgina, com una carpeta |
 
 Es guarden a `botons.json`, a cada ordinador. Si algun botó ha d'executar una
 ordre teva, escriu-la en aquest fitxer amb Guaita tancat
