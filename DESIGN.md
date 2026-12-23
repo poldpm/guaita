@@ -28,7 +28,8 @@ i espaiades. Els títols no passen de 600.
 - Cantonades rectes. Ni targetes, ni ombres, ni anells, ni barres que s'omplen
   (l'única línia que avança és la del temps d'una cançó o d'una cita).
 - Una regla de tinta obre cada secció; un fil separa les files.
-- Els botons són una quadrícula de catàleg: icona a dalt, nom a baix, sense espais.
+- Els botons són una quadrícula de catàleg: icona i nom centrats, sense espais.
+  El volum va a part, petit, sota la música.
   En prémer-los, es tornen de tinta.
 - Cada botó pot tenir un color, triat per en Pol: un rentat pàl·lid amb la icona fosca.
 - Tot es mesura amb `--u` perquè es llegeixi de lluny a la tauleta (1280 × 720).

@@ -115,7 +115,7 @@
     <section class="pagina" id="p-guaita" data-nom="guaita" aria-label="Guaita">
       <div class="inici">
         <div class="rellotge-bloc">
-          <div class="rellotge" aria-label="Hora"><span id="hh">--</span><span class="dos-punts">:</span><span id="mm">--</span><span class="segons" id="ss"></span></div>
+          <div class="rellotge" aria-label="Hora"><span id="hh">--</span><span class="dos-punts">:</span><span id="mm">--</span></div>
           <div class="data" id="data">&nbsp;</div>
           <div class="files-estat">
             <button class="fila-estat" id="fe-temps" data-ves="dia" hidden><span class="etiqueta">Temps</span><span class="contingut"><svg class="ic"><use href="#i-sol"/></svg><span id="t-text"></span></span></button>
@@ -133,6 +133,11 @@
               <button class="play" data-musica="play" aria-label="Reprodueix o posa en pausa"><svg class="ic ple" id="m-icona-play"><use href="#i-play"/></svg></button>
               <button data-musica="seguent" aria-label="Cançó següent"><svg class="ic ple"><use href="#i-seguent"/></svg></button>
             </div>
+          </div>
+          <div class="volum">
+            <button data-volum="silenci" aria-label="Silenci"><svg class="ic"><use href="#i-silenci"/></svg></button>
+            <button data-volum="volum-avall" aria-label="Abaixa el volum"><svg class="ic"><use href="#i-volum-avall"/></svg></button>
+            <button data-volum="volum-amunt" aria-label="Apuja el volum"><svg class="ic"><use href="#i-volum-amunt"/></svg></button>
           </div>
         </div>
         <div class="tauler tauler-inici" id="tauler-inici"></div>

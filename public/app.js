@@ -322,7 +322,7 @@
   function rellotge() {
     var d = new Date();
     var hh = pad(d.getHours()), mm = pad(d.getMinutes());
-    posaText('hh', hh); posaText('mm', mm); posaText('ss', pad(d.getSeconds()));
+    posaText('hh', hh); posaText('mm', mm);
     posaText('data', DIES[d.getDay()] + ', ' + d.getDate() + ' ' + MESOS[d.getMonth()]);
     posaText('nit-hora', hh + ':' + mm);
     progresMusica();
@@ -563,6 +563,9 @@
     posaText('m-pos', fmtMinSeg(p));
     posaText('m-dur', fmtMinSeg(m.durada));
   }
+  [].forEach.call(document.querySelectorAll('[data-volum]'), function (b) {
+    b.addEventListener('click', function () { api('api/accio', { accio: b.dataset.volum }); });
+  });
   [].forEach.call(document.querySelectorAll('[data-musica]'), function (b) {
     b.addEventListener('click', function () {
       var ordre = b.dataset.musica;
@@ -2522,16 +2525,16 @@
     function omple(l, n) { while (l.length < n) l.push(null); return l; }
     return { pagines: [
       { id: 'inici', nom: 'Inici', botons: omple([
-        b('b1', 'Chrome escola', 'escola', 'turquesa', 'chrome', { perfil: 'Profile 1', webs: [] }), b('b2', 'Chrome personal', 'persona', 'blau', 'chrome', { perfil: 'Default', webs: [] }),
-        b('b3', 'Claude', 'claude', 'taronja', 'programa', { app: 'Claude' }), b('b4', 'Explorador', 'carpeta', 'groc', 'programa', { app: 'Explorer' }),
-        b('b5', 'Classroom', 'aula', '', 'web', { perfil: 'Profile 1', webs: ['https://classroom.google.com/'] }), b('b6', 'Gmail', 'correu', '', 'web', { webs: ['https://mail.google.com/'] }),
-        b('b7', 'Drive', 'carpeta-nuvol', '', 'web', { webs: ['https://drive.google.com/'] }), b('b8', 'Spotify', 'musica', 'verd', 'programa', { app: 'Spotify' }),
-        b('b9', 'Silenci', 'silenci', '', 'accio', { accio: 'silenci' }), b('b10', 'Volum −', 'volum-avall', '', 'accio', { accio: 'volum-avall' }),
-        b('b11', 'Volum +', 'volum-amunt', '', 'accio', { accio: 'volum-amunt' }),
+        b('b1', 'Personal', 'chrome', 'blau', 'chrome', { perfil: 'Default', webs: [] }), b('b2', 'Escola', 'chrome', 'turquesa', 'chrome', { perfil: 'Profile 1', webs: [] }),
+        b('b3', 'EscorIAl', 'chrome', 'lila', 'chrome', { perfil: 'Profile 2', webs: [] }), b('b4', 'Comunicació', 'chrome', 'rosa', 'chrome', { perfil: 'Profile 3', webs: [] }),
+        b('b5', 'VedrunApp', 'aula', '', 'web', { webs: ['https://example.com/'] }), b('b6', 'Coordinació', 'calendari', '', 'web', { webs: ['https://example.com/'] }),
+        b('b7', 'Claude', 'claude', 'taronja', 'programa', { app: 'Claude' }), b('b8', 'Explorador', 'carpeta', 'groc', 'programa', { app: 'Explorer' }),
+        b('b9', 'Spotify', 'musica', 'verd', 'programa', { app: 'Spotify' }), b('b10', 'WhatsApp', 'xat', 'verd', 'programa', { app: 'WhatsApp' }),
+        b('b11', 'Bloqueja', 'cadenat', 'vermell', 'accio', { accio: 'bloquejar' }), b('b12', 'Apaga la pantalla', 'pantalla', '', 'accio', { accio: 'apagar-pantalla' }),
       ], 12) },
       { id: 'mes', nom: 'Més', botons: omple([
-        b('b12', 'Terminal', 'terminal', '', 'programa', { app: 'Terminal' }), b('b13', 'VS Code', 'codi', 'blau', 'programa', { app: 'Code' }),
-        b('b14', 'Captura', 'captura', 'lila', 'accio', { accio: 'captura' }), b('b15', 'Bloqueja', 'cadenat', 'vermell', 'accio', { accio: 'bloquejar' }),
+        b('b13', 'Terminal', 'terminal', '', 'programa', { app: 'Terminal' }), b('b14', 'VS Code', 'codi', 'blau', 'programa', { app: 'Code' }),
+        b('b15', 'Captura', 'captura', 'lila', 'accio', { accio: 'captura' }),
       ], 15) },
     ] };
   }

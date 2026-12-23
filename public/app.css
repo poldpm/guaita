@@ -160,7 +160,7 @@ svg.ic.ple { fill: currentColor; stroke: none; }
 .rellotge {
   font-family: var(--f-text);
   font-weight: 500;
-  font-size: calc(var(--uc, var(--u)) * 25);
+  font-size: calc(var(--uc, var(--u)) * 27);
   line-height: .8;
   letter-spacing: -.03em;
   display: flex;
@@ -169,13 +169,6 @@ svg.ic.ple { fill: currentColor; stroke: none; }
   font-variant-numeric: tabular-nums;
 }
 .rellotge .dos-punts { color: var(--tinta-3); margin: 0 .02em; transform: translateY(-.04em); }
-.rellotge .segons {
-  font-size: .2em; font-weight: 500;
-  color: var(--tinta-2);
-  margin: .14em 0 0 .32em;
-  width: 1.2em;
-  letter-spacing: 0;
-}
 .data { margin-top: calc(var(--u) * 2.6); font-size: calc(var(--u) * 4.9); line-height: 1.15; }
 .files-estat { margin-top: calc(var(--u) * 2); display: flex; flex-direction: column; gap: calc(var(--u) * .3); min-width: 0; }
 .fila-estat {
@@ -220,6 +213,11 @@ svg.ic.ple { fill: currentColor; stroke: none; }
 .m-controls button:active { background: var(--premut); transform: scale(.94); }
 .m-controls .play { background: var(--tinta); color: var(--camp); }
 .m-controls .play:active { background: var(--tinta); }
+
+/* El volum de l'ordinador, sota la música: tres caselles petites de la mateixa quadrícula. */
+.volum { flex: none; margin-top: calc(var(--u) * 2.4); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--fil); border-left: 1px solid var(--fil); }
+.volum button { height: calc(var(--u) * 8.5); display: grid; place-items: center; font-size: calc(var(--u) * 5); color: var(--t4); border: 1px solid var(--fil); border-width: 0 1px 1px 0; transition: background var(--rapid), color var(--rapid); }
+.volum button:active { background: var(--tinta); color: var(--camp); }
 
 /* Gràfiques: línia de 2 px, àrea al 10 %, punt final amb anella del color del fons */
 .grafic .area { fill: var(--tinta); opacity: .07; }
@@ -459,16 +457,16 @@ svg.ic.ple { fill: currentColor; stroke: none; }
 .tecla {
   --color-tecla: var(--t4); --fons-tecla: transparent;
   position: relative;
-  display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between;
-  padding: calc(var(--u) * 3);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * 2.6);
+  padding: calc(var(--u) * 2.4) calc(var(--u) * .8);
   background: var(--fons-tecla);
   border: 1px solid var(--fil); border-width: 0 1px 1px 0;
-  text-align: left;
+  text-align: center;
   min-width: 0; min-height: 0;
   transition: background var(--rapid), color var(--rapid);
 }
-.tecla > .ic { font-size: calc(var(--u) * 9.5); margin: calc(var(--u) * -.8) 0 0 calc(var(--u) * -.8); color: var(--color-tecla); stroke-width: 1.5; }
-.tecla img { width: calc(var(--u) * 11); height: calc(var(--u) * 11); object-fit: contain; object-position: left top; pointer-events: none; }
+.tecla > .ic { font-size: calc(var(--u) * 11); color: var(--color-tecla); stroke-width: 1.5; }
+.tecla img { width: calc(var(--u) * 12); height: calc(var(--u) * 12); object-fit: contain; pointer-events: none; }
 .tecla .nom { font-size: calc(var(--ue) * 3.5); font-weight: 600; line-height: 1.15; max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: break-word; }
 .tecla .confirma { position: absolute; top: calc(var(--u) * 2.4); right: calc(var(--u) * 2.4); font-size: calc(var(--u) * 5); color: var(--color-tecla); opacity: 0; transition: opacity var(--rapid); }
 .tecla .confirma .ic { display: block; stroke-width: 2.4; }
@@ -767,6 +765,14 @@ svg.ic.ple { fill: currentColor; stroke: none; }
 @media (orientation: landscape) and (max-width: 780px) {
   .peu-estat .etiqueta { display: none; }
   .pestanya { padding: 0 calc(var(--u) * 1.7); letter-spacing: .1em; }
+}
+
+/* Mòbils baixos: el volum ha de cabre sencer sota la música. */
+@media (orientation: landscape) and (max-height: 420px) {
+  .inici .carena { display: none; }
+  .inici .rellotge { font-size: calc(var(--uc, var(--u)) * 22); }
+  .volum { margin-top: calc(var(--u) * 1.4); }
+  .volum button { height: calc(var(--u) * 7.5); }
 }
 
 @keyframes entra { from { opacity: 0; transform: scale(.985); } }
