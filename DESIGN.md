@@ -34,6 +34,11 @@ i espaiades. Els títols no passen de 600.
 - Cada botó pot tenir un color, triat per en Pol: un rentat pàl·lid amb la icona fosca.
 - Tot es mesura amb `--u` perquè es llegeixi de lluny a la tauleta (1280 × 720).
 
+## Finestres
+
+Els avisos i els permisos de Claude surten al mig, amb el fons enfosquit amb tinta. Una línia
+a dalt diu què passa: turquesa si ha acabat, ocre si espera resposta.
+
 ## La carena del dia
 
 Una línia que va de les 0 a les 24 h, amb un pols a l'hora que és. Al darrere, més clars,
