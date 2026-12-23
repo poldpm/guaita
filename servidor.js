@@ -14,7 +14,8 @@ import { Sistema } from './lib/sistema.js';
 import { Claude } from './lib/claude.js';
 import { Temps } from './lib/temps.js';
 import { Agenda, revisaAdreca, llegeixZip, DIR_CALENDARIS } from './lib/agenda.js';
-import { Projectes } from './lib/projectes.js';
+import { Projectes, enllacApp } from './lib/projectes.js';
+import { Converses } from './lib/converses.js';
 import { Botons } from './lib/botons.js';
 import { Cable } from './lib/cable.js';
 
@@ -45,6 +46,7 @@ const temps = new Temps(cfg);
 const agenda = new Agenda(cfg);
 const projectes = new Projectes(cfg, dades, desaDades, plataforma);
 const botons = new Botons(cfg, plataforma);
+const converses = new Converses();
 
 // ───────────── Clients connectats (SSE) ─────────────
 const clients = new Set();
@@ -79,7 +81,19 @@ agenda.on('agenda', (a) => envia('agenda', a));
 projectes.on('projectes', (p) => envia('projectes', p));
 botons.on('tauler', (t) => envia('tauler', t));
 claude.on('canvi', (c) => envia('claude', c));
-claude.on('avis', (a) => envia('avis', a));
+claude.on('avis', async (a) => {
+  const c = await anomena(a.sessio, a.cwd);
+  // Quan acaba un ajudant que ha obert un altre fil, no cal que en Pol se n'assabenti.
+  if (c?.ajudant && a.tipus === 'acabat') return;
+  envia('avis', a);
+});
+
+// Posa a la sessió el nom del seu projecte o, si no en té cap, el títol que té a l'app de Claude.
+async function anomena(sessio, cwd) {
+  const c = await converses.cerca(sessio).catch(() => null);
+  claude.posaNom(sessio, (projectes.deConversa(c?.id) || projectes.deCarpeta(cwd))?.nom || c?.titol);
+  return c;
+}
 
 // ───────────── Seguretat ─────────────
 const CLAU = normalitzaClau(cfg.clau);
@@ -416,6 +430,7 @@ async function gestiona(req, res) {
       }
       if (cos.hook_event_name === 'SessionStart' || cos.hook_event_name === 'UserPromptSubmit') {
         try { projectes.vistLocal(cos.cwd); } catch {}
+        anomena(String(cos.session_id || ''), cos.cwd);
       }
       return json(res, 200, { ok: true });
 
@@ -429,6 +444,17 @@ async function gestiona(req, res) {
 
     case '/api/claude/decisio':
       return json(res, 200, { ok: claude.decideix(cos.id, cos.decisio) });
+
+    // El botó de l'avís: obre aquella mateixa conversa a l'app de Claude.
+    case '/api/claude/obre': {
+      const id = String(cos.sessio || '');
+      const c = await converses.cerca(id).catch(() => null);
+      if (c && !c.ajudant) return json(res, 200, { ok: !!(await plataforma.obre(enllacApp(c.id))) });
+      const p = projectes.deCarpeta(claude.sessions.get(id)?.cwd);
+      if (p) return json(res, 200, await projectes.obre(p.id));
+      if (c) return json(res, 200, { ok: !!(await plataforma.obre(enllacApp(c.id))) });
+      return json(res, 200, { ok: false, error: 'No trobo aquesta conversa a l’app de Claude. Potser és en un terminal.' });
+    }
 
     case '/api/claude/remot':
       claude.posaRemot(cos.remot);

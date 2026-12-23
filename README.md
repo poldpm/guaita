@@ -198,10 +198,10 @@ Si no el vols, posa `"dictat": { "actiu": false }` a `config.json`.
 
 ## Avisos de Claude
 
-Quan Claude acaba o t'espera, surt una finestra al mig de la pantalla amb el fons
-enfosquit: el projecte, què li havies demanat i què et diu. S'hi queda fins que la
-tanques o fins que contestes a l'ordinador. Els permisos surten igual, amb els botons
-per permetre o denegar.
+Quan Claude acaba o t'espera, surt una alerta al mig de la pantalla, amb el fons
+enfosquit: el nom del projecte i el botó **Obre a Claude**, que obre aquella mateixa
+conversa a l'ordinador. La tauleta es queda a la pàgina on era. Si n'hi ha més
+d'una, surten d'una en una, i primer les que t'esperen.
 
 ## Canvi automàtic de pàgina
 

@@ -275,15 +275,11 @@
   <!-- Avís de Claude: una finestra al mig, amb el fons enfosquit. Es queda fins que la tanques. -->
   <div class="missatge" id="missatge" role="alertdialog" aria-modal="true" aria-labelledby="ms-projecte" hidden>
     <div class="ms-caixa">
-      <div class="pm-cap"><span class="etiqueta" id="ms-que"></span><span class="compte" id="ms-hora"></span></div>
+      <button class="boto-icona" id="ms-tanca" aria-label="Tanca l’avís"><svg class="ic"><use href="#i-creu"/></svg></button>
+      <span class="etiqueta" id="ms-que"></span>
       <h2 id="ms-projecte"></h2>
-      <p class="ms-encarrec" id="ms-encarrec"></p>
-      <div class="ms-text" id="ms-text"></div>
-      <div class="ms-botons">
-        <span class="pm-mes" id="ms-mes"></span>
-        <button class="boto-text" id="ms-ves">Ves a Claude</button>
-        <button class="boto-text primari" id="ms-tanca">D’acord</button>
-      </div>
+      <button class="boto-text primari" id="ms-obre">Obre a Claude</button>
+      <span class="ms-mes" id="ms-mes"></span>
     </div>
   </div>
 
