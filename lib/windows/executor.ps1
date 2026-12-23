@@ -12,6 +12,14 @@ function Enganxa() {
   Prem 0x56
   [Guaita.W]::keybd_event(0x11, 0, 2, [System.UIntPtr]::Zero)
 }
+# Combinacio de tecles: es premen en ordre i es deixen anar al reves. Fletxes, Inici, Fi, Supr,
+# Impr Pant i la tecla Windows son tecles 'esteses' (flag 1).
+$esteses = @(0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27, 0x28, 0x2C, 0x2D, 0x2E, 0x5B)
+function Combinacio([int[]]$codis) {
+  foreach ($c in $codis) { $f = 0; if ($esteses -contains $c) { $f = 1 }; [Guaita.W]::keybd_event([byte]$c, 0, $f, [System.UIntPtr]::Zero); Start-Sleep -Milliseconds 15 }
+  [array]::Reverse($codis)
+  foreach ($c in $codis) { $f = 2; if ($esteses -contains $c) { $f = 3 }; [Guaita.W]::keybd_event([byte]$c, 0, $f, [System.UIntPtr]::Zero) }
+}
 while ($null -ne ($l = [Console]::In.ReadLine())) {
   $l = $l.Trim()
   if ($l.StartsWith('enganxa')) {
@@ -27,6 +35,7 @@ while ($null -ne ($l = [Console]::In.ReadLine())) {
     }
     continue
   }
+  if ($l -match '^tecles ([0-9,]+)$') { Combinacio ([int[]]($Matches[1].Split(','))); continue }
   switch ($l) {
     'play'            { Tecla 0xB3 }
     'seguent'         { Tecla 0xB0 }

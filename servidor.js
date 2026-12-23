@@ -15,6 +15,7 @@ import { Claude } from './lib/claude.js';
 import { Temps } from './lib/temps.js';
 import { Agenda, revisaAdreca, llegeixZip, DIR_CALENDARIS } from './lib/agenda.js';
 import { Projectes } from './lib/projectes.js';
+import { Botons } from './lib/botons.js';
 
 const { cfg } = carregaConfig();
 const dades = carregaDades();
@@ -42,6 +43,7 @@ const claude = new Claude(cfg);
 const temps = new Temps(cfg);
 const agenda = new Agenda(cfg);
 const projectes = new Projectes(cfg, dades, desaDades, plataforma);
+const botons = new Botons(cfg, plataforma);
 
 // ───────────── Clients connectats (SSE) ─────────────
 const clients = new Set();
@@ -63,7 +65,7 @@ function estatComplet() {
     projectes: projectes.llista(),
     dictat: !!cfg.dictat?.actiu,
     claude: claude.estat(),
-    dreceres: cfg.dreceres.map(({ id, nom, icona }) => ({ id, nom, icona })),
+    tauler: botons.public(),
     tasques: dades.tasques,
     focus: dades.focus,
   };
@@ -74,6 +76,7 @@ plataforma.on('musica', (m) => envia('musica', m));
 temps.on('temps', (t) => envia('temps', t));
 agenda.on('agenda', (a) => envia('agenda', a));
 projectes.on('projectes', (p) => envia('projectes', p));
+botons.on('tauler', (t) => envia('tauler', t));
 claude.on('canvi', (c) => envia('claude', c));
 claude.on('avis', (a) => envia('avis', a));
 
@@ -222,7 +225,7 @@ async function gestiona(req, res) {
   let cos = {};
   if (req.method === 'POST') {
     // Els calendaris exportats poden fer uns quants megues; la resta de peticions són petites.
-    const limit = ruta === '/api/agenda/fitxer' ? 25 * 1024 * 1024 : 64 * 1024;
+    const limit = ruta === '/api/agenda/fitxer' ? 25 * 1024 * 1024 : ruta === '/api/botons/desa' ? 256 * 1024 : 64 * 1024;
     try { cos = await llegeixCos(req, limit); } catch { return json(res, 400, { error: ruta === '/api/agenda/fitxer' ? 'El fitxer és massa gran (màxim uns 18 MB).' : 'Petició mal formada.' }); }
   }
 
@@ -230,16 +233,27 @@ async function gestiona(req, res) {
     case '/api/musica':
       return json(res, 200, { ok: await plataforma.musicaOrdre(cos.ordre) });
 
-    case '/api/drecera': {
-      const d = cfg.dreceres.find((x) => x.id === cos.id);
-      if (!d) return json(res, 404, { error: 'Aquesta drecera ja no existeix.' });
-      let ok = false;
-      if (d.accio) ok = await plataforma.accio(d.accio);
-      else if (d.url) ok = plataforma.obre(d.url);
-      else if (d.obre) ok = plataforma.obre(d.obre);
-      else if (d.ordre) ok = plataforma.ordre(d.ordre);
-      return json(res, 200, { ok });
-    }
+    // ── Botons ──
+    case '/api/boto':
+      return json(res, 200, await botons.executa(cos.id));
+
+    case '/api/botons/cataleg':
+      return json(res, 200, await botons.cataleg());
+
+    case '/api/botons/desa':
+    case '/api/botons/esborra':
+    case '/api/botons/mou':
+    case '/api/botons/pagina':
+      try {
+        let id;
+        if (ruta === '/api/botons/desa') await botons.desaBoto(cos);
+        else if (ruta === '/api/botons/esborra') botons.esborraBoto(cos.id);
+        else if (ruta === '/api/botons/mou') botons.mouBoto(cos);
+        else id = botons.canviaPagina(cos);
+        return json(res, 200, { ok: true, id, tauler: botons.public() });
+      } catch (e) {
+        return json(res, 400, { error: e.message });
+      }
 
     case '/api/dictat': {
       if (!cfg.dictat?.actiu) return json(res, 403, { error: 'El dictat està desactivat a config.json.' });
@@ -450,6 +464,7 @@ servidor.listen(cfg.port, '0.0.0.0', async () => {
   temps.iniciar();
   agenda.iniciar();
   projectes.iniciar();
+  botons.iniciar().catch((e) => console.error('  Botons:', e.message));
 
   const g = (s) => `\x1b[1m${s}\x1b[0m`;
   const v = (s) => `\x1b[32m${s}\x1b[0m`;
@@ -490,7 +505,7 @@ servidor.listen(cfg.port, '0.0.0.0', async () => {
     setTimeout(() => clearInterval(esperaXarxa), 10 * 60e3).unref();
   }
   console.log('');
-  console.log(`  Per obrir el panell en aquest ordinador (per exemple, per posar-hi els calendaris):`);
+  console.log(`  Per obrir el panell en aquest ordinador (per exemple, per fer botons amb el teclat):`);
   console.log(`  ${v(`http://localhost:${cfg.port}/?clau=${cfg.clau}`)}`);
   console.log(`  Per cable USB (amb adb): adb reverse tcp:${cfg.port} tcp:${cfg.port}  →  http://localhost:${cfg.port}/?clau=${cfg.clau}`);
   if (!agenda.calendaris.length) console.log(`  ○ L’agenda és buida. Per veure-hi el teu calendari, enganxa l’adreça iCal a config.json (README, «Agenda»).`);
