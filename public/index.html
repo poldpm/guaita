@@ -4,15 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Guaita</title>
-<meta name="theme-color" content="#0a0c0b">
+<meta name="theme-color" content="#e8eef0">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icona.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icona-192.png">
-<link rel="preload" href="fonts/big-shoulders-display-600.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/atkinson-hyperlegible-next-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
@@ -123,6 +122,7 @@
             <button class="fila-estat" id="fe-agenda" data-ves="dia" hidden><span class="etiqueta" id="fe-agenda-et">Després</span><span class="contingut"><span id="fe-agenda-text"></span></span></button>
             <button class="fila-estat" id="fe-claude" data-ves="claude" hidden><span class="etiqueta">Claude</span><span class="contingut"><i class="punt-estat" id="cm-punt"></i><span id="cm-text"></span></span></button>
           </div>
+          <svg class="carena" id="carena-dia" role="img" aria-label="El dia, amb l’hora que és i les cites"></svg>
           <div class="musica buida" id="musica">
             <span class="etiqueta" id="m-etiqueta">Música</span>
             <div class="m-titol" id="m-titol">No sona res</div>
@@ -208,17 +208,12 @@
     <section class="pagina" id="p-focus" data-nom="focus" aria-label="Focus">
       <div class="focus">
         <div class="rellotge-focus">
-          <div class="anella" id="anella">
-            <svg viewBox="0 0 100 100" aria-hidden="true">
-              <circle class="fons-anella" cx="50" cy="50" r="46"/>
-              <circle class="progres" id="f-progres" cx="50" cy="50" r="46" pathLength="1000" stroke-dasharray="1000" stroke-dashoffset="0"/>
-            </svg>
-            <div class="anella-centre">
-              <span class="etiqueta" id="f-mode">Concentració</span>
-              <span class="xifra" id="f-temps">25:00</span>
-              <span class="etiqueta" id="f-tanda">Tanda 1 de 4</span>
-            </div>
+          <div class="focus-xifra">
+            <span class="etiqueta" id="f-mode">Concentració</span>
+            <span class="xifra" id="f-temps">25:00</span>
+            <span class="etiqueta" id="f-tanda">Tanda 1 de 4</span>
           </div>
+          <svg class="carena" id="f-carena" aria-hidden="true"></svg>
           <div class="focus-controls">
             <button id="f-reinicia" aria-label="Torna a començar"><svg class="ic"><use href="#i-reinicia"/></svg></button>
             <button class="principal" id="f-play" aria-label="Comença"><svg class="ic ple" id="f-play-icona"><use href="#i-play"/></svg></button>

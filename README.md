@@ -345,5 +345,4 @@ primer cop que s'obre la 2.0 es copien a `botons.json`; a partir d'aquí,
 
 ---
 
-Fonts: Big Shoulders Display i Atkinson Hyperlegible (llicència SIL OFL,
-a `public/fonts`). Temps: [Open-Meteo](https://open-meteo.com).
+Lletra: Hanken Grotesk (llicència SIL OFL, a `public/fonts`). Estil: [DESIGN.md](DESIGN.md). Temps: [Open-Meteo](https://open-meteo.com).
