@@ -226,7 +226,7 @@ configura a *Ajustos*, un interruptor per cosa:
 - **Icona a la pantalla d'inici.** Al Chrome del mòbil, menú ⋮ → *Afegeix a la
   pantalla d'inici*.
 - **Mode nit.** De 23:00 a 7:00, si passen 5 minuts sense tocar res, el panell
-  passa a un rellotge vermell molt tènue que no molesta (diu «toca la pantalla per
+  passa a un rellotge turquesa molt tènue que no molesta (diu «toca la pantalla per
   tornar»). Les hores, o apagar-lo, a *Ajustos*.
 - El panell es desplaça un parell de píxels de tant en tant perquè no quedi res
   marcat a la pantalla.

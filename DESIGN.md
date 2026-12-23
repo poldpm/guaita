@@ -15,7 +15,7 @@ mateixa lletra. El que la distingeix és la seva peça, **la carena del dia**.
 | rampa t1 → t4 | `#bcced4` `#7ab5c1` `#1c8496` `#054a57` | del passat a l'ara; t4 marca el moment actual |
 | ocre | `#85580f` | només avisos i errors |
 
-No hi ha tema fosc. L'única excepció és la **pantalla de nit** (negre i brasa tènue):
+No hi ha tema fosc. L'única excepció és la **pantalla de nit** (els turqueses de l'app, foscos, i l'ocre només si Claude t'espera):
 la tauleta queda encesa a l'habitació i no ha de fer llum.
 
 ## Lletra
