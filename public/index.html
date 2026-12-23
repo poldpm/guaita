@@ -174,15 +174,14 @@
 
     <!-- 4 · PROJECTES -->
     <section class="pagina" id="p-projectes" data-nom="projectes" aria-label="Projectes">
-      <div class="cap cap-projectes">
-        <span class="etiqueta">Projectes</span>
-        <span class="fitxa" id="pr-fitxa"></span>
-        <span class="cap-accions">
-          <button class="boto-icona petit" id="pr-sincronitza" aria-label="Torna a buscar els projectes a GitHub"><svg class="ic"><use href="#i-reinicia"/></svg></button>
-          <button class="boto-icona petit" id="pr-nou" aria-label="Afegeix un projecte"><svg class="ic"><use href="#i-mes"/></svg></button>
-        </span>
+      <div class="tauler-cap">
+        <div class="tauler-pagines" id="pr-grups"></div>
+        <form class="tauler-edita" id="pr-edita" autocomplete="off" hidden>
+          <input id="pr-nom" type="text" maxlength="24" aria-label="Nom de la categoria" enterkeyhint="done">
+          <button type="button" class="boto-text" id="pr-esborra">Esborra la categoria</button>
+        </form>
       </div>
-      <div class="projectes" id="projectes"></div>
+      <div class="pr-caixa"><div class="tauler tauler-projectes" id="projectes"></div></div>
     </section>
 
     <!-- 5 · SISTEMA -->
@@ -237,21 +236,22 @@
     </section>
 
     <!-- 7 · CLAUDE -->
-    <section class="pagina" id="p-claude" data-nom="claude" aria-label="Claude Code">
+    <section class="pagina" id="p-claude" data-nom="claude" aria-label="Claude">
       <div class="claude">
-        <div class="sis-esquerra">
-          <div class="cap"><span class="etiqueta">Sessions de Claude Code</span><span class="fitxa" id="c-compte"></span></div>
-          <ul class="sessions" id="sessions"></ul>
+        <div class="parla">
+          <div class="cap"><span class="etiqueta">Amb qui vols parlar?</span></div>
+          <div class="parla-qui" id="cp-qui"></div>
+          <textarea id="cp-text" lang="ca" spellcheck="true" aria-label="El que vols dir a Claude"></textarea>
+          <p class="parla-nota" id="cp-nota" role="status" hidden></p>
+          <div class="parla-botons">
+            <button class="boto-text" id="cp-parla"><svg class="ic"><use href="#i-micro"/></svg><span id="cp-estat">Parla</span></button>
+            <button class="boto-text primari" id="cp-envia"><svg class="ic"><use href="#i-envia"/></svg><span id="cp-envia-text"></span></button>
+          </div>
         </div>
         <div class="claude-dreta">
-          <button class="interruptor" id="c-remot" role="switch" aria-checked="true">
-            <span class="titol">Respon els permisos des d’aquí</span>
-            <span class="commutador" aria-hidden="true"></span>
-            <span class="desc">Quan Claude et demani permís per fer alguna cosa, el mòbil vibrarà i podràs dir-li que sí o que no.</span>
-          </button>
+          <div class="cap"><span class="etiqueta">Ara mateix a l’ordinador</span></div>
           <div class="cal-enllacar" id="c-enllacar" hidden>Claude Code encara no està enllaçat. A l’ordinador, dins la carpeta de Guaita, escriu <code id="c-ordre">npm.cmd run hooks</code> i torna a obrir Claude Code.</div>
-          <div class="cap" style="margin-top: calc(var(--u) * 4)"><span class="etiqueta">Darrers avisos</span></div>
-          <ul class="registre" id="registre"></ul>
+          <ul class="sessions" id="sessions"></ul>
         </div>
       </div>
     </section>
@@ -325,52 +325,44 @@
     </div>
   </div>
 
-  <!-- Un projecte: què s'obre, converses i enllaços -->
-  <div class="capa full projecte-full" id="projecte" hidden>
-    <div class="full-dins">
+  <!-- La fitxa d'un projecte: com es veu, on és la conversa i els seus enllaços -->
+  <div class="capa full projecte-full editor" id="projecte" hidden>
+    <form class="full-dins" id="pf-form" autocomplete="off">
       <div class="full-cap">
-        <div class="pf-titol">
-          <span class="etiqueta" id="pf-font"></span>
-          <h2 id="pf-nom"></h2>
-          <p class="pf-desc" id="pf-desc"></p>
+        <div class="ed-titol"><span class="tecla ed-mostra" id="pf-mostra" aria-hidden="true"></span><h2 id="pf-titol"></h2></div>
+        <div class="ed-accions">
+          <button type="button" class="boto-text" id="pf-amaga"></button>
+          <button type="submit" class="boto-text primari" id="pf-desa">Desa el projecte</button>
+          <button type="button" class="boto-icona" id="pf-tanca" aria-label="Tanca sense desar"><svg class="ic"><use href="#i-creu"/></svg></button>
         </div>
-        <button class="boto-icona" id="pf-tanca" aria-label="Tanca el projecte"><svg class="ic"><use href="#i-creu"/></svg></button>
       </div>
-      <div class="pf-nou" id="pf-nou" hidden>
-        <label class="camp ample"><span class="etiqueta">Nom del projecte</span><input id="pf-nou-nom" type="text" maxlength="60" placeholder="Fitxes de mates de 2n" autocomplete="off"></label>
-        <label class="camp ample"><span class="etiqueta">Enllaç de la conversa (opcional)</span><input id="pf-nou-conversa" type="url" placeholder="https://claude.ai/code/session_…" autocomplete="off"></label>
-        <p class="pf-error" id="pf-nou-error" role="alert"></p>
-        <button class="boto-text primari" id="pf-crea">Crea el projecte</button>
-      </div>
-      <div class="pf-cos" id="pf-cos">
+      <p class="pf-error" id="pf-error" role="alert"></p>
+      <div class="pf-cos">
         <div>
-          <div class="pf-obre-tot">
-            <button class="boto-text primari" id="pf-obre-tot"><svg class="ic"><use href="#i-envia"/></svg>Obre-ho tot a l’ordinador</button>
-            <span class="pf-nota">S’obre el que està marcat.</span>
-          </div>
-          <ul class="pf-elements" id="pf-elements"></ul>
-          <form class="pf-afegeix" id="pf-afegeix" autocomplete="off">
-            <span class="etiqueta">Afegeix un enllaç o una carpeta</span>
+          <label class="camp ample ed-primer"><span class="etiqueta">Nom</span><input id="pf-nom" type="text" maxlength="60" placeholder="Fitxes de mates de 2n"></label>
+          <span class="etiqueta ed-sep">Categoria</span>
+          <div class="tria tria-petita" id="pf-grups"></div>
+          <label class="camp ample ed-sep"><span class="etiqueta">Enllaç de la conversa amb Claude</span><input id="pf-conversa" type="text" inputmode="url" placeholder="https://claude.ai/code/session_…"></label>
+          <label class="camp ample"><span class="etiqueta">Carpeta a l’ordinador</span><input id="pf-carpeta" type="text" placeholder="C:\Claude\…"></label>
+          <p class="ed-nota">Sense conversa, en tocar el projecte se n’obre una de nova en aquesta carpeta.</p>
+          <div id="pf-altres">
+            <span class="etiqueta">Altres enllaços</span>
+            <ul class="pf-elements" id="pf-elements"></ul>
             <div class="pf-afegeix-camps">
-              <input id="pf-enllac-nom" type="text" maxlength="50" placeholder="Nom (Full de dades…)" aria-label="Nom de l’enllaç">
+              <input id="pf-enllac-nom" type="text" maxlength="50" placeholder="Nom" aria-label="Nom de l’enllaç">
               <input id="pf-enllac-url" type="text" placeholder="https://… o C:\Users\…" aria-label="Enllaç o carpeta">
-              <button type="submit" class="boto-text" aria-label="Afegeix l’enllaç"><svg class="ic"><use href="#i-mes"/></svg></button>
+              <button type="button" class="boto-text" id="pf-afegeix" aria-label="Afegeix l’enllaç"><svg class="ic"><use href="#i-mes"/></svg></button>
             </div>
-            <p class="pf-error" id="pf-enllac-error" role="alert"></p>
-          </form>
-        </div>
-        <div>
-          <span class="etiqueta">Converses amb Claude</span>
-          <ul class="pf-converses" id="pf-converses"></ul>
-          <label class="camp ample"><span class="etiqueta">Enllaç de la conversa, si vols posar-lo tu</span><input id="pf-conversa" type="url" placeholder="https://claude.ai/code/session_…" autocomplete="off"></label>
-          <label class="camp ample"><span class="etiqueta">Carpeta a l’ordinador</span><input id="pf-carpeta" type="text" placeholder="C:\Users\Pol\projectes\…" autocomplete="off"></label>
-          <div class="pf-accions">
-            <button class="opcio" role="switch" id="pf-fixat" aria-checked="false"><span>Sempre a dalt de tot</span><span class="commutador" aria-hidden="true"></span></button>
-            <button class="boto-text" id="pf-amaga">Amaga el projecte</button>
           </div>
         </div>
+        <div>
+          <span class="etiqueta">Color</span>
+          <div class="ed-colors" id="pf-colors"></div>
+          <span class="etiqueta ed-sep">Icona</span>
+          <div class="ed-icones" id="pf-icones"></div>
+        </div>
       </div>
-    </div>
+    </form>
   </div>
 
   <!-- Editor d'un botó -->
@@ -493,6 +485,7 @@
             <span class="etiqueta">Avisos</span>
             <button class="opcio" role="switch" id="a-vibra" aria-checked="true"><span>Vibra quan Claude acaba o t’espera</span><span class="commutador" aria-hidden="true"></span></button>
             <button class="opcio" role="switch" id="a-so" aria-checked="false"><span>Fes un so suau</span><span class="commutador" aria-hidden="true"></span></button>
+            <button class="opcio" role="switch" id="c-remot" aria-checked="true"><span>Respon els permisos de Claude des d’aquí</span><span class="commutador" aria-hidden="true"></span></button>
             <button class="boto-text" id="a-prova">Prova un avís</button>
           </div>
         </div>
@@ -504,6 +497,11 @@
               <label class="camp"><span class="etiqueta">De</span><input type="time" id="a-nit-inici" value="23:00"></label>
               <label class="camp"><span class="etiqueta">Fins a</span><input type="time" id="a-nit-fi" value="07:00"></label>
             </div>
+          </div>
+          <div class="grup">
+            <span class="etiqueta">Projectes i Claude</span>
+            <button class="opcio" role="switch" id="a-envia" aria-checked="true"><span>Envia els missatges sense haver de prémer Retorn</span><span class="commutador" aria-hidden="true"></span></button>
+            <button class="boto-text" id="a-amagats">Torna a mostrar els projectes amagats</button>
           </div>
           <div class="grup">
             <span class="etiqueta">Pàgines que es veuen</span>

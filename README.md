@@ -20,7 +20,7 @@ l'ordinador, temporitzador de concentració, dictat en català i **Claude Code**
 | ![Permís](captures/permis.png) | ![Fitxa d'un projecte](captures/projecte.png) |
 | **Sistema** | **Dictat** |
 | ![Sistema](captures/sistema.png) | ![Dictat](captures/dictat.png) |
-| **Focus** | **Sessions de Claude Code** |
+| **Focus** | **Parlar amb Claude** |
 | ![Focus](captures/focus.png) | ![Claude](captures/claude.png) |
 
 Tot passa dins la wifi de casa. No hi ha cap compte ni cap servei de fora,
@@ -83,7 +83,7 @@ de Claude Code que tinguis obertes. A partir d'aquí:
   quina t'espera i què està fent («Editant finances.html»).
 
 Si no vols que el mòbil et pregunti (per exemple, quan ets davant
-l'ordinador), apaga **Respon els permisos des d'aquí** a la pàgina Claude del mòbil.
+l'ordinador), apaga **Respon els permisos de Claude des d'aquí** als Ajustos del mòbil.
 
 Per desenllaçar-ho: `npm.cmd run treu-hooks`. L'instal·lador només toca les
 seves línies de `~/.claude/settings.json` i el primer cop en desa una còpia
@@ -94,32 +94,25 @@ simplement no arriben.
 
 ## Projectes
 
-Un botó per a cada projecte que fas amb Claude Code. **Toca'l i a l'ordinador
-s'obre la conversa amb Claude i tot el que necessites**: la web publicada, el
-README, el CLAUDE.md, els altres documents i els enllaços que hi hagis afegit.
+Un botó per a cada projecte que fas amb Claude, amb la seva icona i el seu color.
+**Toca'l i a l'ordinador s'obre la conversa**, dins l'app de Claude; la tauleta
+passa a la pàgina **Claude**, a punt perquè li diguis què ha de fer. Si el projecte
+encara no té cap conversa, se n'obre una de nova a la seva carpeta.
 
-**Es troben sols.** Guaita mira els repositoris de GitHub de `poldpm` i de
-`poldpm-apps`. Les converses de Claude Code al web (i al mòbil) deixen l'enllaç
-de la conversa a cada commit (`Claude-Session: https://claude.ai/code/session_…`),
-i així Guaita sap quina és l'última conversa de cada projecte, i les anteriors.
-Es torna a mirar cada 15 minuts, o quan toques el botó ↻.
+- **Categories**: les pestanyes de dalt. Amb el llapis en pots crear, canviar-ne el
+  nom o esborrar-ne. Els projectes d'una categoria esborrada queden a **Tots**.
+- **La fitxa**: mantén premut un projecte (o toca'l amb el llapis activat) per
+  canviar-ne el nom, la icona, el color, la categoria, la conversa i la carpeta, i
+  per afegir-hi enllaços: el full de càlcul, la carpeta del Drive…
+- **L'enllaç de la conversa** és el de la barra d'adreces de claude.ai/code
+  (`https://claude.ai/code/session_…`). És més còmode enganxar-lo des de
+  l'ordinador, obrint Guaita al navegador (`http://localhost:7777`).
+- Un quadradet en un projecte vol dir que Claude hi treballa, o que t'espera (ocre).
 
-Amb el botó **···** de cada projecte:
-
-- tries què s'obre quan el toques (la pàgina del repositori, per exemple, ve desmarcada);
-- obres una sola cosa, o una conversa anterior;
-- hi afegeixes enllaços: el full de càlcul, la carpeta del Drive, una carpeta de l'ordinador…;
-- el fixes a dalt de tot, o l'amagues.
-
-Amb el **+** hi afegeixes un projecte que no és a GitHub. Al web i al mòbil,
-l'enllaç de la conversa és el de la barra d'adreces de claude.ai/code. És més
-còmode fer-ho des de l'ordinador, obrint Guaita al navegador (`http://localhost:7777`).
-
-> **Converses de l'app d'escriptori.** Claude no permet obrir des de fora una
-> conversa concreta de l'app d'escriptori (només les del web tenen enllaç).
-> Per a aquests projectes, posa-hi la carpeta: s'obrirà la carpeta i la resta
-> d'enllaços. Si a l'app fas servir *Continue in cloud*, la conversa passa al web
-> i ja té enllaç. Si l'app activa els hooks de Guaita, la carpeta s'hi afegeix sola.
+**També es troben sols.** Guaita mira els repositoris de GitHub de `poldpm` i de
+`poldpm-apps`, i en treu l'última conversa dels commits
+(`Claude-Session: https://claude.ai/code/session_…`). Surten a **Tots** fins que els
+poses en una categoria o els amagues.
 
 **Repositoris privats.** Sense token, Guaita només veu els públics. Per veure-hi
 també els privats, crea un token a GitHub (*Settings → Developer settings →
@@ -175,6 +168,17 @@ A la pàgina **Dia** hi ha Campdevànol i Vic: la previsió de les properes 24 h
 les ràfegues, a quina hora surt i es pon el sol, l'**isozero** i com serà demà.
 Toca la gràfica per veure una hora concreta. Els llocs es canvien a `config.json`
 (`temps.llocs`); el primer és el que surt a l'inici.
+
+## Parlar amb Claude
+
+A la pàgina **Claude** tries amb qui vols parlar, dictes o escrius el missatge i toques
+**Envia**: l'ordinador obre aquella conversa, hi escriu el text i l'envia. Abans
+d'escriure, Guaita comprova que al davant hi hagi Claude; si no hi és, no escriu res.
+Una **conversa nova** s'obre amb el text a punt, però l'has d'enviar tu a l'ordinador.
+
+Als Ajustos pots fer que només escrigui el text, sense enviar-lo. A la dreta es veu
+què fa Claude Code a l'ordinador. Les converses del núvol es poden obrir, però
+Guaita no pot saber si treballen o si t'esperen.
 
 ## Dictat en català
 
@@ -304,7 +308,7 @@ reinicia Guaita.
   "temps": { "llocs": [ { "nom": "Campdevànol", "lat": 42.22, "lon": 2.17 }, { "nom": "Vic", "lat": 41.93, "lon": 2.25 } ] },
   "agenda": { "calendaris": [ { "nom": "Personal", "ics": "" } ] },   // vegeu «L'agenda»
   "dictat": { "actiu": true },
-  "projectes": { "github": ["poldpm", "poldpm-apps"], "token": "" },   // vegeu «Projectes»
+  "projectes": { "github": ["poldpm", "poldpm-apps"], "token": "", "perfilChrome": "Default" },   // vegeu «Projectes»
   "claude": { "esperaMaxima": 300 },   // segons que el mòbil espera un permís
 }
 ```

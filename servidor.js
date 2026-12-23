@@ -270,6 +270,14 @@ async function gestiona(req, res) {
     case '/api/projectes/obre':
       return json(res, 200, await projectes.obre(String(cos.id || ''), cos.clau ? String(cos.clau) : null));
 
+    // Obre la conversa del projecte (o una de nova) i hi escriu el que has dictat.
+    case '/api/projectes/envia':
+      if (!cfg.dictat?.actiu) return json(res, 403, { error: 'El dictat està desactivat a config.json.' });
+      return json(res, 200, await projectes.envia(cos.id ? String(cos.id) : null, cos.text, !!cos.retorn));
+
+    case '/api/projectes/grup':
+      return json(res, 200, { ...projectes.desaGrup(cos), llista: projectes.llista() });
+
     // Les respostes porten la llista ja actualitzada: el mòbil no ha d'esperar el flux.
     case '/api/projectes/desa':
       return json(res, 200, { ...projectes.desaProjecte(cos), llista: projectes.llista() });

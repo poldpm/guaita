@@ -4,6 +4,8 @@ $ErrorActionPreference = 'SilentlyContinue'
 Add-Type -Namespace Guaita -Name W -MemberDefinition @'
 [DllImport("user32.dll")] public static extern void keybd_event(byte vk, byte scan, uint flags, System.UIntPtr extra);
 [DllImport("user32.dll")] public static extern int SendMessage(int hWnd, int msg, int wParam, int lParam);
+[DllImport("user32.dll")] public static extern System.IntPtr GetForegroundWindow();
+[DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(System.IntPtr hWnd, out uint pid);
 '@
 function Tecla([byte]$vk) { [Guaita.W]::keybd_event($vk, 0, 1, [System.UIntPtr]::Zero); [Guaita.W]::keybd_event($vk, 0, 3, [System.UIntPtr]::Zero) }
 function Prem([byte]$vk) { [Guaita.W]::keybd_event($vk, 0, 0, [System.UIntPtr]::Zero); [Guaita.W]::keybd_event($vk, 0, 2, [System.UIntPtr]::Zero) }
@@ -36,6 +38,14 @@ while ($null -ne ($l = [Console]::In.ReadLine())) {
     continue
   }
   if ($l -match '^tecles ([0-9,]+)$') { Combinacio ([int[]]($Matches[1].Split(','))); continue }
+  if ($l -eq 'davant') {
+    # Quin programa te el focus: abans d'escriure en una conversa, Guaita comprova que sigui Claude o el navegador.
+    $idp = [uint32]0; $nom = ''
+    [Guaita.W]::GetWindowThreadProcessId([Guaita.W]::GetForegroundWindow(), [ref]$idp) | Out-Null
+    if ($idp) { $nom = (Get-Process -Id $idp).ProcessName }
+    [Console]::Out.WriteLine("davant $nom")
+    continue
+  }
   switch ($l) {
     'play'            { Tecla 0xB3 }
     'seguent'         { Tecla 0xB0 }
