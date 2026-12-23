@@ -611,15 +611,27 @@ svg.ic.ple { fill: currentColor; stroke: none; }
 
 /* ───────────── Capes: permís, avís, nit, ajustos ───────────── */
 .capa { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 20; }
-.permis {
+/* Finestres al mig amb el fons enfosquit: el permís que demana Claude i els seus avisos. */
+.permis, .missatge { background: rgba(13, 25, 30, .66); display: grid; place-items: center; padding: calc(var(--u) * 4) calc(var(--gutter) + var(--sa-r)) calc(var(--u) * 4) calc(var(--gutter) + var(--sa-l)); animation: apareix .18s ease-out; }
+.missatge { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 16; }
+.pm-caixa, .ms-caixa {
+  position: relative; width: 100%; max-width: calc(var(--u) * 150); max-height: 100%; min-height: 0;
+  display: flex; flex-direction: column; gap: calc(var(--u) * 3);
+  padding: calc(var(--u) * 5) calc(var(--u) * 6) calc(var(--u) * 4);
   background: var(--camp);
-  display: grid;
-  grid-template-rows: auto auto 1fr auto;
-  padding: calc(var(--u) * 6) calc(var(--gutter) + var(--sa-r)) calc(var(--u) * 5) calc(var(--gutter) + var(--sa-l));
-  gap: calc(var(--u) * 3);
-  animation: entra .22s ease-out;
 }
-.permis::before { content: ''; position: absolute; top: 0; right: 0; bottom: auto; left: 0; height: 3px; background: var(--ocre); transform-origin: left; transform: scaleX(var(--queda, 1)); transition: transform 1s linear; }
+.pm-caixa > *, .ms-caixa > * { flex: none; }
+.pm-caixa::before, .ms-caixa::before { content: ''; position: absolute; top: 0; right: 0; left: 0; height: 4px; background: var(--ocre); }
+.pm-caixa::before { transform-origin: left; transform: scaleX(var(--queda, 1)); transition: transform 1s linear; }
+.missatge.acabat .ms-caixa::before { background: var(--t3); }
+.missatge.acabat .pm-cap .etiqueta { color: var(--t4); }
+.missatge h2 { margin: 0; font: 600 calc(var(--u) * 7.5) / 1.1 var(--f-text); letter-spacing: -.01em; overflow-wrap: break-word; }
+.ms-encarrec { margin: 0; padding-bottom: calc(var(--u) * 3); border-bottom: 1px solid var(--fil); color: var(--tinta-2); font-size: calc(var(--ue) * 3.7); line-height: 1.4; }
+.ms-caixa > .ms-text { flex: 0 1 auto; min-height: calc(var(--u) * 12); overflow-y: auto; font-size: calc(var(--ue) * 3.95); line-height: 1.42; white-space: pre-wrap; overflow-wrap: break-word; }
+.ms-botons { border-top: 1px solid var(--fil); padding-top: calc(var(--u) * 3); display: flex; align-items: center; justify-content: flex-end; gap: calc(var(--u) * 3); }
+.ms-botons .pm-mes { margin: 0 auto 0 0; }
+.ms-botons .boto-text { min-width: calc(var(--u) * 34); height: calc(var(--u) * 12); display: grid; place-items: center; }
+@keyframes apareix { from { opacity: 0; } }
 .pm-cap { display: flex; align-items: center; gap: calc(var(--u) * 3); }
 .pm-cap .etiqueta { color: var(--ocre); }
 .pm-cap .projecte { font: 500 calc(var(--u) * 2.75) / 1 var(--f-text); letter-spacing: .14em; text-transform: uppercase; color: var(--tinta); }
@@ -631,10 +643,10 @@ svg.ic.ple { fill: currentColor; stroke: none; }
   background: var(--blanc); border: 1px solid var(--fil);
   font: 400 calc(var(--u) * 3.8) / 1.45 var(--f-text);
   white-space: pre-wrap; word-break: break-word;
-  overflow-y: auto; min-height: 0; max-height: 100%;
-  align-self: start;
+  overflow-y: auto;
   user-select: text; -webkit-user-select: text;
 }
+.pm-caixa > .pm-detall { flex: 0 1 auto; min-height: calc(var(--u) * 12); }
 .pm-botons { display: grid; grid-template-columns: 1fr 1.4fr; gap: calc(var(--u) * 3); }
 .pm-botons button { height: calc(var(--u) * 15); font: 600 calc(var(--u) * 4.8) / 1 var(--f-text); display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * 2); }
 .pm-botons .ic { font-size: calc(var(--u) * 5.6); stroke-width: 2; }

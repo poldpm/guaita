@@ -284,6 +284,21 @@
     <span class="tanca-avis" aria-hidden="true"><svg class="ic"><use href="#i-creu"/></svg></span>
   </button>
 
+  <!-- Avís de Claude: una finestra al mig, amb el fons enfosquit. Es queda fins que la tanques. -->
+  <div class="missatge" id="missatge" role="alertdialog" aria-modal="true" aria-labelledby="ms-projecte" hidden>
+    <div class="ms-caixa">
+      <div class="pm-cap"><span class="etiqueta" id="ms-que"></span><span class="compte" id="ms-hora"></span></div>
+      <h2 id="ms-projecte"></h2>
+      <p class="ms-encarrec" id="ms-encarrec"></p>
+      <div class="ms-text" id="ms-text"></div>
+      <div class="ms-botons">
+        <span class="pm-mes" id="ms-mes"></span>
+        <button class="boto-text" id="ms-ves">Ves a Claude</button>
+        <button class="boto-text primari" id="ms-tanca">D’acord</button>
+      </div>
+    </div>
+  </div>
+
   <div class="canvi" id="canvi" role="status" hidden>
     <span id="canvi-text"></span>
     <button class="boto-text" id="canvi-queda">Queda’t aquí</button>
@@ -296,15 +311,17 @@
 
   <!-- Permís de Claude -->
   <div class="capa permis" id="permis" role="alertdialog" aria-modal="true" aria-labelledby="pm-titol" hidden>
-    <div class="pm-cap"><span class="etiqueta">Claude et demana permís</span><span class="projecte" id="pm-projecte"></span><span class="compte" id="pm-compte"></span></div>
-    <h2 id="pm-titol"></h2>
-    <pre class="pm-detall" id="pm-detall"></pre>
-    <div>
-      <div class="pm-botons">
-        <button class="denega" id="pm-denega"><svg class="ic"><use href="#i-creu"/></svg>Denega</button>
-        <button class="permet" id="pm-permet"><svg class="ic"><use href="#i-comprova"/></svg>Permet</button>
+    <div class="pm-caixa">
+      <div class="pm-cap"><span class="etiqueta">Claude et demana permís</span><span class="projecte" id="pm-projecte"></span><span class="compte" id="pm-compte"></span></div>
+      <h2 id="pm-titol"></h2>
+      <pre class="pm-detall" id="pm-detall"></pre>
+      <div>
+        <div class="pm-botons">
+          <button class="denega" id="pm-denega"><svg class="ic"><use href="#i-creu"/></svg>Denega</button>
+          <button class="permet" id="pm-permet"><svg class="ic"><use href="#i-comprova"/></svg>Permet</button>
+        </div>
+        <p class="pm-mes" id="pm-mes" hidden></p>
       </div>
-      <p class="pm-mes" id="pm-mes" hidden></p>
     </div>
   </div>
 
@@ -494,7 +511,6 @@
           </div>
           <div class="grup">
             <span class="etiqueta">Canvi automàtic de pàgina</span>
-            <button class="opcio" role="switch" id="r-claude" aria-checked="true"><span>Quan Claude t’espera, ves a Claude</span><span class="commutador" aria-hidden="true"></span></button>
             <button class="opcio" role="switch" id="r-agenda" aria-checked="true"><span>5 minuts abans d’una cita, avisa i ves a Dia</span><span class="commutador" aria-hidden="true"></span></button>
             <button class="opcio" role="switch" id="r-mati" aria-checked="true"><span>Els matins de feiner (7–9 h), comença per Dia</span><span class="commutador" aria-hidden="true"></span></button>
             <button class="opcio" role="switch" id="r-cpu" aria-checked="true"><span>Si el processador va al màxim, ves a Sistema</span><span class="commutador" aria-hidden="true"></span></button>

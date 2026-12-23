@@ -192,13 +192,19 @@ Claude Code), i si vols, també prem Retorn.
 
 Si no el vols, posa `"dictat": { "actiu": false }` a `config.json`.
 
+## Avisos de Claude
+
+Quan Claude acaba o t'espera, surt una finestra al mig de la pantalla amb el fons
+enfosquit: el projecte, què li havies demanat i què et diu. S'hi queda fins que la
+tanques o fins que contestes a l'ordinador. Els permisos surten igual, amb els botons
+per permetre o denegar.
+
 ## Canvi automàtic de pàgina
 
 El panell canvia sol de pàgina quan passa alguna cosa, sempre amb 3 segons
 d'avís i un botó **Queda't aquí**. Si l'estàs tocant, espera que acabis. Es
 configura a *Ajustos*, un interruptor per cosa:
 
-- Quan Claude t'espera → pàgina **Claude**.
 - 5 minuts abans d'una cita → avís, vibració i pàgina **Dia**.
 - Els matins de feiner (7–9 h) → comença per **Dia** (l'agenda i el temps abans de sortir cap a Vic).
 - Si el processador va al màxim més de 15 segons → pàgina **Sistema**.

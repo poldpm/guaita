@@ -31,7 +31,7 @@ rellotge. També és el panell de l'ordinador i de Claude Code. Tot en català.
 
 ## Com comprovar un canvi
 
-- `npm test`: proves del lector de calendaris i dels botons.
+- `npm test`: proves del lector de calendaris, dels botons, del cable i dels avisos de Claude.
 - `npm start` i obrir `http://localhost:7777/?demo` al navegador, en horitzontal
   (1280 × 720 és la tauleta; `?antic` imita el seu navegador; 844 × 390, un mòbil;
   mirar també 640 × 360 i en vertical).

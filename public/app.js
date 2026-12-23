@@ -33,7 +33,7 @@
     vibra: true, so: false, nitAuto: true, nitInici: '23:00', nitFi: '07:00',
     fTreball: 25, fDescans: 5, fLlarg: 15, dictatRetorn: false,
   }, LS.get('ajustos', {}));
-  ajustos.regles = Object.assign({ claude: true, agenda: true, mati: true, cpu: true, musica: false }, ajustos.regles || {});
+  ajustos.regles = Object.assign({ agenda: true, mati: true, cpu: true, musica: false }, ajustos.regles || {});
   function desaAjustos() { LS.set('ajustos', ajustos); }
   // Des que la tauleta fa de botonera, la pàgina no ha de canviar sola mentre hi busques un botó:
   // només ho fa si Claude t'espera. La resta es pot tornar a activar als Ajustos.
@@ -1638,6 +1638,7 @@
     $('nit-sota').classList.toggle('viu', !!(s && s.estat === 'espera'));
     pintaAvisador();
     pintaPermis();
+    retiraMissatges();
   }
   function pintaAvisador() {
     $('avisador-claude').hidden = !(E.avisosNoVistos > 0 || pendentsVius().length);
@@ -1710,6 +1711,47 @@
   }
   $('avis').addEventListener('click', function () { $('avis').hidden = true; if (avisPagina >= 0) vesA(avisPagina, true); });
 
+  // Els avisos de Claude surten en una finestra al mig i s'hi queden fins que els tanques.
+  // Si n'arriben més, fan cua; un de nou de la mateixa sessió substitueix el que hi havia.
+  var missatges = [];
+  function mostraMissatge(a) {
+    var clau = a.sessio || a.projecte;
+    missatges = missatges.filter(function (m) { return m.clau !== clau; });
+    missatges.push({ clau: clau, sessio: a.sessio, t: ara(), tipus: a.tipus, projecte: a.projecte, encarrec: a.encarrec, text: a.text });
+    // Qui t'espera passa davant de qui ja ha acabat.
+    missatges.sort(function (x, y) { return (x.tipus === 'espera' ? 0 : 1) - (y.tipus === 'espera' ? 0 : 1) || x.t - y.t; });
+    pintaMissatge();
+  }
+  function pintaMissatge() {
+    var m = missatges[0], el = $('missatge');
+    if (!m) { el.hidden = true; return; }
+    var espera = m.tipus === 'espera', mes = missatges.length - 1;
+    el.classList.toggle('acabat', !espera);
+    posaText('ms-que', espera ? 'Claude t’espera a l’ordinador' : 'Claude ha acabat');
+    posaText('ms-hora', fmtH(m.t));
+    posaText('ms-projecte', m.projecte);
+    posaText('ms-encarrec', m.encarrec ? 'Li havies demanat: «' + m.encarrec + '»' : '');
+    $('ms-encarrec').hidden = !m.encarrec;
+    posaText('ms-text', m.text || (espera ? 'Necessita la teva resposta.' : 'Ha acabat la tasca.'));
+    $('ms-text').scrollTop = 0;
+    posaText('ms-mes', mes > 0 ? 'I ' + mes + (mes === 1 ? ' avís més' : ' avisos més') : '');
+    $('ms-ves').hidden = P.claude == null || E.pagina === P.claude;
+    el.hidden = false;
+  }
+  function tancaMissatge() { missatges.shift(); pintaMissatge(); }
+  // Si ja has contestat a l'ordinador i Claude torna a treballar, l'avís sobra.
+  function retiraMissatges() {
+    if (!missatges.length) return;
+    var abans = missatges.length;
+    missatges = missatges.filter(function (m) {
+      return !m.sessio || !E.claude.sessions.some(function (s) { return s.id === m.sessio && s.estat === 'treballant'; });
+    });
+    if (missatges.length !== abans) pintaMissatge();
+  }
+  $('ms-tanca').addEventListener('click', tancaMissatge);
+  $('ms-ves').addEventListener('click', function () { tancaMissatge(); vesA(P.claude, true); });
+  $('missatge').addEventListener('click', function (ev) { if (ev.target === this) tancaMissatge(); });
+
   function rebAvis(a) {
     if (a.tipus === 'permis') return; // es mostra amb la capa de permís
     if (E.pagina !== P.claude) { E.avisosNoVistos++; pintaAvisador(); }
@@ -1717,12 +1759,11 @@
     if (a.tipus === 'acabat') {
       vibra([70, 90, 70]);
       so('acabat');
-      mostraAvis({ tipus: 'acabat', titol: 'Claude ha acabat · ' + a.projecte, text: a.text });
+      mostraMissatge(a);
     } else if (a.tipus === 'espera') {
       vibra([200, 120, 200]);
       so('espera');
-      mostraAvis({ tipus: 'espera', titol: 'Claude t’espera · ' + a.projecte, text: 'Mira l’ordinador: necessita la teva resposta.' });
-      if (ajustos.regles.claude) canviaA(P.claude, 'Claude t’espera', true);
+      mostraMissatge(a);
     }
   }
 
@@ -1760,7 +1801,7 @@
   }
   function canviaA(pagina, motiu, urgent) {
     if (pagina == null || E.pagina === pagina) return;
-    if (!$('permis').hidden || !$('ajustos').hidden || !$('dictat').hidden || !$('clau').hidden || !$('projecte').hidden || !$('calendaris').hidden || !$('editor').hidden || editant) return;
+    if (!$('missatge').hidden || !$('permis').hidden || !$('ajustos').hidden || !$('dictat').hidden || !$('clau').hidden || !$('projecte').hidden || !$('calendaris').hidden || !$('editor').hidden || editant) return;
     if (!$('nit').hidden && !urgent) return;
     if (!urgent && Date.now() - darrerCanviAuto < 60e3) return;
     if (Date.now() - darrerToc < 15e3) {
@@ -2057,7 +2098,7 @@
   commutador('a-vibra', 'vibra');
   commutador('a-so', 'so');
   commutador('a-nit-auto', 'nitAuto');
-  var REGLES_UI = [['r-claude', 'claude'], ['r-agenda', 'agenda'], ['r-mati', 'mati'], ['r-cpu', 'cpu'], ['r-musica', 'musica']];
+  var REGLES_UI = [['r-agenda', 'agenda'], ['r-mati', 'mati'], ['r-cpu', 'cpu'], ['r-musica', 'musica']];
   REGLES_UI.forEach(function (x) {
     $(x[0]).addEventListener('click', function () {
       ajustos.regles[x[1]] = !ajustos.regles[x[1]];
@@ -2571,7 +2612,7 @@
       s.estat = 'acabada'; s.darrer = t;
       E.claude.registre.unshift({ t: t, tipus: 'acabat', projecte: s.projecte, text: 'He afegit el mode nit i ara el rellotge es mou sol perquè no quedi marcat.' });
       pintaClaude();
-      rebAvis({ tipus: 'acabat', projecte: s.projecte, text: 'He afegit el mode nit i ara el rellotge es mou sol perquè no quedi marcat.' });
+      rebAvis({ tipus: 'acabat', sessio: s.id, projecte: s.projecte, encarrec: s.encarrec, text: 'He afegit el mode nit i ara el rellotge es mou sol perquè no quedi marcat.\n\n• S’activa a les 23 h si no toques la pantalla.\n• Un toc torna a la pantalla normal.\n• L’horari es canvia a Ajustos.\n\nFalta que el provis aquesta nit a la tauleta.' });
     } else if (que === 'permis') {
       var id = 'p' + t;
       E.claude.sessions[0].estat = 'espera';

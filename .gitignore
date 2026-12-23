@@ -8,6 +8,7 @@ hook.log
 calendaris/
 hook.log.vell
 botons.json
+botons.copia-*.json
 botons.json.tmp
 botons.espatllat-*.json
 platform-tools/
