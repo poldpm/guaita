@@ -7,3 +7,6 @@ diagnostic.log
 hook.log
 calendaris/
 hook.log.vell
+botons.json
+botons.json.tmp
+botons.espatllat-*.json

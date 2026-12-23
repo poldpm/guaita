@@ -1,13 +1,17 @@
 # Guaita
 
-El mòbil vell, posat dret al costat del monitor, convertit en el panell de
-l'ordinador: rellotge, la teva agenda, el temps de muntanya, els teus
-**projectes** (un botó obre la conversa amb Claude i tots els documents), música,
-CPU i memòria en directe, botons per obrir programes, temporitzador de
-concentració, dictat en català i, sobretot, **Claude Code**. El mòbil vibra quan Claude acaba,
-i quan et demana permís hi pots dir que sí o que no des del mateix mòbil.
+Una tauleta o un mòbil vell, al costat del monitor, convertit en una botonera
+de l'ordinador, com una Stream Deck: **botons que fas tu** per obrir un perfil de
+Chrome, l'app de Claude, una web, una carpeta o qualsevol programa, prémer una
+combinació de tecles, escriure un text o controlar el volum. A més, rellotge,
+música, la teva agenda, el temps de muntanya, els teus **projectes**, l'estat de
+l'ordinador, temporitzador de concentració, dictat en català i **Claude Code**.
 
-![Pàgina d'inici](captures/inici.png)
+![Pàgina d'inici, amb el rellotge i els botons](captures/inici.png)
+
+| Pàgines de botons | L'editor d'un botó |
+|---|---|
+| ![Botons](captures/botons.png) | ![Editor](captures/editor.png) |
 
 | Projectes | Dia: agenda i temps de muntanya |
 |---|---|
@@ -245,6 +249,36 @@ la que s'obre amb `Win + R` → `shell:startup`.)
 `iniciar.command`. **Linux:** afegeix `iniciar.sh` a les aplicacions d'inici
 del teu escriptori.
 
+## Els botons
+
+A l'inici n'hi caben 12, al costat del rellotge. A la pestanya *Botons* pots tenir
+més pàgines, de 15 botons cada una.
+
+- **Editar-los:** toca el llapis de baix a la dreta (o mantén premut un botó).
+  Toca un lloc buit per fer-ne un, un botó per canviar-lo, i arrossega'l per
+  moure'l. En acabar, toca la marca ✓.
+- **Amb teclat és més còmode:** a la finestra de Guaita hi ha l'enllaç «Per obrir
+  el panell en aquest ordinador». El que hi canviïs surt a la tauleta a l'instant.
+- **Aspecte:** nom, color i icona, o una imatge teva.
+
+| Què fa | Detalls |
+|---|---|
+| Perfil de Chrome | Tria el perfil d'una llista i, si vols, les webs que s'hi han d'obrir (més d'una alhora) |
+| Programa | Tria'l de la llista de programes del menú d'Inici |
+| Web | Amb el navegador de sempre o amb un perfil de Chrome |
+| Carpeta o fitxer | La ruta sencera, com ara `C:\Claude` |
+| Tecles | Ctrl, Maj, Alt, Windows i una tecla (a Windows i Linux) |
+| Escriu un text | Al lloc on tinguis el cursor, amb Retorn o sense |
+| Volum, música… | També captura de pantalla, mostrar l'escriptori, bloquejar… |
+| Pàgina de botons | Porta a una altra pàgina, com una carpeta |
+
+Es guarden a `botons.json`, a cada ordinador. Si algun botó ha d'executar una
+ordre teva, escriu-la en aquest fitxer amb Guaita tancat
+(`"tipus": "propi", "accio": { "ordre": "…" }`): des del panell no se'n poden
+escriure, per seguretat.
+
+A *Ajustos → Pàgines que es veuen* pots amagar les pestanyes que no facis servir.
+
 ## Personalitzar-ho
 
 Tot és a `config.json`, que es crea sol el primer cop. Després de canviar-lo,
@@ -260,37 +294,29 @@ reinicia Guaita.
   "dictat": { "actiu": true },
   "projectes": { "github": ["poldpm", "poldpm-apps"], "token": "" },   // vegeu «Projectes»
   "claude": { "esperaMaxima": 300 },   // segons que el mòbil espera un permís
-  "dreceres": [ ... ]           // els 12 botons de la pàgina Dreceres
 }
 ```
 
-Cada drecera té `id`, `nom`, `icona` i una d'aquestes accions:
-
-| Clau | Què fa | Exemple |
-|---|---|---|
-| `obre` | Obre un programa | `"wt"`, `"explorer"`, `"code"`, `"spotify:"` |
-| `url` | Obre una web | `"https://classroom.google.com"` |
-| `accio` | Acció de Guaita | `silenci`, `volum-amunt`, `volum-avall`, `apagar-pantalla`, `bloquejar` |
-| `ordre` | Executa una ordre teva | `"\"C:/Programes/Bambu Studio/bambu-studio.exe\""` |
-
-Icones disponibles: `terminal`, `carpeta`, `carpeta-nuvol`, `codi`, `musica`,
-`correu`, `aula`, `cadenat`, `silenci`, `volum-avall`, `volum-amunt`,
-`pantalla`, `web`.
+(Fins a la versió 1.1 els botons eren a `dreceres`, dins de `config.json`. El
+primer cop que s'obre la 2.0 es copien a `botons.json`; a partir d'aquí,
+`dreceres` ja no es fa servir.)
 
 ## Seguretat
 
 - El panell només respon a qui té la **clau** (8 caràcters, surt a la finestra).
   Després de 10 intents dolents, aquella adreça queda bloquejada 10 minuts.
 - Els avisos de Claude Code només s'accepten des del mateix ordinador.
-- Les dreceres només fan el que hi ha escrit a `config.json`. El mòbil no pot
-  executar res que no hi sigui.
+- Qui té la clau pot fer botons que obrin programes, webs, carpetes i fitxers
+  d'aquest ordinador, i que hi premin tecles o hi escriguin text: no la
+  comparteixis. Els programes i els perfils només es poden triar de la llista que
+  dona l'ordinador.
 - El **dictat** escriu a la finestra que tingui el cursor. Si és un terminal i
   marques *Prem Retorn després*, el que escriguis s'executa: compte on deixes el
   cursor. Es pot desactivar a `config.json`.
 - La connexió per wifi no va xifrada: la clau protegeix el panell dins la xarxa
   de casa, però no és per fer-lo servir en una wifi pública. Per cable USB no
   surt del cable.
-- `config.json` i `dades.json` no es pugen mai a GitHub (són a `.gitignore`).
+- `config.json`, `botons.json` i `dades.json` no es pugen mai a GitHub (són a `.gitignore`).
 - A part de dues llibreries conegudes d'npm (`systeminformation` i `qrcode-terminal`),
   tot el codi és en aquesta carpeta i es pot llegir.
 
