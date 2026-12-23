@@ -46,7 +46,7 @@
   // Les pàgines que es veuen, en l'ordre d'index.html: P.dia és la seva posició, o undefined si
   // s'ha amagat als Ajustos. L'inici i els botons hi són sempre.
   var P = {};
-  var AMAGABLES = [['dia', 'Dia'], ['projectes', 'Projectes'], ['sistema', 'Sistema'], ['focus', 'Focus'], ['claude', 'Claude']];
+  var AMAGABLES = [['dia', 'Dia'], ['projectes', 'Projectes'], ['claude', 'Claude'], ['sistema', 'Sistema'], ['focus', 'Focus']];
   function calculaPagines() {
     var amagades = ajustos.amagades || [], n = 0;
     P = {};
