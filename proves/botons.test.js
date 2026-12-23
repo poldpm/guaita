@@ -104,3 +104,14 @@ test('un botons.json espatllat es guarda a part i no atura Guaita', (t) => {
   try { assert.ok(new Botons({ dreceres: DRECERES }, {}, { fitxer }).public().pagines.length); } finally { console.error = error; }
   assert.ok(fs.readdirSync(path.dirname(fitxer)).some((f) => f.includes('espatllat')));
 });
+
+test('els perfils de Chrome que faltaven s’afegeixen un sol cop', (t) => {
+  const { b } = nou(t);
+  const perfils = [{ id: 'Default', nom: 'Pol', personal: true }, { id: 'Profile 9', nom: 'Escola', personal: false }];
+  delete b.tauler.perfilsPosats;
+  b.posaPerfilsQueFalten(perfils);
+  assert.deepEqual(tots(b).filter((x) => x.tipus === 'chrome').map((x) => x.nom), ['Chrome Pol', 'Chrome Escola']);
+  b.esborraBoto(tots(b).find((x) => x.nom === 'Chrome Pol').id);
+  b.posaPerfilsQueFalten(perfils);
+  assert.equal(tots(b).filter((x) => x.tipus === 'chrome').length, 1);
+});

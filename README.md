@@ -221,18 +221,24 @@ configura a *Ajustos*, un interruptor per cosa:
 - El panell es desplaça un parell de píxels de tant en tant perquè no quedi res
   marcat a la pantalla.
 
-### Per cable USB (opcional)
+### Per cable USB (el més fiable)
 
-Amb cable, el mòbil es carrega, no depèn de la wifi, i Chrome deixa mantenir
-la pantalla encesa i fer servir el micròfon del dictat sense trucs. Cal tenir `adb` (Android Platform Tools) i la
-depuració USB activada:
+Amb cable, la tauleta es carrega, no depèn de la wifi, i Chrome deixa mantenir la
+pantalla encesa i fer servir el micròfon del dictat sense trucs. Només cal
+preparar-ho un cop:
 
-```
-adb reverse tcp:7777 tcp:7777
-```
+1. **A l'ordinador**, instal·la `adb`: obre el Terminal i escriu
+   `winget install Google.PlatformTools`. (O descomprimeix les Android Platform
+   Tools dins la carpeta de Guaita, en una carpeta `platform-tools`.)
+2. **A la tauleta**, activa la depuració USB: *Configuració → Quant a la tauleta →
+   Informació del programari*, toca set cops *Número de compilació*, torna enrere i,
+   a *Opcions de desenvolupador*, activa *Depuració USB*.
+3. Endolla-la a l'ordinador i accepta l'avís que surt a la tauleta, amb *Permet
+   sempre* marcat.
 
-i al mòbil obre `http://localhost:7777`. Cal tornar-ho a fer cada cop que es
-connecta el cable.
+A partir d'aquí, cada cop que l'endollis, Guaita la troba, obre el panell i li
+demana que no apagui la pantalla mentre carrega. Per desactivar-ho, posa
+`"cable": { "actiu": false }` a `config.json`.
 
 ## Que s'engegui sol amb l'ordinador
 
