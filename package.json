@@ -1,12 +1,12 @@
 {
   "name": "guaita",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Una tauleta vella, convertida en la botonera de l'ordinador.",
   "type": "module",
   "main": "servidor.js",
   "scripts": {
     "start": "node servidor.js",
-    "test": "node --test proves/agenda.test.js proves/botons.test.js",
+    "test": "node --test proves/agenda.test.js proves/botons.test.js proves/cable.test.js",
     "hooks": "node hooks.js instal",
     "treu-hooks": "node hooks.js treu",
     "prova-claude": "node hooks.js prova"

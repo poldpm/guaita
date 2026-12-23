@@ -16,6 +16,7 @@ import { Temps } from './lib/temps.js';
 import { Agenda, revisaAdreca, llegeixZip, DIR_CALENDARIS } from './lib/agenda.js';
 import { Projectes } from './lib/projectes.js';
 import { Botons } from './lib/botons.js';
+import { Cable } from './lib/cable.js';
 
 const { cfg } = carregaConfig();
 const dades = carregaDades();
@@ -207,6 +208,7 @@ async function gestiona(req, res) {
     });
     res.write('retry: 2000\n\n');
     res.write(`event: hola\ndata: ${JSON.stringify(estatComplet())}\n\n`);
+    res.pelCable = esLocal(req) && /Android/.test(req.headers['user-agent'] || '');
     clients.add(res);
     const des = Date.now();
     informa(req, 'rep les dades en directe');
@@ -234,8 +236,12 @@ async function gestiona(req, res) {
       return json(res, 200, { ok: await plataforma.musicaOrdre(cos.ordre) });
 
     // ── Botons ──
-    case '/api/boto':
-      return json(res, 200, await botons.executa(cos.id));
+    case '/api/boto': {
+      const r = await botons.executa(cos.id);
+      // Queda apuntat: si després passa res, se sap què s'havia premut.
+      informa(req, `ha premut «${botons.nomDe(cos.id)}»${r.ok ? '' : ` · ${r.error}`}`);
+      return json(res, 200, r);
+    }
 
     case '/api/botons/cataleg':
       return json(res, 200, await botons.cataleg());
@@ -464,6 +470,7 @@ servidor.listen(cfg.port, '0.0.0.0', async () => {
   temps.iniciar();
   agenda.iniciar();
   projectes.iniciar();
+  if (cfg.cable?.actiu !== false) new Cable({ port: cfg.port, clau: cfg.clau, connectada: () => [...clients].some((c) => c.pelCable) }).iniciar();
   botons.iniciar().catch((e) => console.error('  Botons:', e.message));
 
   const g = (s) => `\x1b[1m${s}\x1b[0m`;
@@ -507,7 +514,7 @@ servidor.listen(cfg.port, '0.0.0.0', async () => {
   console.log('');
   console.log(`  Per obrir el panell en aquest ordinador (per exemple, per fer botons amb el teclat):`);
   console.log(`  ${v(`http://localhost:${cfg.port}/?clau=${cfg.clau}`)}`);
-  console.log(`  Per cable USB (amb adb): adb reverse tcp:${cfg.port} tcp:${cfg.port}  →  http://localhost:${cfg.port}/?clau=${cfg.clau}`);
+  console.log('  Per cable USB (el més fiable): endolla la tauleta. El README explica com preparar-la el primer cop.');
   if (!agenda.calendaris.length) console.log(`  ○ L’agenda és buida. Per veure-hi el teu calendari, enganxa l’adreça iCal a config.json (README, «Agenda»).`);
   console.log(claude.enllacat
     ? `  ${v('●')} Claude Code està enllaçat.`
