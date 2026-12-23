@@ -1256,7 +1256,7 @@
   ];
   var ACCIONS_BOTO = [
     ['play', 'Reprodueix o pausa', 'play'], ['seguent', 'Cançó següent', 'seguent'], ['anterior', 'Cançó anterior', 'anterior'], ['silenci', 'Silenci', 'silenci'],
-    ['volum-avall', 'Volum −', 'volum-avall'], ['volum-amunt', 'Volum +', 'volum-amunt'], ['bloquejar', 'Bloqueja', 'cadenat'], ['apagar-pantalla', 'Apaga la pantalla', 'pantalla'], ['bloquejar-apagar', 'Bloqueja i apaga la pantalla', 'cadenat'],
+    ['volum-avall', 'Volum −', 'volum-avall'], ['volum-amunt', 'Volum +', 'volum-amunt'], ['bloquejar', 'Bloqueja', 'cadenat'], ['apagar-pantalla', 'Apaga la pantalla', 'pantalla'],
     ['captura', 'Captura de pantalla', 'captura'], ['escriptori', 'Mostra l’escriptori', 'pantalla'], ['finestres', 'Totes les finestres', 'finestres'], ['tanca-finestra', 'Tanca la finestra', 'creu'],
   ];
   var ICONES_BOTO = ['chrome', 'claude', 'web', 'escola', 'aula', 'persona', 'grup', 'casa', 'correu', 'calendari', 'xat', 'carpeta', 'carpeta-nuvol', 'doc', 'taula', 'llibre',
@@ -2530,11 +2530,11 @@
         b('b5', 'VedrunApp', 'aula', '', 'web', { webs: ['https://example.com/'] }), b('b6', 'Coordinació', 'calendari', '', 'web', { webs: ['https://example.com/'] }),
         b('b7', 'Claude', 'claude', 'taronja', 'programa', { app: 'Claude' }), b('b8', 'Explorador', 'carpeta', 'groc', 'programa', { app: 'Explorer' }),
         b('b9', 'Spotify', 'musica', 'verd', 'programa', { app: 'Spotify' }), b('b10', 'WhatsApp', 'xat', 'verd', 'programa', { app: 'WhatsApp' }),
-        b('b11', 'Bloqueja i apaga', 'cadenat', 'vermell', 'accio', { accio: 'bloquejar-apagar' }),
+        b('b11', 'Bloqueja', 'cadenat', 'vermell', 'accio', { accio: 'bloquejar' }), b('b12', 'Apaga la pantalla', 'pantalla', '', 'accio', { accio: 'apagar-pantalla' }),
       ], 12) },
       { id: 'mes', nom: 'Més', botons: omple([
-        b('b12', 'Terminal', 'terminal', '', 'programa', { app: 'Terminal' }), b('b13', 'VS Code', 'codi', 'blau', 'programa', { app: 'Code' }),
-        b('b14', 'Captura', 'captura', 'lila', 'accio', { accio: 'captura' }), b('b15', 'Bloqueja', 'cadenat', 'vermell', 'accio', { accio: 'bloquejar' }),
+        b('b13', 'Terminal', 'terminal', '', 'programa', { app: 'Terminal' }), b('b14', 'VS Code', 'codi', 'blau', 'programa', { app: 'Code' }),
+        b('b15', 'Captura', 'captura', 'lila', 'accio', { accio: 'captura' }),
       ], 15) },
     ] };
   }
