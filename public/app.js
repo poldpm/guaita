@@ -1102,11 +1102,10 @@
   });
 
   // ───────────────────────── Botons ─────────────────────────
-  // La primera pàgina surt al costat del rellotge; les altres, a la pestanya Botons.
+  // Surten al costat del rellotge.
   // Amb el llapis de baix (o mantenint premut un botó) s'editen: tocar per canviar, arrossegar per moure.
-  var editant = false, paginaBotons = null, arrossegant = false, taulerPendent = false, ignoraClic = 0;
+  var editant = false, arrossegant = false, taulerPendent = false, ignoraClic = 0;
 
-  function paginesExtra() { return E.tauler.pagines.slice(1); }
   function paginaTauler(id) { return E.tauler.pagines.filter(function (p) { return p.id === id; })[0]; }
   function botoAmbId(id) {
     var r = null;
@@ -1132,19 +1131,7 @@
   }
   function pintaTaulers() {
     if (arrossegant) { taulerPendent = true; return; }
-    var extra = paginesExtra();
-    if (!extra.some(function (p) { return p.id === paginaBotons; })) paginaBotons = extra.length ? extra[0].id : null;
     pintaTauler($('tauler-inici'), E.tauler.pagines[0]);
-    pintaTauler($('tauler'), paginaTauler(paginaBotons));
-    $('tauler-pagines').innerHTML = extra.map(function (p) {
-      return '<button data-id="' + esc(p.id) + '" aria-pressed="' + (p.id === paginaBotons) + '">' + esc(p.nom) + '</button>';
-    }).join('') + (editant ? '<button data-nova="1" aria-label="Afegeix una pàgina">' + icona('mes') + '</button>' : '');
-    $('tauler-edita').hidden = !editant || !paginaBotons;
-    $('tp-esborra').hidden = extra.length < 2;
-    var nom = $('tp-nom');
-    if (document.activeElement !== nom || nom.dataset.id !== paginaBotons) nom.value = (paginaTauler(paginaBotons) || {}).nom || '';
-    nom.dataset.id = paginaBotons || '';
-    desarma($('tp-esborra'), 'Esborra la pàgina');
   }
   function posaTauler(t) { E.tauler = t; pintaTaulers(); }
   function rebTauler(r) {
@@ -1166,21 +1153,13 @@
     pintaProjectes();
   }
   $('b-edita').addEventListener('click', function () {
-    if (!editant && E.pagina !== P.guaita && E.pagina !== P.botons && E.pagina !== P.projectes) vesA(P.botons, true);
+    if (!editant && E.pagina !== P.guaita && E.pagina !== P.projectes) vesA(P.guaita, true);
     posaEditant(!editant);
   });
 
   function premBoto(el) {
     var t = botoAmbId(el.dataset.id);
     if (!t) return;
-    if (t.boto.tipus === 'pagina') {
-      var desti = t.boto.accio.desti;
-      if (E.tauler.pagines[0].id === desti) { vesA(P.guaita, true); return; }
-      paginaBotons = desti;
-      pintaTaulers();
-      vesA(P.botons, true);
-      return;
-    }
     if (ajustos.vibra && navigator.vibrate) navigator.vibrate(15);
     api('api/boto', { id: t.boto.id }).then(function (r) {
       var ok = !!(r && r.ok);
@@ -1195,7 +1174,7 @@
     });
   }
 
-  [$('tauler-inici'), $('tauler')].forEach(function (el) {
+  [$('tauler-inici')].forEach(function (el) {
     var toc = null;
     function sota(ev) {
       var x = document.elementFromPoint(ev.clientX, ev.clientY);
@@ -1251,27 +1230,6 @@
     });
   });
 
-  // Pàgines de botons
-  $('tauler-pagines').addEventListener('click', function (ev) {
-    var b = ev.target.closest('button');
-    if (!b) return;
-    if (b.dataset.nova) {
-      api('api/botons/pagina', { accio: 'nova' }).then(function (r) {
-        if (r && r.id) paginaBotons = r.id;
-        rebTauler(r);
-      });
-      return;
-    }
-    paginaBotons = b.dataset.id;
-    pintaTaulers();
-  });
-  $('tp-nom').addEventListener('change', function () {
-    var id = this.dataset.id, nom = this.value.trim();
-    if (nom) api('api/botons/pagina', { accio: 'nom', id: id, nom: nom }).then(rebTauler);
-    else pintaTaulers();
-  });
-  $('tauler-edita').addEventListener('submit', function (ev) { ev.preventDefault(); $('tp-nom').blur(); });
-
   // Esborrar demana un segon toc.
   function arma(b) {
     if (b.classList.contains('perill')) return true;
@@ -1280,14 +1238,11 @@
     return false;
   }
   function desarma(b, text) { b.classList.remove('perill'); b.textContent = text; }
-  $('tp-esborra').addEventListener('click', function () {
-    if (arma(this)) api('api/botons/pagina', { accio: 'esborra', id: paginaBotons }).then(rebTauler);
-  });
 
   // ───────────────────────── Editor d'un botó ─────────────────────────
   var TIPUS_BOTO = [
     ['chrome', 'Perfil de Chrome', 'chrome'], ['programa', 'Programa', 'finestres'], ['web', 'Web', 'web'], ['carpeta', 'Carpeta o fitxer', 'carpeta'],
-    ['tecles', 'Tecles', 'teclat'], ['text', 'Escriu un text', 'text'], ['accio', 'Volum, música…', 'volum-amunt'], ['pagina', 'Pàgina de botons', 'graella'],
+    ['tecles', 'Tecles', 'teclat'], ['text', 'Escriu un text', 'text'], ['accio', 'Volum, música…', 'volum-amunt'],
   ];
   var ACCIONS_BOTO = [
     ['play', 'Reprodueix o pausa', 'play'], ['seguent', 'Cançó següent', 'seguent'], ['anterior', 'Cançó anterior', 'anterior'], ['silenci', 'Silenci', 'silenci'],
@@ -1326,7 +1281,6 @@
     $('ed-nom').value = b ? b.nom : '';
     $('ed-esborra').hidden = !b;
     desarma($('ed-esborra'), 'Esborra');
-    $('ed-pagina').innerHTML = opcions(E.tauler.pagines.map(function (p) { return [p.id, p.nom]; }), pagina);
     $('ed-desa').disabled = false;
     $('editor').hidden = false;
     $('editor').scrollTop = 0;
@@ -1381,7 +1335,6 @@
     else if (ed.tipus === 'accio') h = '<div class="tria" id="ec-accions">' + ACCIONS_BOTO.map(function (x) {
       return '<button type="button" data-accio="' + x[0] + '" aria-pressed="' + (x[0] === a.accio) + '">' + icona(x[2], /^(play|seguent|anterior)$/.test(x[2])) + x[1] + '</button>';
     }).join('') + '</div>';
-    else if (ed.tipus === 'pagina') h = '<label class="camp ample"><span class="etiqueta">Quina pàgina obre</span><select id="ec-desti">' + opcions(E.tauler.pagines.map(function (p) { return [p.id, p.nom]; }), a.desti || (paginesExtra()[0] || {}).id) + '</select></label>';
     else if (ed.tipus === 'propi') h = '<p class="ed-nota">Aquest botó fa una ordre escrita a mà a l’ordinador:</p><pre class="diag">' + esc(a.ordre || a.obre) + '</pre><p class="ed-nota">Des d’aquí en pots canviar el nom, l’aspecte i el lloc.</p>';
     $('ed-camps').innerHTML = h;
     if (ed.tipus === 'programa') pintaProgrames();
@@ -1402,7 +1355,6 @@
     if ($('ec-perfil')) a.perfil = v('ec-perfil');
     if ($('ec-cami')) a.cami = v('ec-cami').trim();
     if ($('ec-text')) a.text = v('ec-text');
-    if ($('ec-desti')) a.desti = v('ec-desti');
     if ($('ec-tecla')) {
       var mods = [].map.call(document.querySelectorAll('#ec-mods [aria-pressed="true"]'), function (b) { return b.dataset.mod; });
       a.tecles = v('ec-tecla') ? mods.concat(v('ec-tecla')).join('+') : '';
@@ -1429,7 +1381,6 @@
       var noms = { ctrl: 'Ctrl', shift: 'Maj', alt: 'Alt', win: 'Win' };
       nom = (a.tecles || '').split('+').map(function (k) { return noms[k] || (TECLES.filter(function (t) { return t[0] === k; })[0] || [])[1] || k.toUpperCase(); }).join('+');
     } else if (ed.tipus === 'text') nom = (a.text || '').trim().split(/\s+/).slice(0, 3).join(' ');
-    else if (ed.tipus === 'pagina') nom = (paginaTauler(a.desti) || {}).nom || '';
     ENDEVINA.some(function (x) { if (pista && x[0].test(pista)) { ic = x[1]; return true; } });
     if (!ed.nomTeu) $('ed-nom').value = nom.slice(0, 40);
     if (!ed.iconaTeva && ic) ed.icona = ic;
@@ -1509,7 +1460,7 @@
     llegeixCamps();
     posaText('ed-error', '');
     $('ed-desa').disabled = true;
-    var meu = ed, pagina = $('ed-pagina').value;
+    var meu = ed, pagina = E.tauler.pagines[0].id;
     api('api/botons/desa', {
       pagina: pagina, lloc: pagina === ed.pagina ? ed.lloc : null,
       boto: { id: ed.id, nom: $('ed-nom').value.trim(), icona: ed.icona, color: ed.color, imatge: ed.imatge, tipus: ed.tipus, accio: ed.accio },
@@ -2646,10 +2597,6 @@
         b('b9', 'Spotify', 'musica', 'verd', 'programa', { app: 'Spotify' }), b('b10', 'WhatsApp', 'xat', 'verd', 'programa', { app: 'WhatsApp' }),
         b('b11', 'Bloqueja', 'cadenat', 'vermell', 'accio', { accio: 'bloquejar' }), b('b12', 'Apaga la pantalla', 'pantalla', '', 'accio', { accio: 'apagar-pantalla' }),
       ], 12) },
-      { id: 'mes', nom: 'Més', botons: omple([
-        b('b13', 'Terminal', 'terminal', '', 'programa', { app: 'Terminal' }), b('b14', 'VS Code', 'codi', 'blau', 'programa', { app: 'Code' }),
-        b('b15', 'Captura', 'captura', 'lila', 'accio', { accio: 'captura' }),
-      ], 15) },
     ] };
   }
   // Una versió curta de lib/botons.js, sense ordinador.
@@ -2658,14 +2605,7 @@
       return { perfils: [{ id: 'Default', nom: 'Personal', correu: '' }, { id: 'Profile 1', nom: 'Escola', correu: '' }],
         programes: ['Bambu Studio', 'Calculadora', 'Claude', 'Code', 'Excel', 'Explorer', 'Google Chrome', 'Spotify', 'Terminal', 'Word'].map(function (n) { return { id: n, nom: n }; }) };
     }
-    var ps = E.tauler.pagines, id;
-    if (que === 'pagina') {
-      if (cos.accio === 'nova') ps.push({ id: id = 'p' + Date.now(), nom: 'Pàgina ' + ps.length, botons: Array.apply(null, Array(15)).map(function () { return null; }) });
-      if (cos.accio === 'nom') paginaTauler(cos.id).nom = cos.nom;
-      if (cos.accio === 'esborra') E.tauler.pagines = ps.filter(function (p) { return p.id !== cos.id; });
-      return { ok: true, id: id, tauler: E.tauler };
-    }
-    var t = botoAmbId(que === 'desa' ? cos.boto.id : cos.id), p = paginaTauler(cos.pagina), lloc = cos.lloc;
+        var t = botoAmbId(que === 'desa' ? cos.boto.id : cos.id), p = paginaTauler(cos.pagina), lloc = cos.lloc;
     if (que === 'desa') {
       if (lloc == null) lloc = p.botons.indexOf(null);
       if (lloc < 0) return { error: 'La pàgina «' + p.nom + '» és plena.' };

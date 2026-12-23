@@ -144,19 +144,7 @@
       </div>
     </section>
 
-    <!-- 2 · BOTONS -->
-    <section class="pagina" id="p-botons" data-nom="botons" aria-label="Botons">
-      <div class="tauler-cap">
-        <div class="tauler-pagines" id="tauler-pagines"></div>
-        <form class="tauler-edita" id="tauler-edita" autocomplete="off" hidden>
-          <input id="tp-nom" type="text" maxlength="24" aria-label="Nom de la pàgina" enterkeyhint="done">
-          <button type="button" class="boto-text" id="tp-esborra">Esborra la pàgina</button>
-        </form>
-      </div>
-      <div class="tauler" id="tauler"></div>
-    </section>
-
-    <!-- 3 · DIA: agenda i temps -->
+    <!-- 2 · DIA: agenda i temps -->
     <section class="pagina" id="p-dia" data-nom="dia" aria-label="Dia">
       <div class="dia">
         <div class="agenda">
@@ -172,7 +160,7 @@
       </div>
     </section>
 
-    <!-- 4 · PROJECTES -->
+    <!-- 3 · PROJECTES -->
     <section class="pagina" id="p-projectes" data-nom="projectes" aria-label="Projectes">
       <div class="tauler-cap">
         <div class="tauler-pagines" id="pr-grups"></div>
@@ -184,7 +172,7 @@
       <div class="pr-caixa"><div class="tauler tauler-projectes" id="projectes"></div></div>
     </section>
 
-    <!-- 5 · SISTEMA -->
+    <!-- 4 · SISTEMA -->
     <section class="pagina" id="p-sistema" data-nom="sistema" aria-label="Sistema">
       <div class="sis">
         <div class="sis-esquerra">
@@ -208,7 +196,7 @@
       </div>
     </section>
 
-    <!-- 6 · FOCUS -->
+    <!-- 5 · FOCUS -->
     <section class="pagina" id="p-focus" data-nom="focus" aria-label="Focus">
       <div class="focus">
         <div class="rellotge-focus">
@@ -235,7 +223,7 @@
       </div>
     </section>
 
-    <!-- 7 · CLAUDE -->
+    <!-- 6 · CLAUDE -->
     <section class="pagina" id="p-claude" data-nom="claude" aria-label="Claude">
       <div class="claude">
         <div class="parla">
@@ -261,7 +249,6 @@
     <div class="peu-estat"><i class="punt" id="punt"></i><span class="etiqueta" id="peu-nom">Guaita</span></div>
     <div class="peu-pestanyes" role="tablist" id="pestanyes">
       <button class="pestanya" role="tab" data-p="guaita" aria-selected="true">Inici</button>
-      <button class="pestanya" role="tab" data-p="botons" aria-selected="false">Botons</button>
       <button class="pestanya" role="tab" data-p="dia" aria-selected="false">Dia</button>
       <button class="pestanya" role="tab" data-p="projectes" aria-selected="false">Projectes</button>
       <button class="pestanya" role="tab" data-p="sistema" aria-selected="false">Sistema</button>
@@ -385,7 +372,6 @@
         </div>
         <div>
           <label class="camp ample ed-primer"><span class="etiqueta">Nom</span><input id="ed-nom" type="text" maxlength="40" placeholder="Com vols que es digui"></label>
-          <label class="camp ample"><span class="etiqueta">Pàgina</span><select id="ed-pagina"></select></label>
           <span class="etiqueta ed-sep">Color</span>
           <div class="ed-colors" id="ed-colors"></div>
           <span class="etiqueta ed-sep">Icona</span>
