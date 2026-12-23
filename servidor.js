@@ -357,7 +357,7 @@ async function gestiona(req, res) {
     }
 
     case '/api/accio':
-      if (!['silenci', 'volum-avall', 'volum-amunt', 'apagar-pantalla', 'bloquejar'].includes(cos.accio)) return json(res, 400, { error: 'Acció desconeguda.' });
+      if (!['silenci', 'volum-avall', 'volum-amunt', 'apagar-pantalla', 'bloquejar', 'bloquejar-apagar'].includes(cos.accio)) return json(res, 400, { error: 'Acció desconeguda.' });
       return json(res, 200, { ok: await plataforma.accio(cos.accio) });
 
     case '/api/processos':
