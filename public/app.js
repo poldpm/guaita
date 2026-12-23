@@ -274,6 +274,8 @@
     if (mida._darrera && mida._darrera !== midaText) apunta('Nova mida de pantalla: ' + midaText);
     mida._darrera = midaText;
     p.scrollLeft = E.pagina * p.clientWidth;
+    pintaCarenaDia();
+    if (E.pagina === P.focus) pintaFocus();
     if (E.pagina === P.sistema) pintaSistema();
     if (E.pagina === P.dia) pintaDia();
   }
@@ -297,6 +299,7 @@
       if (es) apunta('Pàgina: ' + b.textContent);
     });
     if (i === P.dia) pintaDia();
+    if (i === P.focus) pintaFocus();
     if (i === P.projectes) pintaProjectes();
     if (i === P.sistema) { pintaSistema(); demanaProcessos(); }
     if (i === P.claude) { E.avisosNoVistos = 0; pintaAvisador(); }
@@ -329,6 +332,50 @@
     if (d.getSeconds() === 0) { pintaAgenda(); reglaAgenda(); }
     if (E.mode === 'viu' && E.connectat && Date.now() - E.darrerBatec > 7000) posaConnectat(false);
     setTimeout(rellotge, 1000 - (Date.now() % 1000) + 8);
+  }
+
+  // ───────────────────────── La carena ─────────────────────────
+  // La peça de Guaita: una línia plana amb un pols on som (l'hora del dia, o el temps de focus).
+  // Al darrere, més clars, els ecos d'on érem abans.
+  function carena(svg, pos, pas, marques, rotuls) {
+    var w = svg.clientWidth, h = svg.clientHeight;
+    if (!w || !h) return;
+    // En un mòbil baix no hi caben les hores: s'estalvien perquè el pols es vegi.
+    var just = rotuls && h < 50;
+    if (just) rotuls = null;
+    var baix = rotuls ? 14 : just ? 8 : 2, eco = h * (just ? .06 : .1), alt = h - baix - eco * 3 - 3, ample = w * .035, m = 4, out = '';
+    for (var k = 3; k >= 0; k--) {
+      var c = m + (pos - k * pas) * (w - m * 2), y0 = h - baix - k * eco, d = '';
+      if (pos - k * pas < 0) continue;
+      for (var i = 0; i <= 120; i++) {
+        var x = m + i / 120 * (w - m * 2), z = (x - c) / ample;
+        // Un cim, i dues esquenes petites a banda i banda.
+        var y = Math.exp(-z * z) + .22 * Math.exp(-Math.pow(z - 2.3, 2) * 1.6) + .3 * Math.exp(-Math.pow(z + 2.2, 2) * 1.6);
+        d += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + (y0 - y * alt * (1 - k * .16)).toFixed(1);
+      }
+      out += '<path class="e' + k + '" d="' + d + '"/>';
+    }
+    (marques || []).forEach(function (p) {
+      var x = (m + p * (w - m * 2)).toFixed(1);
+      out += '<path class="cita" d="M' + x + ' ' + (h - baix) + 'v6"/>';
+    });
+    (rotuls || []).forEach(function (r) {
+      out += '<text x="' + (m + r[0] * (w - m * 2)).toFixed(1) + '" y="' + h + '" text-anchor="middle">' + r[1] + '</text>';
+    });
+    svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+    svg.innerHTML = out;
+  }
+  function pintaCarenaDia() {
+    var t = ara(), avui_ = iniciDelDia(t);
+    var cites = ((E.agenda && E.agenda.esdeveniments) || []).filter(function (e) { return !e.diaSencer && e.inici >= avui_ && e.inici < avui_ + DIA_MS; })
+      .map(function (e) { return (e.inici - avui_) / DIA_MS; });
+    carena($('carena-dia'), (t - avui_) / DIA_MS, 1 / 24, cites, [[.25, '6'], [.5, '12'], [.75, '18']]);
+  }
+
+  // Les corbes es dibuixen a la mida exacta: si l'espai canvia (o la lletra acaba de carregar), es refan.
+  if (window.ResizeObserver) {
+    var midaCorbes = new ResizeObserver(function () { pintaCarenaDia(); graficHores(); if (E.pagina === P.focus) pintaFocus(); });
+    ['carena-dia', 'g-hores', 'f-carena'].forEach(function (id) { midaCorbes.observe($(id)); });
   }
 
   // ───────────────────────── Gràfiques ─────────────────────────
@@ -580,6 +627,7 @@
     posaText('fe-agenda-et', et);
     posaText('fe-agenda-text', text);
     fila.classList.toggle('ara', et === 'Ara');
+    pintaCarenaDia();
     if (E.pagina === P.dia) pintaLlistaAgenda();
   }
 
@@ -752,7 +800,7 @@
     (L.dies || []).forEach(function (d) {
       if (!d.sortida || !d.posta) return;
       var a = Math.max(d.sortida, t0), b = Math.min(d.posta, tN);
-      if (b > a) out += '<rect class="llum-franja" x="' + tx(a).toFixed(1) + '" y="0" width="' + (tx(b) - tx(a)).toFixed(1) + '" height="' + (h - eix) + '" rx="3"/>';
+      if (b > a) out += '<rect class="llum-franja" x="' + tx(a).toFixed(1) + '" y="0" width="' + (tx(b) - tx(a)).toFixed(1) + '" height="' + (h - eix) + '"/>';
     });
     // Temperatura: línia, àrea i etiquetes només a la màxima i la mínima.
     var pts = hs.map(function (o, i) { return [x(i), y(o.temp)]; });
@@ -783,7 +831,7 @@
       hs.forEach(function (o, i) {
         var hp = (o.pluja || 0) / 100 * pluja;
         if (hp < 1) return;
-        out += '<rect class="barra-pluja" x="' + (x(i) - amp / 2).toFixed(1) + '" y="' + (base - hp).toFixed(1) + '" width="' + amp.toFixed(1) + '" height="' + hp.toFixed(1) + '" rx="1.5"/>';
+        out += '<rect class="barra-pluja" x="' + (x(i) - amp / 2).toFixed(1) + '" y="' + (base - hp).toFixed(1) + '" width="' + amp.toFixed(1) + '" height="' + hp.toFixed(1) + '"/>';
       });
       var xl = Math.max(esq + 30, Math.min(w - dreta - 40, x(iP)));
       out += '<text class="eix valor-p" x="' + xl.toFixed(1) + '" y="' + (base - maxP / 100 * pluja - 4).toFixed(1) + '" text-anchor="middle">pluja ' + maxP + ' %</text>';
@@ -1447,8 +1495,7 @@
     posaText('f-temps', fmtMinSeg(Math.ceil(r)));
     posaText('f-mode', NOMS_MODE[F.mode]);
     posaText('f-tanda', F.mode === 'treball' ? 'Tanda ' + F.tanda + ' de 4' : (F.corrent ? 'Aixeca’t i estira les cames' : 'Toca per començar'));
-    $('f-progres').setAttribute('stroke-dashoffset', String(Math.round(1000 * (1 - r / tot))));
-    $('anella').classList.toggle('descans', F.mode !== 'treball');
+    if (E.pagina === P.focus) carena($('f-carena'), 1 - r / tot, .06);
     $('f-play-icona').innerHTML = '<use href="#i-' + (F.corrent ? 'pausa' : 'play') + '"/>';
     $('f-play').setAttribute('aria-label', F.corrent ? 'Pausa' : 'Comença');
   }

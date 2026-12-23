@@ -35,6 +35,5 @@ rellotge. També és el panell de l'ordinador i de Claude Code. Tot en català.
 - `npm start` i obrir `http://localhost:7777/?demo` al navegador, en horitzontal
   (1280 × 720 és la tauleta; `?antic` imita el seu navegador; 844 × 390, un mòbil;
   mirar també 640 × 360 i en vertical).
-- Disseny: només Big Shoulders (xifres) i Atkinson Hyperlegible (text); pes
-  màxim 700; l'accent és el turquesa #00AB8E (els botons
-  poden tenir el color que triï en Pol); de nit, vermell tènue.
+- Disseny: segueix `DESIGN.md`, l'estil comú de les apps d'en Pol. Cap canvi visual es
+  publica sense haver-l'hi ensenyat.
