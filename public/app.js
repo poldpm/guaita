@@ -2525,8 +2525,8 @@
     function omple(l, n) { while (l.length < n) l.push(null); return l; }
     return { pagines: [
       { id: 'inici', nom: 'Inici', botons: omple([
-        b('b1', 'Personal', 'persona', 'blau', 'chrome', { perfil: 'Default', webs: [] }), b('b2', 'Escola', 'escola', 'turquesa', 'chrome', { perfil: 'Profile 1', webs: [] }),
-        b('b3', 'IA', 'llamp', 'lila', 'chrome', { perfil: 'Profile 2', webs: [] }), b('b4', 'Comunicació', 'grup', 'rosa', 'chrome', { perfil: 'Profile 3', webs: [] }),
+        b('b1', 'Personal', 'chrome', 'blau', 'chrome', { perfil: 'Default', webs: [] }), b('b2', 'Escola', 'chrome', 'turquesa', 'chrome', { perfil: 'Profile 1', webs: [] }),
+        b('b3', 'EscorIAl', 'chrome', 'lila', 'chrome', { perfil: 'Profile 2', webs: [] }), b('b4', 'Comunicació', 'chrome', 'rosa', 'chrome', { perfil: 'Profile 3', webs: [] }),
         b('b5', 'VedrunApp', 'aula', '', 'web', { webs: ['https://example.com/'] }), b('b6', 'Coordinació', 'calendari', '', 'web', { webs: ['https://example.com/'] }),
         b('b7', 'Claude', 'claude', 'taronja', 'programa', { app: 'Claude' }), b('b8', 'Explorador', 'carpeta', 'groc', 'programa', { app: 'Explorer' }),
         b('b9', 'Spotify', 'musica', 'verd', 'programa', { app: 'Spotify' }), b('b10', 'WhatsApp', 'xat', 'verd', 'programa', { app: 'WhatsApp' }),
