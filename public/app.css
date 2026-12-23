@@ -160,7 +160,7 @@ svg.ic.ple { fill: currentColor; stroke: none; }
 .rellotge {
   font-family: var(--f-text);
   font-weight: 500;
-  font-size: calc(var(--uc, var(--u)) * 25);
+  font-size: calc(var(--uc, var(--u)) * 27);
   line-height: .8;
   letter-spacing: -.03em;
   display: flex;
@@ -169,13 +169,6 @@ svg.ic.ple { fill: currentColor; stroke: none; }
   font-variant-numeric: tabular-nums;
 }
 .rellotge .dos-punts { color: var(--tinta-3); margin: 0 .02em; transform: translateY(-.04em); }
-.rellotge .segons {
-  font-size: .2em; font-weight: 500;
-  color: var(--tinta-2);
-  margin: .14em 0 0 .32em;
-  width: 1.2em;
-  letter-spacing: 0;
-}
 .data { margin-top: calc(var(--u) * 2.6); font-size: calc(var(--u) * 4.9); line-height: 1.15; }
 .files-estat { margin-top: calc(var(--u) * 2); display: flex; flex-direction: column; gap: calc(var(--u) * .3); min-width: 0; }
 .fila-estat {

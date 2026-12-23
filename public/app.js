@@ -322,7 +322,7 @@
   function rellotge() {
     var d = new Date();
     var hh = pad(d.getHours()), mm = pad(d.getMinutes());
-    posaText('hh', hh); posaText('mm', mm); posaText('ss', pad(d.getSeconds()));
+    posaText('hh', hh); posaText('mm', mm);
     posaText('data', DIES[d.getDay()] + ', ' + d.getDate() + ' ' + MESOS[d.getMonth()]);
     posaText('nit-hora', hh + ':' + mm);
     progresMusica();
