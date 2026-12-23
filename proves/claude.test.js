@@ -12,31 +12,15 @@ function prepara() {
   return { c, avisos };
 }
 
-test('en acabar, l’avís porta el projecte, l’encàrrec i el missatge sencer amb paràgrafs', () => {
+test('l’avís diu quina sessió és i si ha acabat o espera, i prou', () => {
   const { c, avisos } = prepara();
-  c.esdeveniment({ ...base, hook_event_name: 'Stop', last_assistant_message: '**Fet.**\n\n- Una\n- Dues\n\n' + 'x'.repeat(400) });
-  assert.equal(avisos.length, 1);
-  assert.equal(avisos[0].projecte, 'nutri');
-  assert.equal(avisos[0].encarrec, 'Afegeix la gràfica');
-  assert.ok(avisos[0].text.startsWith('Fet.\n\n• Una\n• Dues\n\n'), avisos[0].text);
-  assert.ok(avisos[0].text.endsWith('x'.repeat(400)));
-});
-
-test('quan espera, l’avís diu què volia fer', () => {
-  const { c, avisos } = prepara();
-  c.esdeveniment({ ...base, hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command: 'npm test' } });
   c.esdeveniment({ ...base, hook_event_name: 'Notification', notification_type: 'permission_prompt' });
-  assert.equal(avisos[0].tipus, 'espera');
-  assert.equal(avisos[0].text, 'Executant una ordre\nnpm test');
-});
-
-test('una eina que ja ha acabat no surt com a motiu de l’espera', () => {
-  const { c, avisos } = prepara();
-  const eina = { tool_name: 'Bash', tool_input: { command: 'npm test' } };
-  c.esdeveniment({ ...base, hook_event_name: 'PreToolUse', ...eina });
-  c.esdeveniment({ ...base, hook_event_name: 'PostToolUse', ...eina });
-  c.esdeveniment({ ...base, hook_event_name: 'Notification', notification_type: 'elicitation_dialog' });
-  assert.equal(avisos[0].text, '');
+  c.esdeveniment({ ...base, hook_event_name: 'Stop', last_assistant_message: '**Fet.**' });
+  const igual = { sessio: 's1', projecte: 'nutri', cwd: '/feina/nutri' };
+  assert.deepEqual(avisos, [{ tipus: 'espera', ...igual }, { tipus: 'acabat', ...igual }]);
+  assert.equal(c.estat().sessions[0].resum, 'Fet.');
+  c.posaNom('s1', 'Nutrició');
+  assert.equal(c.estat().sessions[0].nom, 'Nutrició');
 });
 
 test('les preguntes de Claude es llegeixen senceres', () => {

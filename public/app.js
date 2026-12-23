@@ -900,7 +900,8 @@
     return !!b && (a === b || a.indexOf(b + '/') === 0);
   }
   function projecteDeSessio(s) {
-    return (E.projectes.projectes || []).filter(function (p) { var c = elementDe(p, 'carpeta'); return c && mateixaRuta(s.cwd, c.url); })[0];
+    return (E.projectes.projectes || []).filter(function (p) { var c = elementDe(p, 'carpeta'); return c && p.id.indexOf('carpeta:') && mateixaRuta(s.cwd, c.url); })
+      .sort(function (a, b) { return elementDe(b, 'carpeta').url.length - elementDe(a, 'carpeta').url.length; })[0];
   }
   function sessioDe(p) {
     return E.claude.sessions.filter(function (s) { var q = projecteDeSessio(s); return q && q.id === p.id && (s.estat === 'espera' || s.estat === 'treballant'); })
@@ -1588,7 +1589,7 @@
 
   // ───────────────────────── Claude ─────────────────────────
   var NOMS_ESTAT = { treballant: 'Treballant', espera: 'T’espera', acabada: 'Ha acabat', preparada: 'Oberta' };
-  function nomSessio(s) { var p = projecteDeSessio(s); return p ? p.nom : s.projecte; }
+  function nomSessio(s) { var p = s.nom ? null : projecteDeSessio(s); return s.nom || (p ? p.nom : s.projecte); }
   function pintaClaude() {
     var c = E.claude, pes = { espera: 0, treballant: 1, acabada: 2, preparada: 3 };
     var vives = c.sessions.slice().sort(function (a, b) { return (pes[a.estat] - pes[b.estat]) || (b.darrer - a.darrer); });
@@ -1746,7 +1747,7 @@
   function mostraMissatge(a) {
     var clau = a.sessio || a.projecte;
     missatges = missatges.filter(function (m) { return m.clau !== clau; });
-    missatges.push({ clau: clau, sessio: a.sessio, t: ara(), tipus: a.tipus, projecte: a.projecte, encarrec: a.encarrec, text: a.text });
+    missatges.push({ clau: clau, sessio: a.sessio, t: ara(), tipus: a.tipus, projecte: a.projecte });
     // Qui t'espera passa davant de qui ja ha acabat.
     missatges.sort(function (x, y) { return (x.tipus === 'espera' ? 0 : 1) - (y.tipus === 'espera' ? 0 : 1) || x.t - y.t; });
     pintaMissatge();
@@ -1756,16 +1757,14 @@
     if (!m) { el.hidden = true; return; }
     var espera = m.tipus === 'espera', mes = missatges.length - 1;
     el.classList.toggle('acabat', !espera);
-    posaText('ms-que', espera ? 'Claude t’espera a l’ordinador' : 'Claude ha acabat');
-    posaText('ms-hora', fmtH(m.t));
-    posaText('ms-projecte', m.projecte);
-    posaText('ms-encarrec', m.encarrec ? 'Li havies demanat: «' + m.encarrec + '»' : '');
-    $('ms-encarrec').hidden = !m.encarrec;
-    posaText('ms-text', m.text || (espera ? 'Necessita la teva resposta.' : 'Ha acabat la tasca.'));
-    $('ms-text').scrollTop = 0;
+    posaText('ms-que', espera ? 'T’espera' : 'Ha acabat');
+    posaText('ms-projecte', nomAvis(m));
     posaText('ms-mes', mes > 0 ? 'I ' + mes + (mes === 1 ? ' avís més' : ' avisos més') : '');
-    $('ms-ves').hidden = P.claude == null || E.pagina === P.claude;
     el.hidden = false;
+  }
+  function nomAvis(m) {
+    var s = E.claude.sessions.filter(function (x) { return x.id === m.sessio; })[0];
+    return s ? nomSessio(s) : m.projecte;
   }
   function tancaMissatge() { missatges.shift(); pintaMissatge(); }
   // Si ja has contestat a l'ordinador i Claude torna a treballar, l'avís sobra.
@@ -1778,7 +1777,13 @@
     if (missatges.length !== abans) pintaMissatge();
   }
   $('ms-tanca').addEventListener('click', tancaMissatge);
-  $('ms-ves').addEventListener('click', function () { tancaMissatge(); vesA(P.claude, true); });
+  // Obre la conversa a l'ordinador i prou: la tauleta es queda on era.
+  $('ms-obre').addEventListener('click', function () {
+    var m = missatges[0];
+    if (!m) return;
+    tancaMissatge();
+    api('api/claude/obre', { sessio: m.sessio }).then(function (r) { if (!r || !r.ok) avisaError('No he pogut obrir ' + nomAvis(m), r); });
+  });
   $('missatge').addEventListener('click', function (ev) { if (ev.target === this) tancaMissatge(); });
 
   function rebAvis(a) {
@@ -2570,6 +2575,7 @@
       E.projectes.projectes = E.projectes.projectes.filter(function (p) { return p.id !== cos.id; });
       return { ok: true, llista: E.projectes };
     }
+    if (ruta === 'api/claude/obre') return { ok: true };
     if (ruta === 'api/claude/remot') return { remot: cos.remot };
     if (ruta === 'api/claude/decisio') {
       E.claude.pendents = E.claude.pendents.filter(function (p) { return p.id !== cos.id; });
@@ -2625,7 +2631,7 @@
       s.estat = 'acabada'; s.darrer = t;
       E.claude.registre.unshift({ t: t, tipus: 'acabat', projecte: s.projecte, text: 'He afegit el mode nit i ara el rellotge es mou sol perquè no quedi marcat.' });
       pintaClaude();
-      rebAvis({ tipus: 'acabat', sessio: s.id, projecte: s.projecte, encarrec: s.encarrec, text: 'He afegit el mode nit i ara el rellotge es mou sol perquè no quedi marcat.\n\n• S’activa a les 23 h si no toques la pantalla.\n• Un toc torna a la pantalla normal.\n• L’horari es canvia a Ajustos.\n\nFalta que el provis aquesta nit a la tauleta.' });
+      rebAvis({ tipus: 'acabat', sessio: s.id, projecte: s.projecte });
     } else if (que === 'permis') {
       var id = 'p' + t;
       E.claude.sessions[0].estat = 'espera';

@@ -79,3 +79,15 @@ test('enviar: a la conversa, a una de nova, i mai a una altra finestra', async (
   assert.equal(r.ok, false);
   assert.ok(!b.fetes.some((f) => f[0] === 'text'));
 });
+
+test('el projecte d’una carpeta és el de la ruta més llarga, i mai un de creat sol', () => {
+  const { p, dades } = nou();
+  dades.projectes.meus['carpeta:c:\\claude'] = { nom: 'Claude', carpeta: 'C:\\Claude' };
+  p.desaProjecte({ nom: 'Apps', carpeta: 'C:\\Claude\\apps' });
+  p.desaProjecte({ nom: 'Cos', carpeta: 'C:\\Claude\\apps\\Cos', conversa: 'local_1' });
+  assert.equal(p.deCarpeta('c:/claude/apps/cos/src').nom, 'Cos');
+  assert.equal(p.deCarpeta('C:\\Claude\\apps2'), undefined);
+  assert.equal(p.deCarpeta('C:\\Claude'), undefined);
+  assert.equal(p.deConversa('local_1').nom, 'Cos');
+  assert.equal(p.deConversa(undefined), undefined);
+});
