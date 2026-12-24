@@ -28,7 +28,7 @@ rem el git pull pot actualitzar aquest mateix fitxer sense embolicar-lo.
     )
   )
   if not exist node_modules\ echo   Preparant Guaita per primer cop. Nomes triga uns segons...
-  call npm.cmd install --no-audit --no-fund --loglevel=error >nul
+  call npm.cmd install --no-package-lock --no-audit --no-fund --loglevel=error >nul
   node servidor.js
   echo.
   pause
