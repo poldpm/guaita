@@ -174,9 +174,16 @@
 
     <!-- 4 · CLAUDE -->
     <section class="pagina" id="p-claude" data-nom="claude" aria-label="Claude">
-      <div class="claude">
+      <div class="claude" id="claude">
+        <!-- El que espera en Pol, de totes les converses. Només hi és si hi ha seguiment. -->
+        <div class="sg-espera">
+          <div class="cap cap-amb-boto"><span class="etiqueta" id="sg-titol"></span><span class="fitxa" id="sg-quan"></span>
+            <button class="boto-text sg-boto" id="sg-parla"><svg class="ic"><use href="#i-micro"/></svg>Parla</button></div>
+          <ul class="sg-llista" id="sg-espera"></ul>
+        </div>
         <div class="parla">
-          <div class="cap"><span class="etiqueta">Amb qui vols parlar?</span></div>
+          <div class="cap cap-amb-boto"><span class="etiqueta">Amb qui vols parlar?</span><span class="fitxa"></span>
+            <button class="boto-text sg-boto" id="sg-torna">Torna a la llista</button></div>
           <div class="parla-qui" id="cp-qui"></div>
           <textarea id="cp-text" lang="ca" spellcheck="true" aria-label="El que vols dir a Claude"></textarea>
           <p class="parla-nota" id="cp-nota" role="status" hidden></p>
@@ -185,7 +192,8 @@
             <button class="boto-text primari" id="cp-envia"><svg class="ic"><use href="#i-envia"/></svg><span id="cp-envia-text"></span></button>
           </div>
         </div>
-        <div class="claude-dreta">
+        <div class="claude-dreta sg-altres" id="sg-altres"></div>
+        <div class="claude-dreta" id="c-ordinador">
           <div class="cap"><span class="etiqueta">Ara mateix a l’ordinador</span></div>
           <div class="cal-enllacar" id="c-enllacar" hidden>Claude Code encara no està enllaçat. A l’ordinador, dins la carpeta de Guaita, escriu <code id="c-ordre">npm.cmd run hooks</code> i torna a obrir Claude Code.</div>
           <ul class="sessions" id="sessions"></ul>

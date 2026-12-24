@@ -16,6 +16,7 @@ import { Temps } from './lib/temps.js';
 import { Agenda, revisaAdreca, llegeixZip, DIR_CALENDARIS } from './lib/agenda.js';
 import { Projectes, enllacApp } from './lib/projectes.js';
 import { Converses } from './lib/converses.js';
+import { Seguiment } from './lib/seguiment.js';
 import { Botons } from './lib/botons.js';
 import { Cable } from './lib/cable.js';
 
@@ -47,6 +48,7 @@ const agenda = new Agenda(cfg);
 const projectes = new Projectes(cfg, dades, desaDades, plataforma);
 const botons = new Botons(cfg, plataforma);
 const converses = new Converses();
+const seguiment = new Seguiment(cfg);
 
 // ───────────── Clients connectats (SSE) ─────────────
 const clients = new Set();
@@ -68,6 +70,7 @@ function estatComplet() {
     projectes: projectes.llista(),
     dictat: !!cfg.dictat?.actiu,
     claude: claude.estat(),
+    seguiment: seguiment.dades,
     tauler: botons.public(),
     tasques: dades.tasques,
     focus: dades.focus,
@@ -80,6 +83,7 @@ temps.on('temps', (t) => envia('temps', t));
 agenda.on('agenda', (a) => envia('agenda', a));
 projectes.on('projectes', (p) => envia('projectes', p));
 botons.on('tauler', (t) => envia('tauler', t));
+seguiment.on('seguiment', (s) => envia('seguiment', s));
 claude.on('canvi', (c) => envia('claude', c));
 claude.on('avis', async (a) => {
   const c = await anomena(a.sessio, a.cwd);
@@ -456,6 +460,13 @@ async function gestiona(req, res) {
       return json(res, 200, { ok: false, error: 'No trobo aquesta conversa a l’app de Claude. Potser és en un terminal.' });
     }
 
+    // Una conversa de la llista de seguiment. Si no porta enllaç, val la del projecte que es diu igual.
+    case '/api/seguiment/obre': {
+      const f = seguiment.troba(String(cos.id || ''));
+      if (!f) return json(res, 200, { ok: false, error: 'Aquesta conversa ja no és a la llista.' });
+      return json(res, 200, f.enllac ? await projectes.obreConversa(f.enllac) : await projectes.obreNom(f.titol));
+    }
+
     case '/api/claude/remot':
       claude.posaRemot(cos.remot);
       return json(res, 200, { remot: claude.remot });
@@ -503,6 +514,7 @@ servidor.listen(cfg.port, '0.0.0.0', async () => {
   await sistema.iniciar();
   temps.iniciar();
   agenda.iniciar();
+  seguiment.iniciar();
   projectes.iniciar();
   if (cfg.cable?.actiu !== false) new Cable({ port: cfg.port, clau: cfg.clau, connectada: () => [...clients].some((c) => c.pelCable) }).iniciar();
   botons.iniciar().catch((e) => console.error('  Botons:', e.message));
