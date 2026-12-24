@@ -29,3 +29,10 @@ test('un fitxer que no és el que toca dona error, i els noms es comparen sense 
   assert.throws(() => llegeixEstat('res'));
   assert.equal(nomNet(' Nutrició'), nomNet('nutricio'));
 });
+
+test('una conversa conserva l’identificador encara que la llista canviï d’ordre', () => {
+  const a = { titol: 'A', estat: 'espera', enllac: 'https://claude.ai/code/session_a' }, b = { titol: 'B', estat: 'espera' };
+  const ids = (fils) => Object.fromEntries(llegeixEstat({ projectes: [{ nom: 'P', fils }] }).fils.map((f) => [f.titol, f.id]));
+  assert.deepEqual(ids([a, b]), ids([b, a]));
+  assert.notEqual(ids([a, b]).A, ids([a, b]).B);
+});
