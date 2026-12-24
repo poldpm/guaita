@@ -944,7 +944,7 @@
       if (!r || !r.ok) return avisaError('No he pogut obrir ' + p.nom, r);
       triaDesti(id);
       notaParla(r.nova ? 'Encara no hi ha cap conversa enllaçada: n’he obert una de nova a l’ordinador.' : 'Conversa oberta a l’ordinador.');
-      if (P.claude != null && E.pagina === P.projectes) vesA(P.claude, true);
+      if (P.claude != null && E.pagina === P.projectes) { $('claude').classList.add('parlant'); vesA(P.claude, true); }
     });
   }
 
@@ -1602,6 +1602,7 @@
     $('c-enllacar').hidden = !!c.enllacat;
     posaText('c-ordre', E.fitxa.so === 'Windows' ? 'npm.cmd run hooks' : 'npm run hooks');
     pintaDesti();
+    pintaSeguiment();
 
     // Línia petita a la pàgina d'inici: la sessió que més importa ara.
     var s = vives[0];
@@ -1627,6 +1628,55 @@
     pintaClaude();
     api('api/claude/remot', { remot: E.claude.remot });
   });
+
+  // ── Com van totes les converses, també les del núvol ──
+  var GRUPS_SEGUIMENT = [['treballant', 'Treballant ara'], ['acabat', 'Acabats de fa poc'], ['pendent', 'Per més endavant']];
+  function filaSeguiment(f, diu) {
+    return '<li><button class="sg-fila" data-id="' + esc(f.id) + '"><span class="sg-nom">' + esc(f.titol) + '</span>' +
+      (f.projecte === 'Converses soltes' ? '' : '<span class="sg-de">' + esc(f.projecte) + '</span>') + (diu ? '<span class="sg-diu">' + esc(diu) + '</span>' : '') + '</button></li>';
+  }
+  function pintaSeguiment() {
+    var s = E.seguiment, actiu = !!(s && s.actiu);
+    $('claude').classList.toggle('amb-seguiment', actiu);
+    if (!actiu) return;
+    var esperen = s.fils.filter(function (f) { return f.estat === 'espera'; });
+    posaText('sg-titol', esperen.length ? 'T’esperen a tu · ' + esperen.length : 'No t’espera res');
+    var darrer = Math.max.apply(null, s.fonts.map(function (x) { return x.actualitzat; }).concat(0));
+    posaText('sg-quan', darrer ? 'Actualitzat ' + fmtFa(darrer) : '');
+    $('sg-espera').innerHTML = esperen.map(function (f) { return filaSeguiment(f, f.falta || f.que); }).join('') ||
+      '<li class="buit"><b>Ho tens tot contestat.</b><br>Quan una conversa necessiti alguna cosa teva, sortirà aquí.</li>';
+
+    // El que Claude fa en aquest ordinador es veu a l'instant: va dins de «Treballant ara».
+    var locals = E.claude.sessions.filter(function (x) { return x.estat === 'treballant' || x.estat === 'espera'; });
+    var html = GRUPS_SEGUIMENT.map(function (g) {
+      var fils = s.fils.filter(function (f) { return f.estat === g[0]; });
+      var viu = g[0] === 'treballant' ? locals.map(function (x) {
+        return '<li><button class="sg-fila" data-sessio="' + esc(x.id) + '"><span class="sg-nom">' + esc(nomSessio(x)) + '</span><span class="sg-de">A l’ordinador</span>' +
+          '<span class="sg-diu">' + esc(x.fent || x.encarrec || NOMS_ESTAT[x.estat]) + '</span></button></li>';
+      }).join('') : '';
+      var n = fils.length + (viu ? locals.length : 0);
+      if (!n) return g[0] === 'treballant' ? '<div class="cap"><span class="etiqueta">' + g[1] + '</span></div><p class="buit">Ara mateix, res.</p>' : '';
+      return '<div class="cap"><span class="etiqueta">' + g[1] + ' · ' + n + '</span></div><ul class="sg-llista ' + g[0] + '">' + viu +
+        fils.map(function (f) { return filaSeguiment(f, g[0] === 'treballant' ? f.que : ''); }).join('') + '</ul>';
+    }).join('');
+    var vells = s.fonts.filter(function (x) { return !(ara() - x.actualitzat < 26 * 3600e3); }).map(function (x) { return x.nom; });
+    if (vells.length) html += '<p class="sg-avis">Sense notícies des de fa més d’un dia: ' + esc(vells.join(', ')) + '.</p>';
+    if (s.error) html += '<p class="sg-avis">' + esc(s.error) + '</p>';
+    // Només es repinta si canvia: així no salta mentre s'hi desplaça el dit.
+    if (pintaSeguiment._altres !== html) { pintaSeguiment._altres = html; $('sg-altres').innerHTML = html; }
+  }
+  $('claude').addEventListener('click', function (ev) {
+    var b = ev.target.closest('.sg-fila');
+    if (!b) return;
+    var nom = b.querySelector('.sg-nom').textContent;
+    b.classList.add('obrint');
+    api(b.dataset.sessio ? 'api/claude/obre' : 'api/seguiment/obre', b.dataset.sessio ? { sessio: b.dataset.sessio } : { id: b.dataset.id }).then(function (r) {
+      b.classList.remove('obrint');
+      if (!r || !r.ok) avisaError('No he pogut obrir ' + nom, r);
+    });
+  });
+  $('sg-parla').addEventListener('click', function () { $('claude').classList.add('parlant'); });
+  $('sg-torna').addEventListener('click', function () { aturaEscolta(); $('claude').classList.remove('parlant'); });
 
   // ── Parlar amb un projecte ──
   var ambQui = LS.get('ambQui', null); // l'id del projecte, o null: una conversa nova
@@ -2207,6 +2257,7 @@
     E.musica = d.musica || null;
     E.temps = d.temps || null;
     if (d.claude) E.claude = d.claude;
+    if (d.seguiment) E.seguiment = d.seguiment;
     if (d.tauler) E.tauler = d.tauler;
     E.tasques = d.tasques || [];
     E.focus = d.focus || {};
@@ -2258,6 +2309,7 @@
     flux.addEventListener('tauler', function (ev) { posaTauler(JSON.parse(ev.data)); });
     flux.addEventListener('temps', function (ev) { E.temps = JSON.parse(ev.data); pintaTemps(); });
     flux.addEventListener('claude', function (ev) { E.claude = JSON.parse(ev.data); pintaClaude(); });
+    flux.addEventListener('seguiment', function (ev) { E.seguiment = JSON.parse(ev.data); pintaSeguiment(); });
     flux.addEventListener('avis', function (ev) { rebAvis(JSON.parse(ev.data)); });
     flux.addEventListener('tasques', function (ev) { E.tasques = JSON.parse(ev.data); pintaTasques(); });
     flux.addEventListener('focus', function (ev) { E.focus = JSON.parse(ev.data); pintaPalets(); });
@@ -2394,6 +2446,7 @@
           { t: t - 38 * 60e3, tipus: 'inici', projecte: 'jefe', text: 'Sessió nova' },
         ],
       },
+      seguiment: demoSeguiment(t),
       tauler: demoTauler(),
       tasques: [
         { id: 't1', text: 'Corregir els dictats de 2n', feta: false },
@@ -2575,7 +2628,7 @@
       E.projectes.projectes = E.projectes.projectes.filter(function (p) { return p.id !== cos.id; });
       return { ok: true, llista: E.projectes };
     }
-    if (ruta === 'api/claude/obre') return { ok: true };
+    if (ruta === 'api/claude/obre' || ruta === 'api/seguiment/obre') return { ok: true };
     if (ruta === 'api/claude/remot') return { remot: cos.remot };
     if (ruta === 'api/claude/decisio') {
       E.claude.pendents = E.claude.pendents.filter(function (p) { return p.id !== cos.id; });
@@ -2590,6 +2643,24 @@
       return { tasques: E.tasques };
     }
     return { ok: true };
+  }
+  function demoSeguiment(t) {
+    var n = 0;
+    function f(titol, projecte, estat, que, falta) { return { id: 'd' + n++, titol: titol, projecte: projecte, estat: estat, que: que || '', falta: falta || '' }; }
+    return {
+      actiu: true, error: '',
+      fonts: [{ nom: 'Personal', actualitzat: t - 24 * 60e3 }, { nom: 'Escola', actualitzat: t - 31 * 60e3 }],
+      fils: [
+        f('Finances', 'Personal', 'espera', '', 'Mira si el novembre és complet i digues si vols el recordatori.'),
+        f('Nutrició', 'Personal', 'espera', '', 'Comprova que el balanç d’ahir hagi sortit sol.'),
+        f('Web de l’escola', 'Escola', 'espera', '', 'Tria una de les dues portades que t’ha preparat.'),
+        f('Horaris de 2n', 'Escola', 'espera', '', 'Passa-li el PDF de l’horari nou.'),
+        f('Rutes de muntanya', 'Personal', 'treballant', 'Calcula el desnivell de les tres rutes que li vas passar.'),
+        f('Festa de Nadal', 'Escola', 'acabat', 'El cartell ja és a punt.'),
+        f('Fitxes de mates', 'Escola', 'pendent', 'Queda la fitxa de les hores.'),
+        f('Suport per a la bici', 'Personal', 'pendent', 'Falten les mides.'),
+      ],
+    };
   }
   function demoTauler() {
     function b(id, nom, icona, color, tipus, accio) { return { id: id, nom: nom, icona: icona, color: color, tipus: tipus, accio: accio }; }
