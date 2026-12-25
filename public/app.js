@@ -340,6 +340,7 @@
   function carena(svg, pos, pas, marques, rotuls) {
     var w = svg.clientWidth, h = svg.clientHeight;
     if (!w || !h) return;
+    if (h < 16) { svg.innerHTML = ''; return; } // aixafada, semblaria una ratlla
     // En un mòbil baix no hi caben les hores: s'estalvien perquè el pols es vegi.
     var just = rotuls && h < 50;
     if (just) rotuls = null;
@@ -1675,6 +1676,14 @@
       if (!r || !r.ok) avisaError('No he pogut obrir ' + nom, r);
     });
   });
+  $('b-xaticlaut').addEventListener('click', function () {
+    var b = this;
+    b.classList.add('obrint');
+    api('api/xaticlaut', {}).then(function (r) {
+      b.classList.remove('obrint');
+      if (!r || !r.ok) avisaError('No he pogut obrir XatiClaut', r);
+    });
+  });
   $('sg-parla').addEventListener('click', function () { $('claude').classList.add('parlant'); });
   $('sg-torna').addEventListener('click', function () { aturaEscolta(); $('claude').classList.remove('parlant'); });
 
@@ -2628,7 +2637,7 @@
       E.projectes.projectes = E.projectes.projectes.filter(function (p) { return p.id !== cos.id; });
       return { ok: true, llista: E.projectes };
     }
-    if (ruta === 'api/claude/obre' || ruta === 'api/seguiment/obre') return { ok: true };
+    if (ruta === 'api/xaticlaut' || ruta === 'api/claude/obre' || ruta === 'api/seguiment/obre') return { ok: true };
     if (ruta === 'api/claude/remot') return { remot: cos.remot };
     if (ruta === 'api/claude/decisio') {
       E.claude.pendents = E.claude.pendents.filter(function (p) { return p.id !== cos.id; });

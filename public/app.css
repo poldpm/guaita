@@ -162,7 +162,7 @@ svg.ic.ple { fill: currentColor; stroke: none; }
 .rellotge {
   font-family: var(--f-text);
   font-weight: 500;
-  font-size: calc(var(--uc, var(--u)) * 27);
+  font-size: calc(var(--uc, var(--u)) * 22.5);
   line-height: .8;
   letter-spacing: -.03em;
   display: flex;
@@ -171,14 +171,17 @@ svg.ic.ple { fill: currentColor; stroke: none; }
   font-variant-numeric: tabular-nums;
 }
 .rellotge .dos-punts { color: var(--tinta-3); margin: 0 .02em; transform: translateY(-.04em); }
-.data { margin-top: calc(var(--u) * 2.6); font-size: calc(var(--u) * 4.9); line-height: 1.15; }
-.files-estat { margin-top: calc(var(--u) * 2); display: flex; flex-direction: column; gap: calc(var(--u) * .3); min-width: 0; }
+.data { margin-top: calc(var(--u) * 2.2); font-size: calc(var(--u) * 4.9); line-height: 1.15; }
+.files-estat { margin-top: calc(var(--u) * 1.4); display: flex; flex-direction: column; gap: calc(var(--u) * .3); min-width: 0; }
 .fila-estat {
   display: grid; grid-template-columns: calc(var(--u) * 16) minmax(0, 1fr); align-items: center;
-  min-height: calc(var(--u) * 6.4); text-align: left;
+  min-height: calc(var(--u) * 6); text-align: left;
   margin-left: calc(var(--u) * -1.5); padding: 0 calc(var(--u) * 1.5);
   transition: background var(--rapid);
 }
+.xaticlaut { align-self: flex-start; display: flex; align-items: center; height: calc(var(--u) * 7.6); margin: calc(var(--u) * .4) 0; padding: 0 calc(var(--u) * 3.4) 0 calc(var(--u) * 1.2); border: 1px solid var(--fil); font-size: calc(var(--u) * 3.7); font-weight: 600; }
+.xaticlaut img { width: calc(var(--u) * 5.6); height: calc(var(--u) * 5.6); margin-right: calc(var(--u) * 2); }
+.xaticlaut:active, .xaticlaut.obrint { background: var(--premut); }
 .fila-estat:active { background: var(--premut); }
 .fila-estat .etiqueta { color: var(--tinta-3); }
 .fila-estat.ara .etiqueta { color: var(--t4); }
@@ -202,7 +205,7 @@ svg.ic.ple { fill: currentColor; stroke: none; }
 .punt-estat.espera { background: var(--ocre); }
 .punt-estat.acabada { background: var(--tinta); }
 
-.musica { flex: none; margin-top: calc(var(--u) * 2); border-top: 1px solid var(--regla); padding-top: calc(var(--u) * 3); display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; min-width: 0; }
+.musica { flex: none; margin-top: calc(var(--u) * 2); border-top: 1px solid var(--regla); padding-top: calc(var(--u) * 2.2); display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; min-width: 0; }
 .musica > * { grid-column: 1; min-width: 0; }
 .m-titol { margin-top: calc(var(--u) * 1.8); font: 600 calc(var(--u) * 4.4) / 1.2 var(--f-text); letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .m-artista { color: var(--tinta-2); font-size: calc(var(--u) * 3.5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -217,8 +220,8 @@ svg.ic.ple { fill: currentColor; stroke: none; }
 .m-controls .play:active { background: var(--tinta); }
 
 /* El volum de l'ordinador, sota la música: tres caselles petites de la mateixa quadrícula. */
-.volum { flex: none; margin-top: calc(var(--u) * 2.4); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--fil); border-left: 1px solid var(--fil); }
-.volum button { height: calc(var(--u) * 8.5); display: grid; place-items: center; font-size: calc(var(--u) * 5); color: var(--t4); border: 1px solid var(--fil); border-width: 0 1px 1px 0; transition: background var(--rapid), color var(--rapid); }
+.volum { flex: none; margin-top: calc(var(--u) * 1.8); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--fil); border-left: 1px solid var(--fil); }
+.volum button { height: calc(var(--u) * 7.5); display: grid; place-items: center; font-size: calc(var(--u) * 5); color: var(--t4); border: 1px solid var(--fil); border-width: 0 1px 1px 0; transition: background var(--rapid), color var(--rapid); }
 .volum button:active { background: var(--tinta); color: var(--camp); }
 
 /* Gràfiques: línia de 2 px, àrea al 10 %, punt final amb anella del color del fons */
@@ -786,9 +789,10 @@ svg.ic.ple { fill: currentColor; stroke: none; }
 /* Mòbils baixos: el volum ha de cabre sencer sota la música. */
 @media (orientation: landscape) and (max-height: 420px) {
   .inici .carena { display: none; }
-  .inici .rellotge { font-size: calc(var(--uc, var(--u)) * 22); }
-  .volum { margin-top: calc(var(--u) * 1.4); }
-  .volum button { height: calc(var(--u) * 7.5); }
+  .inici .rellotge { font-size: calc(var(--uc, var(--u)) * 18); }
+  .fila-estat { min-height: calc(var(--u) * 5.4); }
+  .volum { margin-top: calc(var(--u) * 1.2); }
+  .volum button { height: calc(var(--u) * 7); }
 }
 
 @keyframes entra { from { opacity: 0; transform: scale(.985); } }

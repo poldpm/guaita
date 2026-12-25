@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="XatiClaut">
+  <title>XatiClaut</title>
+  <!--
+    LA SIGLA, EN ECOS. La X de XatiClaut, fosca i gruixuda, i la veu que en surt cap als dos costats,
+    cada cop més clara. La mateixa rampa de turquesa, el mateix camp pàl·lid i la mateixa quadrícula
+    que Nutrició, El cos i Finances. El fons va a sang; la forma del retall la posa el mòbil.
+  -->
+  <rect width="512" height="512" fill="#e8eef0"/>
+  <g stroke="#086674" stroke-width="2" opacity=".14"><path d="M0 128h512M0 256h512M0 384h512M128 0v512M256 0v512M384 0v512"/></g>
+  <g fill="none" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M46.48 135.04L145.84 256L46.48 376.96" stroke="#bcced4" stroke-width="8.64"/>
+    <path d="M465.52 135.04L366.16 256L465.52 376.96" stroke="#bcced4" stroke-width="8.64"/>
+    <path d="M83.2 135.04L182.56 256L83.2 376.96" stroke="#7ab5c1" stroke-width="9.72"/>
+    <path d="M428.8 135.04L329.44 256L428.8 376.96" stroke="#7ab5c1" stroke-width="9.72"/>
+    <path d="M119.92 135.04L219.28 256L119.92 376.96" stroke="#1c8496" stroke-width="10.8"/>
+    <path d="M392.08 135.04L292.72 256L392.08 376.96" stroke="#1c8496" stroke-width="10.8"/>
+    <path d="M156.64 135.04L355.36 376.96M355.36 135.04L156.64 376.96" stroke="#054a57" stroke-width="19.44"/>
+  </g>
+</svg>
