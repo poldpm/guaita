@@ -229,6 +229,8 @@ configura a *Ajustos*, un interruptor per cosa:
   què els falta; en tocar-ne una, s'obre a l'ordinador. Ho llegeix cada mig minut d’un
   repositori privat (`seguiment.repositori` a `config.json`), on Claude desa `estat.json`.
   Sense aquest repositori, la pàgina només ensenya el que passa a l'ordinador.
+  Guaita hi afegeix les converses d'aquest ordinador: només el títol, l'estat i l'hora. Per
+  apagar-ho, posa `seguiment.ordinador` a `false`.
 - **Mode nit.** De 23:00 a 7:00, si passen 5 minuts sense tocar res, el panell
   passa a un rellotge turquesa molt tènue que no molesta (diu «toca la pantalla per
   tornar»). Les hores, o apagar-lo, a *Ajustos*.

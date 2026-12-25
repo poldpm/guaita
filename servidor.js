@@ -1,7 +1,7 @@
 // Guaita · el servidor que corre a l'ordinador.
 // Serveix el panell al mòbil, li envia les dades en directe (Server-Sent
-// Events) i executa el que el mòbil demana. Tot queda dins la xarxa de casa
-// i protegit amb una clau.
+// Events) i executa el que el mòbil demana. Tot queda dins la xarxa de casa,
+// protegit amb una clau, tret de la llista de converses (lib/seguiment.js).
 import http from 'node:http';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -17,6 +17,7 @@ import { Agenda, revisaAdreca, llegeixZip, DIR_CALENDARIS } from './lib/agenda.j
 import { Projectes, enllacApp } from './lib/projectes.js';
 import { Converses } from './lib/converses.js';
 import { Seguiment } from './lib/seguiment.js';
+import { llistaLocal } from './lib/ordinador.js';
 import { Botons } from './lib/botons.js';
 import { Cable } from './lib/cable.js';
 
@@ -49,6 +50,7 @@ const projectes = new Projectes(cfg, dades, desaDades, plataforma);
 const botons = new Botons(cfg, plataforma);
 const converses = new Converses();
 const seguiment = new Seguiment(cfg);
+if (cfg.seguiment.ordinador) seguiment.locals = async () => llistaLocal(await converses.recents(Date.now() - 24 * 3600e3), claude.estat().sessions);
 
 // ───────────── Clients connectats (SSE) ─────────────
 const clients = new Set();
