@@ -2167,7 +2167,7 @@
     $('a-f-treball').value = ajustos.fTreball;
     $('a-f-descans').value = ajustos.fDescans;
     $('a-f-llarg').value = ajustos.fLlarg;
-    $('a-quant').innerHTML = 'Versió ' + esc(E.versio || '1.0.0') + '. Vigila <b>' + esc(E.nom || 'l’ordinador') + '</b>' + (E.fitxa.so ? ' (' + esc(E.fitxa.so) + ')' : '') + '. Les dades no surten de la xarxa de casa, tret del títol i l’estat de les converses de Claude, que van al teu repositori privat.';
+    $('a-quant').innerHTML = 'Versió ' + esc(E.versio || '1.0.0') + '. Vigila <b>' + esc(E.nom || 'l’ordinador') + '</b>' + (E.fitxa.so ? ' (' + esc(E.fitxa.so) + ')' : '') + '. Les dades no surten de la xarxa de casa, tret del títol i l’estat de les converses i els xats de Claude, que van al teu repositori privat.';
     pintaDiag();
     pintaPaginesAjustos();
     $('ajustos').hidden = false;
