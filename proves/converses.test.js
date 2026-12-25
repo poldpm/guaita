@@ -16,6 +16,10 @@ test('es troba la conversa per la sessió, amb el títol que tingui ara', async 
   posa('local_2', { cliSessionId: 'bbb', title: 'Local session (from a project)', remoteControlSpawn: { projectThreadChild: true } });
   fs.writeFileSync(path.join(dir, 'local_3.json'), '{malmès');
 
+  posa('local_4', { cliSessionId: 'ddd', title: 'Feta', isArchived: false, lastActivityAt: 1000, scheduledTaskId: 'x', postTurnSummary: { status_category: 'blocked', status_detail: 'privat' }, postTurnSummaryFor: 'u', lastAssistantUuid: 'u' });
+  const r = await new Converses([arrel]).recents(0);
+  assert.deepEqual(r.find((x) => x.cli === 'ddd'), { cli: 'ddd', id: 'local_4', titol: 'Feta', ajudant: false, arxivada: false, programada: true, quedat: 'blocked', activitat: 1000 });
+
   const c = new Converses([arrel, path.join(arrel, 'no-hi-és')]);
   assert.deepEqual(await c.cerca('aaa'), { cli: 'aaa', id: 'local_1', titol: 'Nutrició', ajudant: false });
   posa('local_1', { cliSessionId: 'aaa', title: 'Nutrició 2' });
