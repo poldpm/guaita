@@ -1,4 +1,4 @@
-/* Guaita · la carena del dia.
+/* Guaita.
    Germana de Nutrició, El cos, Finances i XatiClaut: camp pàl·lid, tinta, rampa de turquesa,
    Hanken Grotesk, regles en lloc de targetes i cantonades rectes. Les normes són a DESIGN.md.
    Només la pantalla de nit és fosca. */
@@ -162,7 +162,7 @@ svg.ic.ple { fill: currentColor; stroke: none; }
 .rellotge {
   font-family: var(--f-text);
   font-weight: 500;
-  font-size: calc(var(--uc, var(--u)) * 22.5);
+  font-size: calc(var(--uc, var(--u)) * 27);
   line-height: .8;
   letter-spacing: -.03em;
   display: flex;
@@ -179,7 +179,7 @@ svg.ic.ple { fill: currentColor; stroke: none; }
   margin-left: calc(var(--u) * -1.5); padding: 0 calc(var(--u) * 1.5);
   transition: background var(--rapid);
 }
-.xaticlaut { align-self: flex-start; display: flex; align-items: center; height: calc(var(--u) * 7.6); margin: calc(var(--u) * .4) 0; padding: 0 calc(var(--u) * 3.4) 0 calc(var(--u) * 1.2); border: 1px solid var(--fil); font-size: calc(var(--u) * 3.7); font-weight: 600; }
+.xaticlaut { display: flex; align-items: center; justify-content: center; height: calc(var(--u) * 8.5); margin: calc(var(--u) * .8) 0; padding: 0 calc(var(--u) * 3.4) 0 calc(var(--u) * 1.2); border: 1px solid var(--fil); font-size: calc(var(--u) * 3.7); font-weight: 600; }
 .xaticlaut img { width: calc(var(--u) * 5.6); height: calc(var(--u) * 5.6); margin-right: calc(var(--u) * 2); }
 .xaticlaut:active, .xaticlaut.obrint { background: var(--premut); }
 .fila-estat:active { background: var(--premut); }
@@ -190,16 +190,14 @@ svg.ic.ple { fill: currentColor; stroke: none; }
 .fila-estat .contingut b { color: var(--tinta); font-weight: 600; }
 .fila-estat.ara .contingut { color: var(--tinta); }
 .fila-estat .ic { font-size: calc(var(--u) * 5); color: var(--tinta); stroke-width: 1.6; }
-/* La carena del dia: un pols a l'hora que és, i els ecos de les tres hores d'abans. */
+/* La carena de Focus: un pols on som de la tanda, i els seus ecos. */
 .carena { display: block; width: 100%; height: calc(var(--u) * 15); min-height: 0; flex: 0 1 auto; overflow: visible; }
-.inici .carena { margin-top: auto; }
+.inici .musica { margin-top: auto; }
 .carena path { fill: none; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
 .carena .e3 { stroke: var(--t1); }
 .carena .e2 { stroke: var(--t2); }
 .carena .e1 { stroke: var(--t3); }
 .carena .e0 { stroke: var(--t4); stroke-width: 3; }
-.carena .cita { stroke: var(--tinta); stroke-width: 2; }
-.carena text { fill: var(--tinta-3); font: 600 calc(var(--ue) * 2.3) var(--f-text); letter-spacing: .1em; }
 .punt-estat { width: calc(var(--u) * 1.8); height: calc(var(--u) * 1.8); background: var(--tinta-3); flex: none; }
 .punt-estat.treballant { background: var(--t4); animation: batec 1.6s ease-in-out infinite; }
 .punt-estat.espera { background: var(--ocre); }
@@ -788,9 +786,9 @@ svg.ic.ple { fill: currentColor; stroke: none; }
 
 /* Mòbils baixos: el volum ha de cabre sencer sota la música. */
 @media (orientation: landscape) and (max-height: 420px) {
-  .inici .carena { display: none; }
   .inici .rellotge { font-size: calc(var(--uc, var(--u)) * 18); }
   .fila-estat { min-height: calc(var(--u) * 5.4); }
+  .xaticlaut { height: calc(var(--u) * 7.6); margin: calc(var(--u) * .4) 0; }
   .volum { margin-top: calc(var(--u) * 1.2); }
   .volum button { height: calc(var(--u) * 7); }
 }
@@ -821,7 +819,7 @@ svg.ic.ple { fill: currentColor; stroke: none; }
   .editor .pf-cos { grid-template-columns: 1fr; }
   .editor .full-cap { flex-wrap: wrap; }
   .ed-accions { margin-left: auto; }
-  .musica { margin-top: calc(var(--u) * 5); }
+  .inici .musica { margin-top: calc(var(--u) * 5); }
   .peu { grid-template-columns: auto 1fr; }
   .peu-estat { display: none; }
   .peu-pestanyes { overflow-x: auto; scrollbar-width: none; }
