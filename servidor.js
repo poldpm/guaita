@@ -18,6 +18,7 @@ import { Projectes, enllacApp } from './lib/projectes.js';
 import { Converses } from './lib/converses.js';
 import { Seguiment } from './lib/seguiment.js';
 import { llistaLocal, MES } from './lib/ordinador.js';
+import { llegeixXats, fitxerHistorial } from './lib/xats.js';
 import { Botons } from './lib/botons.js';
 import { Cable } from './lib/cable.js';
 
@@ -50,7 +51,11 @@ const projectes = new Projectes(cfg, dades, desaDades, plataforma);
 const botons = new Botons(cfg, plataforma);
 const converses = new Converses();
 const seguiment = new Seguiment(cfg);
-if (cfg.seguiment.ordinador) seguiment.locals = async () => llistaLocal(await converses.recents(Date.now() - MES), claude.estat().sessions);
+if (cfg.seguiment.ordinador) {
+  seguiment.propies.ordinador = async () => llistaLocal(await converses.recents(Date.now() - MES), claude.estat().sessions);
+  claude.on('canvi', () => seguiment.avisa());
+}
+if (cfg.seguiment.xats) seguiment.propies.xats = () => llegeixXats(fitxerHistorial(cfg.projectes.perfilChrome));
 
 // ───────────── Clients connectats (SSE) ─────────────
 const clients = new Set();

@@ -35,7 +35,7 @@ test('una conversa que treballa no es torna a pujar a cada pas', () => {
 
 test('la llista de l’ordinador no toca els altres projectes i el panell no la repeteix', () => {
   const abans = JSON.stringify({ projectes: [{ id: 'x', nom: 'X', actualitzat: '2026-12-25T10:00:00Z', fils: [{ titol: 'X1', estat: 'espera' }] }] });
-  const un = posaLlista(abans, llistaLocal([c('a')], [], ARA), ARA), dos = JSON.parse(posaLlista(un, [], ARA));
+  const un = posaLlista(abans, { ordinador: llistaLocal([c('a')], [], ARA) }, ARA), dos = JSON.parse(posaLlista(un, { ordinador: [] }, ARA));
   assert.equal(JSON.parse(un).projectes.length, 2);
   assert.deepEqual(dos.projectes.map((p) => [p.id, p.fils.length]), [['ordinador', 0], ['x', 1]]);
   assert.deepEqual(llegeixEstat(un).fils.map((f) => f.titol), ['X1']);

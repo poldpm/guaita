@@ -226,7 +226,7 @@ configura a *Ajustos*, un interruptor per cosa:
 - **Icona a la pantalla d'inici.** Al Chrome del mòbil, menú ⋮ → *Afegeix a la
   pantalla d'inici*.
 - **Com van les converses.** La pàgina *Claude* ensenya primer les que t'esperen a tu i
-  què els falta; en tocar-ne una, s'obre a l'ordinador. Ho llegeix cada mig minut d’un
+  què els falta; en tocar-ne una, s'obre a l'ordinador. Ho llegeix cada 10 segons d’un
   repositori privat (`seguiment.repositori` a `config.json`), on Claude desa `estat.json`.
   Sense aquest repositori, la pàgina només ensenya el que passa a l'ordinador.
   Guaita hi afegeix les converses d'aquest ordinador: només el títol, l'estat i l'hora. Per
