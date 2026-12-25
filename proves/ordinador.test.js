@@ -19,6 +19,15 @@ test('surten les vives i les acabades de fa menys de 24 hores, sense ajudants, p
   assert.equal(fils.find((f) => f.titol === 'T d').t, '2026-12-25T17:00:00Z');
 });
 
+test('el que l’app marca com a encallat espera en Pol fins a 30 dies, si no torna a treballar', () => {
+  const estats = (mes, sessions = []) => llistaLocal([c('a', mes)], sessions, ARA).map((f) => f.estat).join();
+  assert.equal(estats({ quedat: 'blocked', activitat: ARA - 72 * H }), 'espera');
+  assert.equal(estats({ quedat: 'blocked', activitat: ARA - 31 * 24 * H }), '');
+  assert.equal(estats({ quedat: 'review_ready', activitat: ARA - 72 * H }), 'pendent');
+  assert.equal(estats({ quedat: 'completed', activitat: ARA - 72 * H }), '');
+  assert.equal(estats({ quedat: 'blocked' }, [{ id: 'a', estat: 'treballant', darrer: ARA }]), 'treballant');
+});
+
 test('una conversa que treballa no es torna a pujar a cada pas', () => {
   const f = (t) => llistaLocal([c('a')], [{ id: 'a', estat: 'treballant', darrer: t }], ARA);
   assert.equal(empremta(f(ARA - 5000)), empremta(f(ARA - 1000)));
