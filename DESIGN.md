@@ -1,7 +1,7 @@
 # Estil de Guaita
 
 Guaita és germana de Nutrició, El cos, Finances i XatiClaut: mateix camp, mateixa tinta,
-mateixa lletra. El que la distingeix és la seva peça, **la carena del dia**.
+mateixa lletra. El que la distingeix és la seva peça, **la carena**, a la pàgina Focus.
 
 ## Colors
 
@@ -39,11 +39,10 @@ i espaiades. Els títols no passen de 600.
 Els avisos i els permisos de Claude surten al mig, amb el fons enfosquit amb tinta. Una línia
 a dalt diu què passa: turquesa si ha acabat, ocre si espera resposta.
 
-## La carena del dia
+## La carena
 
-Una línia que va de les 0 a les 24 h, amb un pols a l'hora que és. Al darrere, més clars,
-els ecos de les tres hores anteriors. Les marques de sota són les cites d'avui. A la pàgina
-Focus, la mateixa carena mostra quant s'ha avançat de la tanda.
+Una línia amb un pols que mostra quant s'ha avançat de la tanda de Focus. Al darrere, més clars,
+els seus ecos. A la pàgina d'inici no n'hi ha: repetia el rellotge i no s'entenia.
 
 ## Icona
 

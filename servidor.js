@@ -20,6 +20,7 @@ import { Seguiment } from './lib/seguiment.js';
 import { llistaLocal, MES } from './lib/ordinador.js';
 import { llegeixXats, fitxerHistorial } from './lib/xats.js';
 import { Botons } from './lib/botons.js';
+import { obreXatiClaut } from './lib/xaticlaut.js';
 import { Cable } from './lib/cable.js';
 
 const { cfg } = carregaConfig();
@@ -466,6 +467,10 @@ async function gestiona(req, res) {
       if (c) return json(res, 200, { ok: !!(await plataforma.obre(enllacApp(c.id))) });
       return json(res, 200, { ok: false, error: 'No trobo aquesta conversa a l’app de Claude. Potser és en un terminal.' });
     }
+
+    // El botó de sota del temps, a l'inici.
+    case '/api/xaticlaut':
+      return json(res, 200, { ok: await obreXatiClaut(plataforma, cfg.projectes.perfilChrome) });
 
     // Una conversa de la llista de seguiment. Si no porta enllaç, val la del projecte que es diu igual.
     case '/api/seguiment/obre': {

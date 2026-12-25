@@ -274,7 +274,6 @@
     if (mida._darrera && mida._darrera !== midaText) apunta('Nova mida de pantalla: ' + midaText);
     mida._darrera = midaText;
     p.scrollLeft = E.pagina * p.clientWidth;
-    pintaCarenaDia();
     if (E.pagina === P.focus) pintaFocus();
     if (E.pagina === P.sistema) pintaSistema();
     if (E.pagina === P.dia) pintaDia();
@@ -335,15 +334,12 @@
   }
 
   // ───────────────────────── La carena ─────────────────────────
-  // La peça de Guaita: una línia plana amb un pols on som (l'hora del dia, o el temps de focus).
+  // La peça de Guaita: una línia plana amb un pols on som de la tanda de focus.
   // Al darrere, més clars, els ecos d'on érem abans.
-  function carena(svg, pos, pas, marques, rotuls) {
+  function carena(svg, pos, pas) {
     var w = svg.clientWidth, h = svg.clientHeight;
     if (!w || !h) return;
-    // En un mòbil baix no hi caben les hores: s'estalvien perquè el pols es vegi.
-    var just = rotuls && h < 50;
-    if (just) rotuls = null;
-    var baix = rotuls ? 14 : just ? 8 : 2, eco = h * (just ? .06 : .1), alt = h - baix - eco * 3 - 3, ample = w * .035, m = 4, out = '';
+    var baix = 2, eco = h * .1, alt = h - baix - eco * 3 - 3, ample = w * .035, m = 4, out = '';
     for (var k = 3; k >= 0; k--) {
       var c = m + (pos - k * pas) * (w - m * 2), y0 = h - baix - k * eco, d = '';
       if (pos - k * pas < 0) continue;
@@ -355,27 +351,14 @@
       }
       out += '<path class="e' + k + '" d="' + d + '"/>';
     }
-    (marques || []).forEach(function (p) {
-      var x = (m + p * (w - m * 2)).toFixed(1);
-      out += '<path class="cita" d="M' + x + ' ' + (h - baix) + 'v6"/>';
-    });
-    (rotuls || []).forEach(function (r) {
-      out += '<text x="' + (m + r[0] * (w - m * 2)).toFixed(1) + '" y="' + h + '" text-anchor="middle">' + r[1] + '</text>';
-    });
     svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
     svg.innerHTML = out;
-  }
-  function pintaCarenaDia() {
-    var t = ara(), avui_ = iniciDelDia(t);
-    var cites = ((E.agenda && E.agenda.esdeveniments) || []).filter(function (e) { return !e.diaSencer && e.inici >= avui_ && e.inici < avui_ + DIA_MS; })
-      .map(function (e) { return (e.inici - avui_) / DIA_MS; });
-    carena($('carena-dia'), (t - avui_) / DIA_MS, 1 / 24, cites, [[.25, '6'], [.5, '12'], [.75, '18']]);
   }
 
   // Les corbes es dibuixen a la mida exacta: si l'espai canvia (o la lletra acaba de carregar), es refan.
   if (window.ResizeObserver) {
-    var midaCorbes = new ResizeObserver(function () { pintaCarenaDia(); graficHores(); if (E.pagina === P.focus) pintaFocus(); });
-    ['carena-dia', 'g-hores', 'f-carena'].forEach(function (id) { midaCorbes.observe($(id)); });
+    var midaCorbes = new ResizeObserver(function () { graficHores(); if (E.pagina === P.focus) pintaFocus(); });
+    ['g-hores', 'f-carena'].forEach(function (id) { midaCorbes.observe($(id)); });
   }
 
   // ───────────────────────── Gràfiques ─────────────────────────
@@ -630,7 +613,6 @@
     posaText('fe-agenda-et', et);
     posaText('fe-agenda-text', text);
     fila.classList.toggle('ara', et === 'Ara');
-    pintaCarenaDia();
     if (E.pagina === P.dia) pintaLlistaAgenda();
   }
 
@@ -1675,6 +1657,14 @@
       if (!r || !r.ok) avisaError('No he pogut obrir ' + nom, r);
     });
   });
+  $('b-xaticlaut').addEventListener('click', function () {
+    var b = this;
+    b.classList.add('obrint');
+    api('api/xaticlaut', {}).then(function (r) {
+      b.classList.remove('obrint');
+      if (!r || !r.ok) avisaError('No he pogut obrir XatiClaut', r);
+    });
+  });
   $('sg-parla').addEventListener('click', function () { $('claude').classList.add('parlant'); });
   $('sg-torna').addEventListener('click', function () { aturaEscolta(); $('claude').classList.remove('parlant'); });
 
@@ -2628,7 +2618,7 @@
       E.projectes.projectes = E.projectes.projectes.filter(function (p) { return p.id !== cos.id; });
       return { ok: true, llista: E.projectes };
     }
-    if (ruta === 'api/claude/obre' || ruta === 'api/seguiment/obre') return { ok: true };
+    if (ruta === 'api/xaticlaut' || ruta === 'api/claude/obre' || ruta === 'api/seguiment/obre') return { ok: true };
     if (ruta === 'api/claude/remot') return { remot: cos.remot };
     if (ruta === 'api/claude/decisio') {
       E.claude.pendents = E.claude.pendents.filter(function (p) { return p.id !== cos.id; });
